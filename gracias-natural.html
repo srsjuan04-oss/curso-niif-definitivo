@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>¡Registro Confirmado! — Reto Tributario · Renta 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --bg: #050605;
+    --bg-2: #0a0d0a;
+    --ink: #e8ffe8;
+    --ink-dim: #6f8a6f;
+    --ink-faint: #2e3f2e;
+    --matrix: #00ff66;
+    --matrix-soft: #2dff8a;
+    --matrix-deep: #006b2d;
+    --gold: #ffd200;
+    --gold-soft: #ffe366;
+    --gold-deep: #b89400;
+    --danger: #ff4d4d;
+    --success: #00ff66;
+
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* Matrix rain canvas */
+  #matrix-rain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.15) 3px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+    mix-blend-mode: multiply;
+  }
+
+  /* Vignette */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      rgba(0, 0, 0, 0.65) 100%
+    );
+  }
+
+  main, header, footer { position: relative; z-index: 2; }
+
+  /* ===== Top status bar ===== */
+  .topbar {
+    position: relative;
+    z-index: 3;
+    border-bottom: 1px solid rgba(0, 255, 102, 0.18);
+    background: rgba(5, 6, 5, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    overflow-x: auto;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--matrix-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    .topbar-inner { padding: 10px 16px; gap: 14px; font-size: 10px; }
+  }
+  .topbar .dot {
+    width: 8px; height: 8px;
+    background: var(--matrix);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--matrix);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .topbar .sep { color: var(--ink-faint); }
+  .topbar .success-tag { color: var(--gold); }
+  .topbar .right {
+    margin-left: auto;
+    color: var(--ink-dim);
+    font-size: 10px;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* ===== Side rails ===== */
+  .side-rail {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.8;
+    color: var(--matrix);
+    opacity: 0.22;
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+  }
+  .side-rail.left { left: 12px; }
+  .side-rail.right { right: 12px; }
+  @media (max-width: 980px) { .side-rail { display: none; } }
+
+  /* ===== Main content ===== */
+  .page-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 32px 80px;
+  }
+  @media (max-width: 540px) {
+    .page-wrap { padding: 36px 16px 60px; }
+  }
+
+  /* ===== Confirmation hero ===== */
+  .confirm-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .checkmark-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--matrix);
+    background: rgba(0, 255, 102, 0.06);
+    margin-bottom: 28px;
+    position: relative;
+    animation: appear 0.6s ease both;
+    box-shadow: 0 0 32px rgba(0, 255, 102, 0.2), inset 0 0 20px rgba(0, 255, 102, 0.05);
+  }
+  .checkmark-wrap .corner { position: absolute; width: 14px; height: 14px; }
+  .checkmark-wrap .corner.tl { top: -2px; left: -2px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+  .checkmark-wrap .corner.tr { top: -2px; right: -2px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+  .checkmark-wrap .corner.bl { bottom: -2px; left: -2px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+  .checkmark-wrap .corner.br { bottom: -2px; right: -2px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+  .checkmark-svg {
+    width: 38px;
+    height: 38px;
+  }
+  .checkmark-svg path {
+    stroke: var(--matrix);
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: draw-check 0.7s ease 0.4s forwards;
+  }
+  @keyframes draw-check {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes appear {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .eyebrow-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    padding: 7px 16px;
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    background: rgba(0, 255, 102, 0.04);
+    margin-bottom: 24px;
+    animation: fadeup 0.5s ease 0.2s both;
+  }
+  .eyebrow-tag::before { content: "▸"; color: var(--gold); }
+
+  h1.confirm-title {
+    font-family: var(--mono);
+    font-size: clamp(30px, 5vw, 54px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+    margin: 0 0 16px;
+    text-shadow: 0 0 24px rgba(255, 210, 0, 0.35), 0 0 60px rgba(255, 210, 0, 0.12);
+    animation: fadeup 0.5s ease 0.35s both;
+  }
+  h1.confirm-title .accent { color: var(--matrix); }
+
+  .confirm-sub {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    opacity: 0.8;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+    animation: fadeup 0.5s ease 0.5s both;
+  }
+  .confirm-sub .hl { color: var(--gold); font-weight: 600; }
+  .confirm-sub .hl-g { color: var(--matrix); font-weight: 600; }
+
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Progress bar ===== */
+  .progress-wrap {
+    margin: 40px 0 48px;
+    animation: fadeup 0.5s ease 0.6s both;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+  .progress-label .pct { color: var(--gold); opacity: 1; font-weight: 700; }
+  .progress-track {
+    height: 6px;
+    background: rgba(0, 255, 102, 0.1);
+    border: 1px solid rgba(0, 255, 102, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--matrix-deep), var(--matrix), var(--gold));
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.5);
+    transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.9s;
+  }
+  .progress-fill.animated { width: 80%; }
+
+  /* ===== Steps ===== */
+  .steps-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    opacity: 0.7;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .steps-label::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--matrix);
+    box-shadow: 0 0 6px var(--matrix);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px 28px;
+    border: 1px solid rgba(0, 255, 102, 0.2);
+    background: rgba(5, 14, 8, 0.5);
+    backdrop-filter: blur(6px);
+    position: relative;
+    transition: border-color 0.3s, background 0.3s;
+    animation: fadeup 0.5s ease both;
+  }
+  .step:hover { border-color: rgba(0, 255, 102, 0.4); background: rgba(0, 255, 102, 0.04); }
+  .step:nth-child(1) { animation-delay: 0.7s; }
+  .step:nth-child(2) { animation-delay: 0.85s; }
+
+  .step.step-done {
+    border-color: rgba(0, 255, 102, 0.4);
+    background: rgba(0, 255, 102, 0.05);
+  }
+  .step.step-done .step-num { color: var(--matrix); border-color: var(--matrix); }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    border: 1px solid rgba(255, 210, 0, 0.4);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(255, 210, 0, 0.05);
+  }
+
+  .step-body { flex: 1; }
+  .step-body h3 {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .step-body h3 .tag {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+    margin-left: 10px;
+    vertical-align: middle;
+    font-weight: 500;
+  }
+  .step-body h3 .tag.done { color: var(--matrix); border-color: rgba(0, 255, 102, 0.4); background: rgba(0, 255, 102, 0.06); }
+  .step-body h3 .tag.pending { color: var(--gold); border-color: rgba(255, 210, 0, 0.4); background: rgba(255, 210, 0, 0.04); }
+  .step-body p {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    opacity: 0.75;
+    margin: 0;
+  }
+  .step-body p strong { color: var(--gold); opacity: 1; font-weight: 600; }
+  .step-body p .g { color: var(--matrix); opacity: 1; }
+
+  /* Done checkmark on step */
+  .step-done-icon {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--matrix);
+    text-shadow: 0 0 10px var(--matrix);
+  }
+
+  /* ===== WhatsApp CTA ===== */
+  .cta-section {
+    text-align: center;
+    animation: fadeup 0.5s ease 1s both;
+  }
+
+  .cta-frame {
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    background: rgba(5, 14, 8, 0.6);
+    backdrop-filter: blur(8px);
+    padding: 40px 36px;
+    position: relative;
+    margin-bottom: 32px;
+  }
+  .cta-frame::before {
+    content: "// PASO_CRITICO";
+    position: absolute;
+    top: -1px;
+    left: 28px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    z-index: 2;
+  }
+  @media (max-width: 540px) {
+    .cta-frame { padding: 32px 20px; }
+    .cta-frame::before { left: 16px; font-size: 9px; }
+  }
+
+  .cta-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 12px rgba(37, 211, 102, 0.6));
+  }
+
+  .cta-frame h2 {
+    font-family: var(--mono);
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .cta-frame h2 .gold { color: var(--gold); }
+
+  .cta-frame .cta-desc {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    opacity: 0.75;
+    margin: 0 0 28px;
+    line-height: 1.65;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-frame .cta-desc strong { color: var(--matrix); opacity: 1; }
+
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px 40px;
+    background: #25d366;
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 0 1px #25d366, 0 0 28px rgba(37, 211, 102, 0.45), 0 0 70px rgba(37, 211, 102, 0.18);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-whatsapp::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+  .btn-whatsapp:hover::before { transform: translateX(100%); }
+  .btn-whatsapp:hover {
+    background: #20be5a;
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px #20be5a, 0 0 40px rgba(37, 211, 102, 0.7), 0 0 100px rgba(37, 211, 102, 0.3);
+  }
+  .btn-whatsapp svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .cta-note {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-top: 20px;
+    opacity: 0.7;
+  }
+
+  /* ===== Info cards ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(0, 255, 102, 0.14);
+    border: 1px solid rgba(0, 255, 102, 0.14);
+    margin-bottom: 48px;
+    animation: fadeup 0.5s ease 1.15s both;
+  }
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: 1fr; }
+  }
+
+  .info-card {
+    background: var(--bg);
+    padding: 24px 20px;
+    text-align: center;
+    font-family: var(--mono);
+    transition: background 0.3s;
+  }
+  .info-card:hover { background: rgba(0, 255, 102, 0.04); }
+  .info-card .ic-label {
+    font-size: 9px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+  .info-card .ic-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 12px rgba(255, 210, 0, 0.3);
+  }
+  .info-card .ic-value.green { color: var(--matrix); text-shadow: 0 0 12px rgba(0, 255, 102, 0.3); }
+
+  /* ===== Step 2 email reminder ===== */
+  .step2-reminder {
+    border: 1px dashed rgba(0, 255, 102, 0.25);
+    padding: 20px 24px;
+    background: rgba(0, 255, 102, 0.02);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink);
+    opacity: 0.8;
+    text-align: center;
+    margin-top: 28px;
+    animation: fadeup 0.5s ease 1.3s both;
+  }
+  .step2-reminder strong { color: var(--gold); opacity: 1; }
+  .step2-reminder .mono-label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  /* ===== Divider ===== */
+  .divider {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.6em;
+    color: var(--matrix);
+    opacity: 0.25;
+    padding: 0;
+    margin: 48px 0;
+  }
+
+  /* ===== Footer ===== */
+  footer.foot {
+    border-top: 1px solid rgba(0, 255, 102, 0.14);
+    padding: 28px 32px;
+    background: rgba(0, 0, 0, 0.4);
+    position: relative;
+    z-index: 2;
+  }
+  @media (max-width: 540px) { footer.foot { padding: 20px 16px; } }
+  .foot-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-align: center;
+  }
+  @media (max-width: 540px) {
+    .foot-inner { font-size: 9px; gap: 8px; flex-direction: column; }
+  }
+  .foot-inner .logo { color: var(--matrix); font-weight: 600; }
+
+  /* ===== Pulse animation for the WhatsApp section ===== */
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(0,255,102,0.3), 0 0 20px rgba(0,255,102,0.1); }
+    50% { box-shadow: 0 0 0 1px rgba(0,255,102,0.5), 0 0 36px rgba(0,255,102,0.22); }
+  }
+  .cta-frame {
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  /* Hero inline CTA */
+  .hero-cta-wrap {
+    margin-top: 28px;
+    animation: fadeup 0.5s ease 0.65s both;
+  }
+
+  /* Blinking cursor */
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  .blink {
+    display: inline-block;
+    width: 10px;
+    height: 16px;
+    background: var(--matrix);
+    margin-left: 6px;
+    vertical-align: -2px;
+    animation: blink 1s steps(2) infinite;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-rain"></canvas>
+
+<div class="side-rail left">DIAN · UVT · 47.065 · ART.594 · RENTA · ART.336 · CEDULA GENERAL · UVT 2025</div>
+<div class="side-rail right">REGISTRO::CONFIRMADO // ACCESS_GRANTED // BUITRAGO.J · v2025.06 · STATUS::LIVE</div>
+
+<!-- Top status bar -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="dot"></span>
+    <span class="success-tag">[ACCESO CONFIRMADO]</span>
+    <span class="sep">/</span>
+    <span>RENTA_PERSONA_NATURAL_2025</span>
+    <span class="sep">/</span>
+    <span>REGISTRO_EXITOSO.EXE</span>
+    <span class="right">SESSION // 24.06.2025 // 19:00</span>
+  </div>
+</div>
+
+<main>
+  <div class="page-wrap">
+
+    <!-- Confirmation hero -->
+    <div class="confirm-header">
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div class="checkmark-wrap">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <svg class="checkmark-svg" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 20L16 28L30 12" />
+          </svg>
+        </div>
+        <div class="eyebrow-tag">Registro exitoso · sistema confirmado</div>
+        <h1 class="confirm-title">
+          ¡ACCESO<br /><span class="accent">CONFIRMADO</span>!<span class="blink"></span>
+        </h1>
+        <p class="confirm-sub">
+          Tu lugar en el entrenamiento <strong class="hl">Actualización Renta Persona Natural 2025</strong>
+          está <span class="hl-g">asegurado</span>. Sigue los 2 pasos a continuación para completar tu registro.
+        </p>
+        <div class="hero-cta-wrap">
+          <a href="https://sndflw.com/i/0qFThPpkMZnourbEmQ58" target="_blank" rel="noopener" class="btn-whatsapp">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            ▸ UNIRME AL GRUPO DE WHATSAPP
+          </a>
+          <p style="font-family:var(--mono);font-size:10px;color:var(--ink-dim);letter-spacing:0.14em;text-transform:uppercase;margin-top:12px;opacity:0.6;">// Grupo oficial · Jorge Iván Buitrago · Reto Tributario</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event info strip -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="ic-label">Fecha</div>
+        <div class="ic-value">24 · JUN</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-label">Hora</div>
+        <div class="ic-value green">7:00 PM</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-label">Modalidad</div>
+        <div class="ic-value">ONLINE</div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progreso del proceso</span>
+        <span class="pct" id="pct-display">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-label"><span>[01 / 02]</span> Pasos pendientes</div>
+
+    <div class="steps">
+      <!-- Step 1: Done -->
+      <div class="step step-done">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Registro completado <span class="tag done">✓ LISTO</span></h3>
+          <p>Te registraste exitosamente al entrenamiento. <strong>Recibirás el enlace del evento en tu correo electrónico</strong> antes del evento.</p>
+        </div>
+        <span class="step-done-icon">✓</span>
+      </div>
+
+      <!-- Step 2: Pending -->
+      <div class="step">
+        <div class="step-num" style="color:var(--gold); border-color: rgba(255,210,0,0.5); background: rgba(255,210,0,0.06);">02</div>
+        <div class="step-body">
+          <h3>Únete al grupo de WhatsApp <span class="tag pending">PENDIENTE</span></h3>
+          <p>Este es el paso <strong>más importante</strong>. Ahí recibirás <span class="g">recordatorios, el link de acceso en vivo</span> y material exclusivo del evento.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp CTA -->
+    <div class="cta-section">
+      <div class="cta-frame">
+        <div class="cta-icon">📲</div>
+        <h2>Únete ahora al grupo de <span class="gold">WhatsApp</span></h2>
+        <p class="cta-desc">
+          Más de <strong>20.000 personas</strong> ya hacen parte de la comunidad.
+          Recibe el enlace del evento, recordatorios y materiales directamente en tu celular.
+        </p>
+        <a href="https://sndflw.com/i/0qFThPpkMZnourbEmQ58" target="_blank" rel="noopener" class="btn-whatsapp">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          ▸ UNIRME AL GRUPO
+        </a>
+        <p class="cta-note">// Grupo oficial · Jorge Iván Buitrago · Reto Tributario</p>
+      </div>
+
+      <div class="step2-reminder">
+        <span class="mono-label">⚑ También revisa tu correo</span>
+        Revisa tu bandeja de entrada (y la carpeta de <strong>spam</strong>) para el correo de confirmación.
+        Recibirás el <strong>enlace del evento</strong> antes del 24 de junio.
+      </div>
+    </div>
+
+    <div class="divider">· · ·  ·  · ·  ·  · · ·  ·  · ·  ·  · · ·</div>
+
+    <!-- About reminder -->
+    <div style="text-align: center; font-family: var(--mono); animation: fadeup 0.5s ease 1.5s both; opacity: 0; animation-fill-mode: both;">
+      <p style="font-size: 12px; color: var(--ink-dim); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 16px;">
+        // Evento a cargo de
+      </p>
+      <div style="border: 1px solid rgba(0,255,102,0.25); background: rgba(5,14,8,0.5); padding: 8px; display: inline-block; position: relative; max-width: 340px; width: 100%;">
+        <img
+          src="https://retotributario.com/wp-content/uploads/2026/05/hf_20260506_164541_0482f9e4-0aa1-4386-9250-d1b783d8699b.png"
+          alt="Jorge Iván Buitrago"
+          style="width: 100%; height: auto; display: block; filter: contrast(1.05) saturate(1.1);"
+        />
+        <div style="border-top: 1px solid rgba(0,255,102,0.18); padding: 16px 12px 10px; text-align: left;">
+          <div style="font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 5px;">Jorge Iván Buitrago</div>
+          <div style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--matrix); opacity: 0.85;">Contador Público · CEO Reto Tributario</div>
+          <div style="font-family: var(--mono); font-size: 10px; color: var(--gold); margin-top: 6px; letter-spacing: 0.1em;">20+ años · 20.000+ alumnos</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-wrap -->
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="logo">// RETO_TRIBUTARIO</div>
+    <div>Copyright © 2024 Jorge Buitrago · Todos los derechos reservados</div>
+    <div style="opacity: 0.5;">Not endorsed by Facebook · META Inc.</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================
+   STATIC BINARY BACKGROUND
+   ============================================ */
+(function () {
+  const canvas = document.getElementById("matrix-rain");
+  const ctx = canvas.getContext("2d");
+  const fontSize = 16;
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#050605";
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = fontSize + "px JetBrains Mono, monospace";
+    ctx.textBaseline = "top";
+    const cols = Math.floor(w / fontSize);
+    const rows = Math.ceil(h / fontSize);
+
+    for (let i = 0; i < cols; i++) {
+      const tailLen = 10 + Math.floor(Math.random() * 26);
+      const headRow = Math.floor(Math.random() * rows);
+      const isGold = Math.random() < 0.08;
+
+      for (let j = 0; j < rows; j++) {
+        const bit = Math.random() < 0.5 ? "0" : "1";
+        const x = i * fontSize;
+        const y = j * fontSize;
+        const dist = headRow - j;
+        let alpha;
+        if (dist < 0) { alpha = 0.05; }
+        else if (dist === 0) { alpha = 1; }
+        else if (dist <= tailLen) { alpha = Math.pow(1 - dist / tailLen, 1.6) * 0.7 + 0.05; }
+        else { alpha = 0.05; }
+
+        if (dist === 0) {
+          ctx.fillStyle = isGold ? `rgba(255, 232, 138, 1)` : `rgba(255, 210, 0, 1)`;
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = "#ffd200";
+        } else {
+          ctx.fillStyle = isGold ? `rgba(255, 210, 0, ${alpha * 0.7})` : `rgba(184, 148, 0, ${alpha * 0.7})`;
+          ctx.shadowBlur = 0;
+        }
+        ctx.fillText(bit, x, y);
+      }
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  render();
+  window.addEventListener("resize", () => {
+    clearTimeout(window.__rerender);
+    window.__rerender = setTimeout(render, 120);
+  });
+})();
+
+/* ============================================
+   PROGRESS BAR ANIMATION
+   ============================================ */
+(function () {
+  const fill = document.getElementById("progress-fill");
+  const pctDisplay = document.getElementById("pct-display");
+  const target = 80;
+
+  setTimeout(() => {
+    fill.classList.add("animated");
+    // Animate the percentage counter
+    let current = 0;
+    const duration = 1400;
+    const start = performance.now();
+    function tick(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = Math.round(eased * target);
+      pctDisplay.textContent = current + "%";
+      if (progress < 1) requestAnimationFrame(tick);
+      else pctDisplay.textContent = target + "%";
+    }
+    requestAnimationFrame(tick);
+  }, 900);
+})();
+
+/* ============================================
+   TITLE DECODE ANIMATION
+   ============================================ */
+(function () {
+  const target = document.querySelector("h1.confirm-title");
+  if (!target) return;
+  const plainNodes = [];
+  function walk(node) {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3 && child.textContent.trim()) {
+        plainNodes.push({ node: child, text: child.textContent });
+      } else if (child.nodeType === 1) { walk(child); }
+    }
+  }
+  walk(target);
+
+  const scrambleChars = "01$%#@!?*+-/=ジヘミハキ";
+  function scramble(str) {
+    return str.split("").map(c =>
+      c === " " || c === "\n" ? c : scrambleChars[Math.floor(Math.random() * scrambleChars.length)]
+    ).join("");
+  }
+
+  const total = 28;
+  let frame = 0;
+  function tick() {
+    frame++;
+    const progress = Math.min(frame / total, 1);
+    plainNodes.forEach(({ node, text }) => {
+      const cut = Math.floor(text.length * progress);
+      node.textContent = text.slice(0, cut) + scramble(text.slice(cut));
+    });
+    if (progress < 1) setTimeout(tick, 42);
+    else plainNodes.forEach(({ node, text }) => (node.textContent = text));
+  }
+  setTimeout(tick, 400);
+})();
+</script>
+
+
+</body>
+</html>

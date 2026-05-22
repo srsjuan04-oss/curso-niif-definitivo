@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/gracias-natural",
+      "destination": "/gracias-natural.html"
+    },
+    {
+      "source": "/captacion-natural",
+      "destination": "/captacion-natural/index.html"
+    }
+  ]
+}

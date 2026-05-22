@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>natural 2026 — Reto Tributario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --bg: #050605;
+    --bg-2: #0a0d0a;
+    --ink: #e8ffe8;
+    --ink-dim: #6f8a6f;
+    --ink-faint: #2e3f2e;
+    --matrix: #00ff66;
+    --matrix-soft: #2dff8a;
+    --matrix-deep: #006b2d;
+    --gold: #ffd200;
+    --gold-soft: #ffe366;
+    --gold-deep: #b89400;
+    --danger: #ff4d4d;
+
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* Matrix rain canvas, fixed behind everything */
+  #matrix-rain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  /* Subtle scanline overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+    mix-blend-mode: multiply;
+  }
+
+  /* Vignette */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      rgba(0, 0, 0, 0.6) 100%
+    );
+  }
+
+  main, header, footer { position: relative; z-index: 2; }
+
+  /* ===== Top status bar ===== */
+  .topbar {
+    position: relative;
+    z-index: 3;
+    border-bottom: 1px solid rgba(0, 255, 102, 0.18);
+    background: rgba(5, 6, 5, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    overflow-x: auto;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--matrix-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    .topbar-inner { padding: 10px 16px; gap: 14px; font-size: 10px; }
+    .topbar-inner .right { font-size: 9px; }
+  }
+  .topbar .dot {
+    width: 8px; height: 8px;
+    background: var(--matrix);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--matrix);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .topbar .sep { color: var(--ink-faint); }
+  .topbar .live { color: var(--gold); }
+  .topbar .right {
+    margin-left: auto;
+    color: var(--ink-dim);
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 64px 32px 56px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .hero-left { text-align: left; }
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; padding: 32px 20px 40px; }
+    .hero-left { text-align: left; }
+    .hero-left h1.title { text-align: left; }
+    .hero-left .lede { text-align: left; margin-left: 0; margin-right: 0; }
+  }
+  @media (max-width: 540px) {
+    .hero { padding: 24px 16px 32px; gap: 24px; }
+    .terminal-tag { font-size: 10px; padding: 7px 12px; letter-spacing: 0.18em; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.24em; margin-bottom: 18px; }
+  }
+  .hero-left h1.title { text-align: left; }
+
+  /* Hero-side mini form */
+  .hero-form-wrap {
+    position: relative;
+    padding-top: 14px;
+  }
+  .hero-form-wrap::before {
+    content: "// REGISTRO_RAPIDO";
+    position: absolute;
+    top: 6px;
+    left: 32px;
+    background: var(--bg);
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--matrix);
+    z-index: 2;
+  }
+  @media (max-width: 540px) {
+    .hero-form-wrap::before { left: 20px; font-size: 9px; }
+  }
+  .hero-form {
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    background: rgba(5, 14, 8, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 36px 32px;
+    position: relative;
+  }
+  @media (max-width: 540px) {
+    .hero-form { padding: 28px 20px; }
+  }
+  .hero-form h3 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 14px rgba(255, 210, 0, 0.3);
+  }
+  .hero-form .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    margin: 0 0 24px;
+    opacity: 0.85;
+  }
+  .hero-form .sub .danger { color: var(--gold); font-weight: 700; }
+
+  .terminal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    padding: 8px 16px;
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    background: rgba(0, 255, 102, 0.04);
+    border-radius: 2px;
+    margin-bottom: 32px;
+  }
+  .terminal-tag::before {
+    content: "▸";
+    color: var(--gold);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    margin-bottom: 28px;
+    opacity: 0.9;
+  }
+  .eyebrow .blink {
+    display: inline-block;
+    width: 10px;
+    height: 16px;
+    background: var(--matrix);
+    margin-left: 6px;
+    vertical-align: -2px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  h1.title {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: clamp(34px, 5.5vw, 78px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0 0 24px;
+    color: var(--gold);
+    text-shadow:
+      0 0 24px rgba(255, 210, 0, 0.35),
+      0 0 60px rgba(255, 210, 0, 0.15);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  @media (max-width: 540px) {
+    h1.title { font-size: clamp(30px, 9vw, 44px); line-height: 1; }
+  }
+  h1.title .accent {
+    color: var(--matrix);
+    text-shadow:
+      0 0 18px rgba(0, 255, 102, 0.5),
+      0 0 48px rgba(0, 255, 102, 0.2);
+  }
+  h1.title .small {
+    display: block;
+    font-size: clamp(13px, 1.3vw, 17px);
+    color: var(--ink);
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    margin-top: 22px;
+    opacity: 0.85;
+    line-height: 1.45;
+    text-wrap: balance;
+    max-width: 580px;
+  }
+
+  .lede {
+    max-width: 580px;
+    margin: 0 0 32px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    opacity: 0.9;
+    text-wrap: pretty;
+  }
+  .lede .hl { color: var(--gold); font-weight: 600; }
+  .lede .hl-green { color: var(--matrix); font-weight: 600; }
+
+  /* Date module */
+  .date-module {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 0 0 32px;
+    font-family: var(--mono);
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    background: rgba(5, 25, 10, 0.5);
+    backdrop-filter: blur(4px);
+    width: max-content;
+    max-width: 100%;
+  }
+  .date-module .cell {
+    padding: 18px 24px;
+    text-align: center;
+    border-right: 1px solid rgba(0, 255, 102, 0.18);
+    flex: 1 1 auto;
+    min-width: 110px;
+  }
+  @media (max-width: 540px) {
+    .date-module { width: 100%; }
+    .date-module .cell { padding: 14px 8px; min-width: 0; }
+    .date-module .cell .value { font-size: 16px !important; }
+    .date-module .cell .label { font-size: 9px; letter-spacing: 0.18em; }
+  }
+  .date-module .cell .value { white-space: nowrap; }
+  @media (max-width: 720px) {
+    .date-module { flex-wrap: wrap; }
+    .date-module .cell { flex: 1 0 50%; min-width: 0; border-bottom: 1px solid rgba(0, 255, 102, 0.18); }
+  }
+  .date-module .cell:last-child { border-right: none; }
+  .date-module .cell .label {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    color: var(--matrix);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .date-module .cell .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .date-module .cell .value.green {
+    color: var(--matrix);
+  }
+
+  /* CTA */
+  .cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 36px;
+    background: var(--gold);
+    color: #0a0a0a;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow:
+      0 0 0 1px var(--gold),
+      0 0 24px rgba(255, 210, 0, 0.4),
+      0 0 64px rgba(255, 210, 0, 0.18);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .btn-primary::before { content: "▸"; }
+  .btn-primary:hover {
+    background: var(--gold-soft);
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 1px var(--gold-soft),
+      0 0 32px rgba(255, 210, 0, 0.7),
+      0 0 96px rgba(255, 210, 0, 0.3);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 28px;
+    color: var(--matrix);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(0, 255, 102, 0.4);
+    background: rgba(0, 255, 102, 0.03);
+    transition: all 0.2s ease;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .btn-ghost:hover {
+    background: rgba(0, 255, 102, 0.08);
+    color: var(--matrix-soft);
+  }
+
+  /* ===== Section base ===== */
+  section.block {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 32px;
+    position: relative;
+  }
+  @media (max-width: 540px) {
+    section.block { padding: 56px 16px; }
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    margin-bottom: 24px;
+    opacity: 0.85;
+  }
+  .section-label::before {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: var(--matrix);
+    box-shadow: 0 0 8px var(--matrix);
+  }
+  .section-label .id {
+    color: var(--gold);
+  }
+
+  h2.section-title {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 48px;
+    max-width: 800px;
+    text-wrap: balance;
+  }
+  h2.section-title .gold { color: var(--gold); }
+  h2.section-title .green { color: var(--matrix); }
+
+  /* ===== Curriculum (¿Qué aprenderás?) ===== */
+  .curriculum {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgba(0, 255, 102, 0.18);
+    border: 1px solid rgba(0, 255, 102, 0.18);
+  }
+  @media (max-width: 720px) {
+    .curriculum { grid-template-columns: 1fr; }
+  }
+  .curriculum-item {
+    background: var(--bg);
+    padding: 32px 28px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .curriculum-item:hover {
+    background: rgba(0, 255, 102, 0.04);
+  }
+  .curriculum-item .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: block;
+  }
+  .curriculum-item .body {
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .curriculum-item .body .key {
+    color: var(--matrix);
+  }
+
+  /* ===== Form / register ===== */
+  .register {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 80px 32px;
+  }
+  @media (max-width: 540px) {
+    .register { padding: 56px 16px; }
+    .register-frame { padding: 36px 22px !important; }
+  }
+  .register-frame-wrap {
+    position: relative;
+    padding-top: 14px;
+  }
+  .register-frame-wrap::before {
+    content: "// REGISTRO";
+    position: absolute;
+    top: 6px;
+    left: 32px;
+    background: var(--bg);
+    padding: 0 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--matrix);
+    z-index: 2;
+  }
+  .register-frame {
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    background: rgba(5, 14, 8, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 56px 48px;
+    position: relative;
+  }
+  .register h3 {
+    font-family: var(--mono);
+    font-size: clamp(28px, 3.5vw, 40px);
+    font-weight: 700;
+    color: var(--gold);
+    margin: 0 0 8px;
+    text-align: center;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 18px rgba(255, 210, 0, 0.3);
+  }
+  .register .sub {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--matrix);
+    margin-bottom: 36px;
+    opacity: 0.85;
+  }
+  .register .sub .danger {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .field {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .field label {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--matrix);
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  .field input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 255, 102, 0.25);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 15px;
+    padding: 18px 16px 18px 60px;
+    outline: none;
+    transition: all 0.2s;
+    border-radius: 0;
+  }
+  .field input:focus {
+    border-color: var(--matrix);
+    background: rgba(0, 255, 102, 0.04);
+    box-shadow: 0 0 0 1px var(--matrix), 0 0 18px rgba(0, 255, 102, 0.2);
+  }
+  .field input::placeholder { color: var(--ink-dim); opacity: 0.5; }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 20px;
+    background: var(--gold);
+    color: #0a0a0a;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow:
+      0 0 0 1px var(--gold),
+      0 0 24px rgba(255, 210, 0, 0.4);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  .submit-btn:hover {
+    background: var(--gold-soft);
+    box-shadow:
+      0 0 0 1px var(--gold-soft),
+      0 0 36px rgba(255, 210, 0, 0.7);
+  }
+
+  /* ===== About ===== */
+  .about {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 64px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .about { grid-template-columns: 1fr; gap: 32px; padding: 64px 20px; }
+    .profile-card { max-width: 360px; margin: 0 auto; }
+  }
+  @media (max-width: 540px) {
+    .about { padding: 48px 16px; }
+  }
+
+  .profile-card {
+    border: 1px solid rgba(0, 255, 102, 0.25);
+    background: rgba(5, 14, 8, 0.4);
+    padding: 8px;
+    position: relative;
+  }
+  .profile-card::before {
+    content: "// PROFILE.exe";
+    position: absolute;
+    top: -1px;
+    left: 16px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--matrix);
+  }
+  .profile-photo {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(5,6,5,0.9)),
+      radial-gradient(circle at 50% 35%, rgba(0,255,102,0.18), transparent 60%),
+      #0a0d0a;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px;
+    color: var(--ink-dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-photo .silhouette {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    color: var(--matrix);
+    opacity: 0.18;
+    font-size: 11px;
+    line-height: 1.1;
+    overflow: hidden;
+    word-break: break-all;
+  }
+  .profile-photo .placeholder-note {
+    position: relative;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px dashed rgba(0, 255, 102, 0.4);
+    padding: 8px 12px;
+  }
+  .profile-stats {
+    display: flex;
+    border-top: 1px solid rgba(0, 255, 102, 0.18);
+    margin-top: 8px;
+  }
+  .profile-stats .stat {
+    flex: 1;
+    padding: 14px 12px;
+    text-align: center;
+    border-right: 1px solid rgba(0, 255, 102, 0.18);
+    font-family: var(--mono);
+  }
+  .profile-stats .stat:last-child { border-right: none; }
+  .profile-stats .num {
+    font-size: 18px;
+    color: var(--gold);
+    font-weight: 700;
+    display: block;
+  }
+  .profile-stats .lab {
+    font-size: 9px;
+    color: var(--matrix);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.7;
+  }
+
+  .about-content h2 {
+    font-family: var(--mono);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 700;
+    color: var(--gold);
+    margin: 16px 0 8px;
+    line-height: 1.05;
+  }
+  .about-content .name {
+    font-family: var(--mono);
+    font-size: clamp(20px, 2.4vw, 28px);
+    color: var(--ink);
+    margin-bottom: 28px;
+    letter-spacing: 0.04em;
+  }
+  .about-content .name .role {
+    color: var(--matrix);
+    font-size: 0.7em;
+    display: block;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+  .about-content p {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--ink);
+    opacity: 0.9;
+    margin: 0 0 18px;
+  }
+  .about-content p .hl { color: var(--gold); font-weight: 600; }
+  .about-content p .hl-g { color: var(--matrix); font-weight: 600; }
+
+  /* ===== Final CTA ===== */
+  .final-cta {
+    text-align: center;
+    padding: 100px 32px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  @media (max-width: 540px) {
+    .final-cta { padding: 56px 16px 40px; }
+  }
+  .final-cta h2 {
+    font-family: var(--mono);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 12px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .final-cta h2 .gold { color: var(--gold); }
+  .final-cta h2 .green { color: var(--matrix); }
+
+  /* ===== Footer ===== */
+  footer.foot {
+    border-top: 1px solid rgba(0, 255, 102, 0.18);
+    padding: 32px;
+    margin-top: 60px;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  @media (max-width: 540px) {
+    footer.foot { padding: 24px 16px; }
+  }
+  .foot-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-align: center;
+  }
+  @media (max-width: 540px) {
+    .foot-inner { font-size: 10px; gap: 10px; flex-direction: column; }
+  }
+  .foot-inner .logo {
+    color: var(--matrix);
+    font-weight: 600;
+  }
+
+  /* ===== Decorative elements ===== */
+  .corner-decor {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+  .corner-decor.tl { top: -1px; left: -1px; border-top: 1px solid var(--matrix); border-left: 1px solid var(--matrix); }
+  .corner-decor.tr { top: -1px; right: -1px; border-top: 1px solid var(--matrix); border-right: 1px solid var(--matrix); }
+  .corner-decor.bl { bottom: -1px; left: -1px; border-bottom: 1px solid var(--matrix); border-left: 1px solid var(--matrix); }
+  .corner-decor.br { bottom: -1px; right: -1px; border-bottom: 1px solid var(--matrix); border-right: 1px solid var(--matrix); }
+
+  /* Side rail of code */
+  .side-rail {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.8;
+    color: var(--matrix);
+    opacity: 0.25;
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+  }
+  .side-rail.left { left: 12px; }
+  .side-rail.right { right: 12px; }
+  @media (max-width: 980px) {
+    .side-rail { display: none; }
+  }
+
+  /* Glitchy entry on hero title */
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    25% { opacity: 0.92; }
+    50% { opacity: 1; }
+    72% { opacity: 0.96; }
+  }
+  h1.title { animation: flicker 5s infinite; }
+
+  /* Ascii divider */
+  .divider {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.6em;
+    color: var(--matrix);
+    opacity: 0.35;
+    margin: 0 auto;
+    padding: 0 32px;
+    max-width: 1100px;
+  }
+
+  /* Tax-themed floating numbers */
+  .stat-strip {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    border-top: 1px solid rgba(0, 255, 102, 0.12);
+    border-bottom: 1px solid rgba(0, 255, 102, 0.12);
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 24px;
+    background: rgba(0, 255, 102, 0.02);
+  }
+  @media (max-width: 540px) {
+    .stat-strip { padding: 20px 16px; gap: 16px; justify-content: space-between; }
+    .stat-strip .item { flex: 1 1 40%; }
+    .stat-strip .big { font-size: 20px; }
+    .stat-strip .lab { font-size: 9px; letter-spacing: 0.18em; }
+  }
+  .stat-strip .item {
+    font-family: var(--mono);
+    text-align: center;
+  }
+  .stat-strip .big {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .stat-strip .item {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 0 8px;
+  }
+  .stat-strip .lab {
+    display: block;
+    font-size: 10px;
+    color: var(--matrix);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-rain"></canvas>
+
+<div class="side-rail left">DIAN · UVT · 47.065 · ART.594 · RENTA · ART.336 · CEDULA GENERAL · UVT 2026</div>
+<div class="side-rail right">SYS::TAX_PROTOCOL_INIT // ENCRYPTED // BUITRAGO.J · v2026.06 · STATUS::LIVE</div>
+
+<!-- Top status bar -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="dot"></span>
+    <span class="live">[LIVE]</span>
+    <span class="sep">/</span>
+    <span>ENTRENAMIENTO_GRATUITO.EXE</span>
+    <span class="sep">/</span>
+    <span>RENTA_PERSONA_NATURAL_2026</span>
+    <span class="right">SESSION // 24.06.2026 // 19:00</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<main>
+  <section class="hero">
+    <div class="hero-left">
+      <span class="terminal-tag">Entrenamiento gratuito · cupos limitados</span>
+
+      <div class="eyebrow">&gt; iniciando_protocolo<span class="blink"></span></div>
+
+      <h1 class="title">
+        ACTUALIZACIÓN<br />
+        <span class="accent">RENTA</span> PERSONA<br />
+        NATURAL <span style="color:var(--gold)">2026</span>
+        <span class="small">// Domina la declaración antes de la fecha límite.</span>
+      </h1>
+
+      <p class="lede">Te voy a enseñar en un evento online y gratuito <span class="hl">TODAS</span> las actualizaciones sobre la <span class="hl-green">Declaración de Renta Persona Natural</span>, directo, sin rodeos, con el método que uso para realizar declaraciones de forma exitosa.</p>
+
+      <div class="date-module">
+        <div class="cell">
+          <div class="label">Fecha</div>
+          <div class="value">24 · JUN</div>
+        </div>
+        <div class="cell">
+          <div class="label">Hora</div>
+          <div class="value green">7:00 PM</div>
+        </div>
+        <div class="cell">
+          <div class="label">Modalidad</div>
+          <div class="value">ONLINE</div>
+        </div>
+        <div class="cell">
+          <div class="label">Costo</div>
+          <div class="value green">$00.00</div>
+        </div>
+      </div>
+
+      <div class="cta-row" style="justify-content: flex-start;">
+      </div>
+    </div>
+
+    <div class="hero-form-wrap"><aside class="hero-form">
+      <h3>¡REGÍSTRATE GRATIS!</h3>
+      <p class="sub"><span class="danger">[ ! ]</span>&nbsp; Cupos limitados</p>
+
+      <form class="ac-form" data-form-name="hero">
+        <div class="field">
+          <label>NOMBRE&nbsp;&gt;</label>
+          <input type="text" name="firstName" placeholder="" required />
+        </div>
+        <div class="field">
+          <label>EMAIL&nbsp;&nbsp;&gt;</label>
+          <input type="email" name="email" placeholder="" required />
+        </div>
+        <button type="submit" class="submit-btn">▸ RESERVAR MI LUGAR</button>
+        <p class="ac-status" style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-align: center; margin: 14px 0 0; min-height: 16px;"></p>
+      </form>
+
+      <p style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-align: center; color: var(--ink-dim); margin: 18px 0 0; text-transform: uppercase;">
+        Recibirás el enlace por correo
+      </p>
+    </aside></div>
+  </section>
+
+  <!-- Stat strip -->
+  <div class="stat-strip">
+    <div class="item"><span class="big">20.000+</span><span class="lab">Personas formadas</span></div>
+    <div class="item"><span class="big">20</span><span class="lab">Años de experiencia</span></div>
+    <div class="item"><span class="big" style="white-space: nowrap;">&lt; 15 min</span><span class="lab">Por declaración</span></div>
+    <div class="item"><span class="big">100%</span><span class="lab">Gratuito · online</span></div>
+  </div>
+
+  <!-- CURRICULUM -->
+  <section class="block" id="aprenderas">
+    <div class="section-label"><span class="id">[01]</span> &nbsp; Temario&nbsp;//&nbsp;contenido_decoded</div>
+    <h2 class="section-title">
+      ¿Qué <span class="gold">aprenderás</span><br />en el <span class="green">evento</span>?
+    </h2>
+
+    <div class="curriculum">
+      <div class="curriculum-item">
+        <span class="num">[01]</span>
+        <div class="body">
+          <span class="key">&gt;</span> Últimas
+          <strong style="color:var(--gold)">actualizaciones tributarias</strong>
+          aplicables al año gravable 2025.
+        </div>
+      </div>
+      <div class="curriculum-item">
+        <span class="num">[02]</span>
+        <div class="body">
+          <span class="key">&gt;</span> Conoce a detalle
+          <strong style="color:var(--gold)">quiénes están obligados</strong>
+          a declarar renta persona natural.
+        </div>
+      </div>
+      <div class="curriculum-item">
+        <span class="num">[03]</span>
+        <div class="body">
+          <span class="key">&gt;</span>
+          <strong style="color:var(--gold)">Consideraciones clave</strong>
+          a la hora de declarar renta sin errores.
+        </div>
+      </div>
+      <div class="curriculum-item">
+        <span class="num">[04]</span>
+        <div class="body">
+          <span class="key">&gt;</span> Cómo
+          <strong style="color:var(--gold)">evitar sanciones</strong>
+          al momento de presentar la declaración.
+        </div>
+      </div>
+      <div class="curriculum-item" style="grid-column: 1 / -1;">
+        <span class="num">[05] · módulo destacado</span>
+        <div class="body" style="font-size: 17px;">
+          <span class="key">&gt;</span> El
+          <strong style="color:var(--gold)">método exacto</strong>
+          para hacer
+          <strong style="color:var(--matrix)">1 declaración de renta en menos de 15 minutos</strong>
+          — el mismo que aplico con mis clientes y estudiantes.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">· · ·  ·  · ·  ·  · · ·  ·  · ·  ·  · · ·</div>
+
+  <!-- ABOUT -->
+  <section class="about">
+    <div>
+      <div class="profile-card">
+        <div class="profile-photo" style="padding:0; aspect-ratio: auto;">
+          <img src="https://retotributario.com/wp-content/uploads/2026/05/hf_20260506_164541_0482f9e4-0aa1-4386-9250-d1b783d8699b.png" alt="Jorge Iván Buitrago" style="width:100%; height:auto; display:block; filter: contrast(1.05) saturate(1.1);" />
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><span class="num">20+</span><span class="lab">años</span></div>
+          <div class="stat"><span class="num">20K</span><span class="lab">alumnos</span></div>
+          <div class="stat"><span class="num">CEO</span><span class="lab">firma</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <div class="section-label"><span class="id">[02]</span> &nbsp; perfil&nbsp;//&nbsp;identity_check</div>
+      <h2>¿Quién soy yo?</h2>
+      <div class="name">
+        Jorge Iván Buitrago
+        <span class="role">Contador Público · Experto Tributario · CEO Reto Tributario</span>
+      </div>
+      <p>
+        Contador Público, experto en
+        <span class="hl">contabilidad financiera y tributaria</span>,
+        con más de <span class="hl-g">20 años de experiencia</span> en el área,
+        CEO de una firma de contadores y creador de
+        <span class="hl">"Reto Tributario"</span>, una comunidad de contadores
+        que lidero con el fin de su crecimiento profesional en el área tributaria.
+      </p>
+      <p>
+        Con mis conocimientos he ayudado a
+        <span class="hl-g">más de 20.000 personas</span> a mejorar sus habilidades
+        contables y tributarias para el desarrollo íntegro de su carrera.
+        Soy docente y conferencista tributario en diferentes universidades de Colombia.
+      </p>
+      <p>
+        Me apasiona ayudar a las personas a resolver sus problemas tributarios.
+        Sé el miedo que se siente no saber cómo actuar ante una situación
+        tributaria por falta de conocimiento, es por eso que yo les indico
+        <span class="hl">qué y cómo</span> deben solucionarlo.
+      </p>
+    </div>
+  </section>
+
+  <!-- FINAL REGISTER -->
+  <section class="register" id="registro">
+    <div class="section-label" style="justify-content: center; margin-bottom: 20px;">
+      <span class="id">[03]</span> &nbsp; última_oportunidad
+    </div>
+    <h2 style="text-align:center; font-family: var(--mono); font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; color: var(--ink); margin: 0 0 36px; line-height: 1.15; letter-spacing: -0.01em;">
+      Entrenamiento <span style="color:var(--gold)">GRATUITO</span> · ¡Actualización <span style="color:var(--matrix)">Renta Persona Natural</span>!
+    </h2>
+
+    <div class="register-frame-wrap"><div class="register-frame">
+      <h3>¡REGÍSTRATE GRATIS AQUÍ!</h3>
+      <p class="sub"><span class="danger">[ ! ]</span>&nbsp; Cupos limitados &nbsp;<span class="danger">[ ! ]</span></p>
+
+      <form class="ac-form" data-form-name="final">
+        <div class="field">
+          <label>NOMBRE&nbsp;&gt;</label>
+          <input type="text" name="firstName" placeholder="" required />
+        </div>
+        <div class="field">
+          <label>EMAIL&nbsp;&nbsp;&gt;</label>
+          <input type="email" name="email" placeholder="" required />
+        </div>
+        <button type="submit" class="submit-btn">▸ RESERVAR MI LUGAR</button>
+        <p class="ac-status" style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-align: center; margin: 14px 0 0; min-height: 16px;"></p>
+      </form>
+
+      <p style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-align: center; color: var(--ink-dim); margin: 24px 0 0; text-transform: uppercase;">
+        Al registrarte aceptas recibir el enlace del evento por correo.
+      </p>
+    </div></div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="logo">// RETO_TRIBUTARIO</div>
+      <div>Copyright © 2024 Jorge Buitrago · Todos los derechos reservados</div>
+      <div style="opacity: 0.6;">Not endorsed by Facebook · META Inc.</div>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ============================================
+   STATIC BINARY BACKGROUND — solo 0 y 1
+   Estático (no se mueve), columnas de bits
+   en amarillo corporativo
+   ============================================ */
+(function () {
+  const canvas = document.getElementById("matrix-rain");
+  const ctx = canvas.getContext("2d");
+
+  const fontSize = 16;
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // fondo negro
+    ctx.fillStyle = "#050605";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.font = fontSize + "px JetBrains Mono, monospace";
+    ctx.textBaseline = "top";
+
+    const cols = Math.floor(w / fontSize);
+    const rows = Math.ceil(h / fontSize);
+
+    for (let i = 0; i < cols; i++) {
+      // cada columna: una "racha" vertical con cabeza brillante y cola desvaneciendo
+      const tailLen = 10 + Math.floor(Math.random() * 26);
+      const headRow = Math.floor(Math.random() * rows);
+      const isGold = Math.random() < 0.08;
+
+      for (let j = 0; j < rows; j++) {
+        const bit = Math.random() < 0.5 ? "0" : "1";
+        const x = i * fontSize;
+        const y = j * fontSize;
+
+        // distancia a la cabeza (negativa = arriba, positiva = abajo)
+        const dist = headRow - j;
+        let alpha;
+        if (dist < 0) {
+          // arriba de la cabeza: muy tenue
+          alpha = 0.05;
+        } else if (dist === 0) {
+          // cabeza
+          alpha = 1;
+        } else if (dist <= tailLen) {
+          // cola
+          alpha = Math.pow(1 - dist / tailLen, 1.6) * 0.7 + 0.05;
+        } else {
+          // lejos
+          alpha = 0.05;
+        }
+
+        if (dist === 0) {
+          // cabeza brillante
+          ctx.fillStyle = isGold
+            ? `rgba(255, 232, 138, 1)`
+            : `rgba(255, 210, 0, 1)`;
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = "#ffd200";
+        } else {
+          ctx.fillStyle = isGold
+            ? `rgba(255, 210, 0, ${alpha * 0.7})`
+            : `rgba(184, 148, 0, ${alpha * 0.7})`;
+          ctx.shadowBlur = 0;
+        }
+        ctx.fillText(bit, x, y);
+      }
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  render();
+  window.addEventListener("resize", () => {
+    clearTimeout(window.__rerender);
+    window.__rerender = setTimeout(render, 120);
+  });
+})();
+
+/* ============================================
+   ActiveCampaign — integración formularios
+   Llama a /api/subscribe (Vercel serverless function)
+   que guarda la API key en variables de entorno.
+   ============================================ */
+(function () {
+  const ENDPOINT = "/api/subscribe";
+
+  document.querySelectorAll("form.ac-form").forEach(function (form) {
+    const btn = form.querySelector("button[type=submit]");
+    const status = form.querySelector(".ac-status");
+    const originalLabel = btn.textContent;
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = ">> ENVIANDO...";
+      status.style.color = "var(--matrix)";
+      status.textContent = "// transmitiendo registro...";
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: form.email.value.trim(),
+            firstName: form.firstName.value.trim(),
+            formName: form.dataset.formName || "form",
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok !== false) {
+          btn.textContent = ">> ACCESO CONFIRMADO";
+          btn.style.background = "var(--matrix)";
+          status.textContent = "// registro exitoso · redirigiendo...";
+          form.reset();
+          setTimeout(() => {
+            window.location.href = "https://retotributario.co/gracias-natural";
+          }, 1500);
+        } else {
+          throw new Error(data.message || "Error");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+        status.style.color = "var(--danger)";
+        status.textContent = "// error · intenta de nuevo";
+      }
+    });
+  });
+})();
+
+/* Title decode-in animation */
+(function () {
+  const target = document.querySelector("h1.title");
+  if (!target) return;
+  const original = target.innerHTML;
+  const plainNodes = [];
+  // Walk text nodes, store original, replace with scrambled, then restore
+  function walk(node) {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3 && child.textContent.trim()) {
+        plainNodes.push({ node: child, text: child.textContent });
+      } else if (child.nodeType === 1) {
+        walk(child);
+      }
+    }
+  }
+  walk(target);
+
+  const scrambleChars = "01$%#@!?*+-/=ジヘミハキ";
+  function scramble(str) {
+    return str
+      .split("")
+      .map((c) =>
+        c === " " || c === "\n"
+          ? c
+          : scrambleChars[Math.floor(Math.random() * scrambleChars.length)]
+      )
+      .join("");
+  }
+
+  const total = 32; // frames
+  let frame = 0;
+  const startTime = performance.now();
+  function tick() {
+    frame++;
+    const progress = Math.min(frame / total, 1);
+    plainNodes.forEach(({ node, text }) => {
+      const cut = Math.floor(text.length * progress);
+      node.textContent = text.slice(0, cut) + scramble(text.slice(cut));
+    });
+    if (progress < 1) {
+      setTimeout(tick, 40);
+    } else {
+      plainNodes.forEach(({ node, text }) => (node.textContent = text));
+    }
+  }
+  // small delay
+  setTimeout(tick, 200);
+})();
+</script>
+
+</body>
+</html>
