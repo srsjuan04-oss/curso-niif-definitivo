@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificación en Inteligencia Artificial para Contadores Públicos · Reto Tributario</title>
+<meta name="description" content="Certificación internacional en IA aplicada a la contaduría pública. Automatiza tareas, analiza información financiera más rápido y obtén tu certificado oficial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes barfill { from { width: 0%; } to { width: 91%; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#07090d; }
+  a { color:#f2c230; text-decoration: underline; }
+  a:hover { color:#ffe27a; }
+</style>
+</head>
+<body>
+<div style="background:#07090d; color:#eef0f3; font-family:'Manrope',sans-serif; min-height:100vh; overflow-x:hidden;">
+
+  <!-- TOP BAR FLAG TICKER -->
+  <div style="background:#111620; border-bottom:1px solid rgba(242,194,48,0.25); padding:9px 0; overflow:hidden;">
+    <div style="display:flex; width:max-content; animation:marquee 26s linear infinite; gap:16px;">
+      <img src="https://flagcdn.com/w40/es.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ar.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cl.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pe.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/co.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/mx.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/us.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/br.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ve.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/bo.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ec.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/py.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/uy.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cr.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pa.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/gt.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/hn.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/sv.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ni.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/do.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pr.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cu.png" style="height:18px; border-radius:2px;">
+      <img src="https://flagcdn.com/w40/es.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ar.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cl.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pe.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/co.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/mx.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/us.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/br.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ve.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/bo.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ec.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/py.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/uy.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cr.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pa.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/gt.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/hn.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/sv.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/ni.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/do.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/pr.png" style="height:18px; border-radius:2px;"><img src="https://flagcdn.com/w40/cu.png" style="height:18px; border-radius:2px;">
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div style="max-width:760px; margin:0 auto; padding:28px 20px 10px; text-align:center;">
+    <div style="display:inline-block; background:rgba(242,194,48,0.12); border:1px solid rgba(242,194,48,0.4); color:#f2c230; font-family:'Sora',sans-serif; font-weight:700; font-size:12px; letter-spacing:1.5px; padding:6px 14px; border-radius:100px; margin-bottom:16px;">CERTIFICACIÓN INTERNACIONAL</div>
+    <h1 style="font-family:'Sora',sans-serif; font-weight:800; font-size:34px; line-height:1.15; margin:0 0 14px; color:#fff;">CERTIFICACIÓN EN <span style="color:#f2c230;">INTELIGENCIA ARTIFICIAL</span> PARA CONTADORES PÚBLICOS</h1>
+    <p style="font-size:17px; line-height:1.6; color:#c9cedb; margin:0 0 20px;">Aprende a usar IA para trabajar <strong style="color:#fff;">más rápido, con más criterio y mayor productividad</strong> en tareas contables y tributarias. Automatiza lo repetitivo, analiza información en minutos y toma decisiones profesionales con seguridad.</p>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px; opacity:0.85; margin-bottom:22px;">
+      <img src="https://flagcdn.com/w40/es.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/ar.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/cl.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/pe.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/co.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/mx.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/us.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/ec.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/pa.png" style="width:26px; border-radius:3px;">
+      <img src="https://flagcdn.com/w40/cr.png" style="width:26px; border-radius:3px;">
+    </div>
+
+    <div style="position:relative; border-radius:20px; overflow:hidden; border:1px solid rgba(242,194,48,0.3); box-shadow:0 20px 60px rgba(0,0,0,0.6); max-width:340px; margin:0 auto 22px;">
+      <img src="assets/certificacion-mockup.webp" style="width:100%; display:block;" alt="Certificado de la certificación en IA para contadores">
+    </div>
+
+    <a href="https://pay.hotmart.com/I106032323R?off=ed52f9sy&checkoutMode=10" style="display:inline-block; text-decoration:none; background:linear-gradient(180deg,#ffd75e,#f0b90b); color:#1a1300; font-family:'Sora',sans-serif; font-weight:800; font-size:17px; padding:18px 34px; border-radius:12px; box-shadow:0 10px 30px rgba(240,185,11,0.35); animation:pulse 2.2s infinite; margin-bottom:10px;">QUIERO MI CERTIFICACIÓN AHORA →</a>
+    <div style="font-size:13px; color:#8b93a3;">Acceso inmediato · Pago 100% seguro</div>
+  </div>
+
+  <!-- FLAG MARQUEE -->
+  <div style="overflow:hidden; border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06); padding:14px 0; background:#0b0f16;">
+    <div style="text-align:center; font-size:11px; letter-spacing:1.5px; color:#7d8494; margin-bottom:8px; font-family:'Sora',sans-serif; font-weight:700;">PRESENTE EN +20 PAÍSES</div>
+    <div style="display:flex; width:max-content; animation:marquee 32s linear infinite; gap:22px;">
+      <img src="https://flagcdn.com/w40/es.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ar.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cl.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pe.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/co.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/mx.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/us.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/br.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ve.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/bo.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ec.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/py.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/uy.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cr.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pa.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/gt.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/hn.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/sv.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ni.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/do.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pr.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cu.png" style="height:24px; border-radius:2px;">
+      <img src="https://flagcdn.com/w40/es.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ar.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cl.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pe.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/co.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/mx.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/us.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/br.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ve.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/bo.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ec.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/py.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/uy.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cr.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pa.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/gt.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/hn.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/sv.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/ni.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/do.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/pr.png" style="height:24px; border-radius:2px;"><img src="https://flagcdn.com/w40/cu.png" style="height:24px; border-radius:2px;">
+    </div>
+  </div>
+
+  <!-- FRASE DE IMPACTO -->
+  <div style="padding:44px 20px; text-align:center; background:radial-gradient(ellipse at center, rgba(242,194,48,0.08), transparent 70%);">
+    <p style="max-width:620px; margin:0 auto; font-family:'Sora',sans-serif; font-size:22px; line-height:1.5; color:#e6e9ef; font-weight:700;">La IA <span style="color:#8b93a3; font-weight:600;">no</span> va a reemplazar al contador.<br>Pero el contador que la use <span style="color:#f2c230;">sí</span> va a reemplazar al que no la use.</p>
+  </div>
+
+  <!-- AVAL / CERTIFICADO -->
+  <div style="max-width:720px; margin:0 auto; padding:44px 20px; text-align:center;">
+    <div style="font-size:34px; margin-bottom:10px;">🏅</div>
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; margin:0 0 12px;">CERTIFICADO OFICIAL A TU NOMBRE</h2>
+    <p style="font-size:16px; line-height:1.7; color:#c9cedb; max-width:560px; margin:0 auto;">Al finalizar recibes tu <strong style="color:#f2c230;">certificado oficial imprimible</strong>, que respalda tu formación en Inteligencia Artificial aplicada a la contaduría pública. 📜 Súmate a los contadores que ya están profesionalizando su práctica con IA.</p>
+  </div>
+
+  <!-- BENEFICIOS -->
+  <div style="background:#0b0f16; padding:44px 20px;">
+    <div style="max-width:720px; margin:0 auto;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:26px; color:#fff; text-align:center; margin:0 0 28px;">🌟 BENEFICIOS REALES PARA TU PRÁCTICA CONTABLE</h2>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">⚡</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Automatiza tareas repetitivas</strong> — conciliaciones, reportes y análisis que antes tomaban horas, ahora en minutos.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">📊</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Analiza información contable y financiera</strong> con mayor rapidez y precisión, usando IA como copiloto de tu criterio profesional.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">📖</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Interpreta normas tributarias</strong> más rápido, cruzando resoluciones, decretos y conceptos con ayuda de IA.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">🛡️</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Toma decisiones profesionales con más seguridad</strong>, reduciendo errores y tiempos muertos en cada cierre.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">💼</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Diferénciate en tu firma o como independiente</strong>, ofreciendo servicios con IA que muy pocos contadores dominan hoy.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;">
+          <span style="font-size:20px;">🕒</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#dfe3ea;"><strong style="color:#fff;">Resultados desde la primera clase</strong> — implementas lo aprendido en tu trabajo real desde el día uno.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUE ES -->
+  <div style="max-width:720px; margin:0 auto; padding:48px 20px;">
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; margin:0 0 16px;">🤖 ¿QUÉ ES EXACTAMENTE ESTA CERTIFICACIÓN?</h2>
+    <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0 0 14px;">La Inteligencia Artificial ya está transformando la contaduría pública. Los contadores que la dominan <strong style="color:#fff;">producen más, en menos tiempo y con menos errores</strong> que quienes siguen trabajando de forma 100% manual.</p>
+    <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0 0 14px;">Esta certificación te enseña, <strong style="color:#fff;">paso a paso y sin tecnicismos</strong>, cómo aplicar herramientas de IA en tareas contables y tributarias reales: análisis de estados financieros, interpretación normativa, automatización de procesos y comunicación con clientes.</p>
+    <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0;">No necesitas saber programar. <strong style="color:#f2c230;">Solo necesitas saber contabilidad — la IA hace el resto.</strong></p>
+  </div>
+
+  <!-- QUE APRENDERAS -->
+  <div style="background:#0b0f16; padding:48px 20px;">
+    <div style="max-width:720px; margin:0 auto;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; text-align:center; margin:0 0 26px;">🎓 ¿QUÉ APRENDERÁS?</h2>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Fundamentos de IA aplicada a la contaduría: qué es, cómo funciona y por qué está cambiando la profesión.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Automatización de tareas repetitivas: conciliaciones, reportes y análisis contable en minutos con IA.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Análisis financiero asistido por IA: lee y compara estados financieros con mayor rapidez y criterio.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Interpretación normativa con IA: cruza normas, decretos y conceptos tributarios sin perderte en el texto.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Prompts profesionales para contadores: plantillas listas para auditoría, nómina, impuestos y más.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">IA para atención a clientes: automatiza respuestas y comunicación sin perder el toque profesional.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:rgba(242,194,48,0.05); border:1px solid rgba(242,194,48,0.18); border-radius:12px; padding:16px 18px;">
+          <span style="color:#f2c230; font-size:17px; font-weight:800; flex-shrink:0;">✅</span>
+          <p style="margin:0; font-size:15.5px; line-height:1.6; color:#e6e9ef;">Cómo integrar IA en tu firma o práctica independiente para producir más sin contratar más personal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARA QUIEN -->
+  <div style="max-width:720px; margin:0 auto; padding:48px 20px;">
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; text-align:center; margin:0 0 22px;">👤 ¿PARA QUIÉN ES ESTA CERTIFICACIÓN?</h2>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; gap:10px; align-items:flex-start;"><span style="color:#f2c230;">✔</span><p style="margin:0; font-size:15.5px; line-height:1.6; color:#c9cedb;"><strong style="color:#fff;">Contadores públicos y auxiliares contables</strong> que quieren producir más en menos tiempo, con criterio profesional.</p></div>
+      <div style="display:flex; gap:10px; align-items:flex-start;"><span style="color:#f2c230;">✔</span><p style="margin:0; font-size:15.5px; line-height:1.6; color:#c9cedb;"><strong style="color:#fff;">Independientes y dueños de firmas contables</strong> que buscan diferenciarse ofreciendo servicios con IA.</p></div>
+      <div style="display:flex; gap:10px; align-items:flex-start;"><span style="color:#f2c230;">✔</span><p style="margin:0; font-size:15.5px; line-height:1.6; color:#c9cedb;"><strong style="color:#fff;">Estudiantes de contaduría</strong> que quieren llegar al mercado laboral con una ventaja competitiva real.</p></div>
+      <div style="display:flex; gap:10px; align-items:flex-start;"><span style="color:#f2c230;">✔</span><p style="margin:0; font-size:15.5px; line-height:1.6; color:#c9cedb;"><strong style="color:#fff;">No necesitas experiencia previa en tecnología.</strong> Solo tu conocimiento contable y ganas de aplicarlo con IA.</p></div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTORES -->
+  <div style="background:#0b0f16; padding:48px 20px;">
+    <div style="max-width:720px; margin:0 auto; text-align:center;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; margin:0 0 18px;">✨ TU CERTIFICACIÓN, GUIADA POR EXPERTOS EN IA APLICADA A LA CONTADURÍA</h2>
+      <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0 0 14px;">Esta formación es dictada por <strong style="color:#fff;">Juan David Giraldo Vargas y Luis Rodríguez</strong>, contadores públicos y expertos en Inteligencia Artificial aplicada a la contaduría, con experiencia real implementando estas herramientas en firmas y despachos contables.</p>
+      <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0 0 14px;">Te llevarán paso a paso en <strong style="color:#fff;">clases claras, prácticas y aplicables desde el primer día</strong>, incluso si nunca has usado IA en tu trabajo.</p>
+      <p style="font-size:16px; line-height:1.8; color:#c9cedb; margin:0;">🖥️ Acceso <strong style="color:#f2c230;">ilimitado y de por vida</strong>, desde cualquier dispositivo, a tu ritmo.</p>
+    </div>
+  </div>
+
+  <!-- TESTIMONIOS -->
+  <div style="max-width:760px; margin:0 auto; padding:48px 20px;">
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; text-align:center; margin:0 0 8px;">💬 LO QUE DICEN NUESTROS ESTUDIANTES</h2>
+    <p style="text-align:center; font-size:13px; color:#7d8494; margin:0 0 26px;">Testimonios ilustrativos de la experiencia de nuestra comunidad</p>
+    <div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center;">
+      <div style="width:300px; background:#e5ddd5; border-radius:16px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.4);">
+        <div style="background:#005e54; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:#e07856; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:'Sora',sans-serif; font-size:14px;">MJ</div>
+          <div>
+            <div style="color:#fff; font-weight:700; font-size:14px;">María José C.</div>
+            <div style="color:#cfe9e6; font-size:11px;">en línea</div>
+          </div>
+        </div>
+        <div style="padding:14px 12px; min-height:120px; display:flex; flex-direction:column; justify-content:flex-end; background:#e5ddd5;">
+          <div style="background:#dcf8c6; border-radius:8px 8px 2px 8px; padding:9px 11px; max-width:92%; align-self:flex-end; font-size:13.5px; line-height:1.5; color:#111; position:relative;">
+            Automaticé mis conciliaciones bancarias con lo que aprendí. Lo que me tomaba 3 horas ahora lo hago en 20 minutos 🙌
+            <div style="text-align:right; font-size:10px; color:#5f7a67; margin-top:4px;">10:41 a.m. <span style="color:#53bdeb;">✓✓</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="width:300px; background:#e5ddd5; border-radius:16px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.4);">
+        <div style="background:#005e54; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:#5b8def; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:'Sora',sans-serif; font-size:14px;">SA</div>
+          <div>
+            <div style="color:#fff; font-weight:700; font-size:14px;">Sebastián A.</div>
+            <div style="color:#cfe9e6; font-size:11px;">en línea</div>
+          </div>
+        </div>
+        <div style="padding:14px 12px; min-height:120px; display:flex; flex-direction:column; justify-content:flex-end; background:#e5ddd5;">
+          <div style="background:#dcf8c6; border-radius:8px 8px 2px 8px; padding:9px 11px; max-width:92%; align-self:flex-end; font-size:13.5px; line-height:1.5; color:#111; position:relative;">
+            Uso los prompts del módulo 5 con todos mis clientes de nómina. Mi firma ahora se ve más profesional que nunca.
+            <div style="text-align:right; font-size:10px; color:#5f7a67; margin-top:4px;">9:15 p.m. <span style="color:#53bdeb;">✓✓</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="width:300px; background:#e5ddd5; border-radius:16px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.4);">
+        <div style="background:#005e54; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:#c25b9d; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:'Sora',sans-serif; font-size:14px;">PR</div>
+          <div>
+            <div style="color:#fff; font-weight:700; font-size:14px;">Paola R.</div>
+            <div style="color:#cfe9e6; font-size:11px;">en línea</div>
+          </div>
+        </div>
+        <div style="padding:14px 12px; min-height:120px; display:flex; flex-direction:column; justify-content:flex-end; background:#e5ddd5;">
+          <div style="background:#dcf8c6; border-radius:8px 8px 2px 8px; padding:9px 11px; max-width:92%; align-self:flex-end; font-size:13.5px; line-height:1.5; color:#111; position:relative;">
+            Empecé sin saber nada de IA. Hoy analizo estados financieros en la mitad del tiempo. Vale cada peso.
+            <div style="text-align:right; font-size:10px; color:#5f7a67; margin-top:4px;">4:02 p.m. <span style="color:#53bdeb;">✓✓</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="width:300px; background:#e5ddd5; border-radius:16px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.4);">
+        <div style="background:#005e54; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:#3fae7a; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:'Sora',sans-serif; font-size:14px;">JM</div>
+          <div>
+            <div style="color:#fff; font-weight:700; font-size:14px;">Julián M.</div>
+            <div style="color:#cfe9e6; font-size:11px;">en línea</div>
+          </div>
+        </div>
+        <div style="padding:14px 12px; min-height:120px; display:flex; flex-direction:column; justify-content:flex-end; background:#e5ddd5;">
+          <div style="background:#dcf8c6; border-radius:8px 8px 2px 8px; padding:9px 11px; max-width:92%; align-self:flex-end; font-size:13.5px; line-height:1.5; color:#111; position:relative;">
+            La parte de interpretación normativa me ahorró horas de búsqueda. Se las recomendé a todo mi equipo contable.
+            <div style="text-align:right; font-size:10px; color:#5f7a67; margin-top:4px;">8:27 a.m. <span style="color:#53bdeb;">✓✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA URGENCIA + CUPOS -->
+  <div style="background:linear-gradient(180deg,#12100a,#07090d); padding:48px 20px; border-top:1px solid rgba(242,194,48,0.2); border-bottom:1px solid rgba(242,194,48,0.2);">
+    <div style="max-width:640px; margin:0 auto; text-align:center;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; margin:0 0 6px;">⏳ OFERTA VÁLIDA POR TIEMPO LIMITADO</h2>
+      <p style="color:#c9cedb; font-size:14px; margin:0 0 20px;">Disponible hasta que el contador finalice</p>
+      <div style="display:flex; justify-content:center; gap:10px; margin-bottom:26px;">
+        <div style="background:#14171d; border:1px solid rgba(242,194,48,0.3); border-radius:12px; padding:12px 16px; min-width:64px;">
+          <div id="cd-hh" style="font-family:'Sora',sans-serif; font-weight:800; font-size:26px; color:#f2c230;">02</div>
+          <div style="font-size:10px; color:#8b93a3; letter-spacing:1px;">HORAS</div>
+        </div>
+        <div style="background:#14171d; border:1px solid rgba(242,194,48,0.3); border-radius:12px; padding:12px 16px; min-width:64px;">
+          <div id="cd-mm" style="font-family:'Sora',sans-serif; font-weight:800; font-size:26px; color:#f2c230;">00</div>
+          <div style="font-size:10px; color:#8b93a3; letter-spacing:1px;">MIN</div>
+        </div>
+        <div style="background:#14171d; border:1px solid rgba(242,194,48,0.3); border-radius:12px; padding:12px 16px; min-width:64px;">
+          <div id="cd-ss" style="font-family:'Sora',sans-serif; font-weight:800; font-size:26px; color:#f2c230;">00</div>
+          <div style="font-size:10px; color:#8b93a3; letter-spacing:1px;">SEG</div>
+        </div>
+      </div>
+
+      <a href="https://pay.hotmart.com/I106032323R?off=ed52f9sy&checkoutMode=10" style="display:inline-block; text-decoration:none; background:linear-gradient(180deg,#ffd75e,#f0b90b); color:#1a1300; font-family:'Sora',sans-serif; font-weight:800; font-size:16px; padding:18px 30px; border-radius:12px; box-shadow:0 10px 30px rgba(240,185,11,0.35); animation:pulse 2.2s infinite; margin-bottom:22px;">SÍ, QUIERO MI CERTIFICACIÓN AHORA →</a>
+
+      <div style="text-align:left; max-width:420px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#c9cedb; margin-bottom:6px;"><span>CUPOS CUBIERTOS</span><span style="color:#f2c230; font-weight:800;">91%</span></div>
+        <div style="background:#1c2029; border-radius:100px; height:12px; overflow:hidden;">
+          <div style="height:100%; background:linear-gradient(90deg,#f0b90b,#ffd75e); border-radius:100px; animation:barfill 2.4s ease-out forwards;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GARANTIA -->
+  <div style="max-width:680px; margin:0 auto; padding:48px 20px; text-align:center;">
+    <img src="assets/certificacion-garantia.webp" style="width:150px; margin:0 auto 16px; display:block;" alt="Garantía de 15 días">
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:22px; color:#fff; margin:0 0 12px;">GARANTÍA DE 15 DÍAS — SIN RIESGO PARA TI</h2>
+    <p style="font-size:15.5px; line-height:1.7; color:#c9cedb; margin:0;">Explora el curso completo. Si sientes que no es para ti, te devolvemos el 100% de tu inversión, sin preguntas ni complicaciones.</p>
+  </div>
+
+  <!-- BONOS -->
+  <div style="background:#0b0f16; padding:48px 20px;">
+    <div style="max-width:720px; margin:0 auto;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; text-align:center; margin:0 0 6px;">🎁 BONOS GRATIS SOLO POR HOY</h2>
+      <p style="text-align:center; font-size:13px; color:#7d8494; margin:0 0 28px;">Al inscribirte hoy en tu certificación, recibes además:</p>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-family:'Sora',sans-serif; font-weight:800; color:#0d0d0d; background:#f2c230; width:40px; height:40px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px;">1</div>
+          <div style="flex:1;">
+            <div style="font-family:'Sora',sans-serif; font-weight:700; color:#fff; font-size:15.5px; margin-bottom:6px;">Kit de Prompts Contables</div>
+            <p style="margin:0 0 8px; font-size:14.5px; line-height:1.6; color:#c9cedb;">Más de 50 prompts listos para auditoría, nómina, impuestos y análisis financiero.</p>
+            <div style="font-size:13px; color:#7d8494;"><span style="text-decoration:line-through;">$47 USD</span> <strong style="color:#39d35a;">Hoy Gratis</strong></div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-family:'Sora',sans-serif; font-weight:800; color:#0d0d0d; background:#f2c230; width:40px; height:40px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px;">2</div>
+          <div style="flex:1;">
+            <div style="font-family:'Sora',sans-serif; font-weight:700; color:#fff; font-size:15.5px; margin-bottom:6px;">Plantillas de Automatización de Reportes</div>
+            <p style="margin:0 0 8px; font-size:14.5px; line-height:1.6; color:#c9cedb;">Estructuras probadas para generar reportes financieros con IA en minutos.</p>
+            <div style="font-size:13px; color:#7d8494;"><span style="text-decoration:line-through;">$39 USD</span> <strong style="color:#39d35a;">Hoy Gratis</strong></div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-family:'Sora',sans-serif; font-weight:800; color:#0d0d0d; background:#f2c230; width:40px; height:40px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px;">3</div>
+          <div style="flex:1;">
+            <div style="font-family:'Sora',sans-serif; font-weight:700; color:#fff; font-size:15.5px; margin-bottom:6px;">IA para Atención a Clientes Contables</div>
+            <p style="margin:0 0 8px; font-size:14.5px; line-height:1.6; color:#c9cedb;">Aprende a automatizar respuestas y comunicación sin perder el trato profesional.</p>
+            <div style="font-size:13px; color:#7d8494;"><span style="text-decoration:line-through;">$35 USD</span> <strong style="color:#39d35a;">Hoy Gratis</strong></div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-family:'Sora',sans-serif; font-weight:800; color:#0d0d0d; background:#f2c230; width:40px; height:40px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px;">4</div>
+          <div style="flex:1;">
+            <div style="font-family:'Sora',sans-serif; font-weight:700; color:#fff; font-size:15.5px; margin-bottom:6px;">Actualizaciones de por Vida</div>
+            <p style="margin:0 0 8px; font-size:14.5px; line-height:1.6; color:#c9cedb;">Todo el contenido nuevo que agreguemos sobre IA y contaduría, sin costo extra.</p>
+            <div style="font-size:13px; color:#7d8494;"><span style="text-decoration:line-through;">$29 USD</span> <strong style="color:#39d35a;">Hoy Gratis</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUMEN OFERTA -->
+  <div style="max-width:640px; margin:0 auto; padding:48px 20px;">
+    <div style="background:rgba(242,194,48,0.06); border:1px solid rgba(242,194,48,0.3); border-radius:20px; padding:32px 26px; text-align:center;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:20px; color:#fff; margin:0 0 18px;">RESUMEN DE LO QUE LLEVAS HOY</h2>
+      <div style="display:flex; flex-direction:column; gap:10px; text-align:left; max-width:420px; margin:0 auto 22px;">
+        <div style="font-size:14.5px; color:#dfe3ea;">✅ +8 horas de formación práctica en IA aplicada a la contaduría</div>
+        <div style="font-size:14.5px; color:#dfe3ea;">✅ Certificación oficial imprimible</div>
+        <div style="font-size:14.5px; color:#dfe3ea;">✅ 5 bonos complementarios (Valor <span style="text-decoration:line-through;">$297</span>)</div>
+        <div style="font-size:14.5px; color:#dfe3ea;">✅ Acceso ILIMITADO de por vida</div>
+        <div style="font-size:14.5px; color:#dfe3ea;">✅ Garantía de 15 días sin preguntas</div>
+      </div>
+      <div style="font-size:14px; color:#8b93a3; margin-bottom:4px;">VALOR TOTAL: <span style="text-decoration:line-through;">$794 USD</span></div>
+      <div style="font-family:'Sora',sans-serif; font-weight:800; font-size:38px; color:#f2c230; margin-bottom:6px;">$47 USD</div>
+      <div style="font-size:13px; color:#39d35a; font-weight:700; margin-bottom:22px;">Ahorras $747 USD si actúas ahora</div>
+      <a href="https://pay.hotmart.com/I106032323R?off=ed52f9sy&checkoutMode=10" style="display:inline-block; text-decoration:none; background:linear-gradient(180deg,#ffd75e,#f0b90b); color:#1a1300; font-family:'Sora',sans-serif; font-weight:800; font-size:16px; padding:18px 30px; border-radius:12px; box-shadow:0 10px 30px rgba(240,185,11,0.35); width:100%;">QUIERO MI CERTIFICACIÓN AHORA →</a>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div style="background:#0b0f16; padding:48px 20px;">
+    <div style="max-width:700px; margin:0 auto;">
+      <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; text-align:center; margin:0 0 26px;">Preguntas frecuentes</h2>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Cuándo empiezo?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Apenas confirmes tu inscripción recibes acceso inmediato por correo. Todo el contenido está grabado, para que avances a tu ritmo.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Necesito saber programar o de tecnología?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">No. Solo necesitas tu conocimiento contable. Te enseñamos a usar la IA paso a paso, sin tecnicismos.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Por cuánto tiempo tengo acceso?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Acceso ilimitado y de por vida, desde cualquier dispositivo, cuando quieras.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Obtengo un certificado?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Sí. Al completar la certificación recibes tu certificado oficial imprimible con código de verificación.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Qué necesito para tomar el curso?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Solo un computador o celular con internet. No hay materiales físicos que comprar.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Es un producto físico?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">No, es 100% digital. Accedes de inmediato sin esperar envíos.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Puedo tomarlo desde el celular?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Sí, puedes comprar y estudiar desde tu celular, tablet o computador.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px 20px;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; color:#f2c230; font-size:15px; margin-bottom:8px;">¿Es seguro comprar en este sitio?</div>
+          <div style="font-size:14.5px; line-height:1.6; color:#c9cedb;">Sí, 100% seguro. Usamos el mismo sistema de encriptación que los bancos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA FINAL -->
+  <div style="max-width:640px; margin:0 auto; padding:56px 20px; text-align:center;">
+    <h2 style="font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#fff; margin:0 0 14px;">Esta es tu señal para dar el siguiente paso</h2>
+    <p style="font-size:15.5px; line-height:1.7; color:#c9cedb; margin:0 0 26px;">No estás aquí por casualidad. Si has leído hasta acá, es porque sabes que la IA ya llegó a la contaduría — y quieres ser de los primeros en dominarla.</p>
+    <a href="https://pay.hotmart.com/I106032323R?off=ed52f9sy&checkoutMode=10" style="display:inline-block; text-decoration:none; background:linear-gradient(180deg,#ffd75e,#f0b90b); color:#1a1300; font-family:'Sora',sans-serif; font-weight:800; font-size:17px; padding:18px 34px; border-radius:12px; box-shadow:0 10px 30px rgba(240,185,11,0.35);">ACCEDER A MI CERTIFICACIÓN →</a>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="border-top:1px solid rgba(255,255,255,0.08); padding:28px 20px; text-align:center;">
+    <p style="max-width:680px; margin:0 auto 8px; font-size:11px; line-height:1.6; color:#5c6273;">Este sitio no forma parte del sitio web de Facebook ni de Facebook Inc. y no está respaldado por Facebook de ninguna manera. Los resultados pueden variar de persona a persona. Los testimonios presentados son ilustrativos y no representan necesariamente los resultados típicos del programa; las imágenes usadas son de stock y no representan personas reales.</p>
+    <p style="max-width:680px; margin:0 auto 14px; font-size:11px; line-height:1.6; color:#5c6273;">Toda la información es de uso educativo. Se recomienda evaluar tu caso particular con criterio profesional antes de aplicar cualquier proceso en tu práctica contable.</p>
+    <p style="font-size:12px; color:#7d8494; margin:0;">© Certificación Internacional en IA para Contadores Públicos. Todos los derechos reservados.</p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var key = 'certif_ia_deadline';
+  var DURATION_MS = 2 * 60 * 60 * 1000;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function getDeadline() {
+    var now = Date.now();
+    var deadline = parseInt(localStorage.getItem(key) || '0', 10);
+    if (!deadline || deadline < now) {
+      deadline = now + DURATION_MS;
+      localStorage.setItem(key, String(deadline));
+    }
+    return deadline;
+  }
+  var deadline = getDeadline();
+  var hhEl = document.getElementById('cd-hh');
+  var mmEl = document.getElementById('cd-mm');
+  var ssEl = document.getElementById('cd-ss');
+  function tick() {
+    var left = Math.floor((deadline - Date.now()) / 1000);
+    if (left <= 0) {
+      deadline = Date.now() + DURATION_MS;
+      localStorage.setItem(key, String(deadline));
+      left = DURATION_MS / 1000;
+    }
+    hhEl.textContent = pad(Math.floor(left / 3600));
+    mmEl.textContent = pad(Math.floor((left % 3600) / 60));
+    ssEl.textContent = pad(left % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+
+<!-- Meta Pixel — diferido para no bloquear render -->
+<script>
+window.addEventListener('load', function() {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1349103609274064');
+  fbq('track', 'PageView');
+  var getCookie = function(n) { var m = document.cookie.match(new RegExp('(^| )' + n + '=([^;]+)')); return m ? m[2] : undefined; };
+  fetch('/api/capi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_name: 'PageView', event_source_url: window.location.href, client_user_agent: navigator.userAgent, fbc: getCookie('_fbc'), fbp: getCookie('_fbp') }) }).catch(function(){});
+});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1349103609274064&ev=PageView&noscript=1"/></noscript>
+
+<!-- Google Ads + GTM — diferido -->
+<script>
+window.addEventListener('load', function() {
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-620513563';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-620513563');
+  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PMFN3QJG');
+});
+</script>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PMFN3QJG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+</body>
+</html>
