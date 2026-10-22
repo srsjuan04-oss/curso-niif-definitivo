@@ -7,6 +7,18 @@
     {
       "source": "/captacion-natural",
       "destination": "/captacion-natural/index.html"
+    },
+    {
+      "source": "/impacto-tributario",
+      "destination": "https://impacto-tributario.vercel.app/impacto-tributario"
+    },
+    {
+      "source": "/impacto-tributario/:path*",
+      "destination": "https://impacto-tributario.vercel.app/impacto-tributario/:path*"
+    },
+    {
+      "source": "/api/registro-impacto",
+      "destination": "https://impacto-tributario.vercel.app/api/registro-impacto"
     }
   ]
 }
