@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/pagorst",
+      "destination": "/pagorst/index.html"
+    },
+    {
+      "source": "/pagorst/gracias",
+      "destination": "/pagorst/gracias.html"
+    },
+    {
       "source": "/gracias-natural",
       "destination": "/gracias-natural.html"
     },

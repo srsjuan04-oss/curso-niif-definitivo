@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Estado de tu pago — Reto Tributario</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F2;font-family:'Barlow',system-ui,sans-serif;color:#0A0A0A}
+header{background:#0A0A0A;color:#fff;padding:18px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+header span{color:#FFD100}
+.card{max-width:520px;margin:40px auto;background:#fff;border:1px solid #E2E2DC;border-radius:10px;padding:32px 24px;text-align:center}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:34px;margin:0 0 10px;color:#555}
+dl{display:none;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font-size:14px;margin:22px 0 0;background:#F5F5F2;padding:14px;border-radius:8px}
+dt{color:#6B6B6B}dd{margin:0;font-weight:600;word-break:break-all}
+a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:7px}
+</style>
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1349103609274064'); fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<header>Reto <span>Tributario</span></header>
+<div class="card">
+  <h1 id="t">Verificando tu pago…</h1>
+  <p id="m">Un momento por favor.</p>
+  <dl id="d"><dt>Referencia</dt><dd id="ref"></dd><dt>Transacción</dt><dd id="tid"></dd><dt>Valor</dt><dd id="val"></dd><dt>Medio</dt><dd id="med"></dd></dl>
+  <a class="btn" id="btn" href="https://wa.me/573181779802?text=Hola%2C%20acabo%20de%20comprar%20el%20Master%20RST" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var MSG = {
+    APPROVED: ['¡Pago aprobado!', 'Gracias por tu compra. En los próximos minutos recibirás en tu email el acceso al Master Régimen Simple de Tributación 2026.', '#1F8A4C'],
+    PENDING:  ['Pago en proceso', 'Tu pago está siendo verificado. Te avisaremos por email apenas se confirme.', '#B7791F'],
+    DECLINED: ['Pago rechazado', 'Tu banco no aprobó la transacción. Puedes intentar de nuevo con otro medio de pago.', '#C62828'],
+    VOIDED:   ['Pago anulado', 'La transacción fue anulada.', '#C62828'],
+    ERROR:    ['Hubo un error', 'Ocurrió un error procesando el pago. Intenta de nuevo.', '#C62828']
+  };
+  function show(st, tx){
+    var m = MSG[st] || ['Estamos verificando tu pago', 'Si ya pagaste, te contactaremos por email. Si tienes dudas escríbenos por WhatsApp.', '#555'];
+    $('t').textContent = m[0]; $('t').style.color = m[2]; $('m').textContent = m[1];
+    if (tx) {
+      $('ref').textContent = tx.reference; $('tid').textContent = tx.id;
+      $('val').textContent = '$' + (tx.amount_in_cents / 100).toLocaleString('es-CO') + ' ' + tx.currency;
+      $('med').textContent = tx.payment_method_type || ''; $('d').style.display = 'grid';
+    }
+    if (st === 'DECLINED' || st === 'ERROR' || st === 'VOIDED') { $('btn').textContent = 'Intentar de nuevo'; $('btn').href = '/pagorst'; $('btn').removeAttribute('target'); }
+    if (st === 'APPROVED' && window.fbq && tx && !sessionStorage.getItem('px_' + tx.id)) {
+      fbq('track', 'Purchase', { value: tx.amount_in_cents / 100, currency: 'COP' }, { eventID: tx.id });
+      sessionStorage.setItem('px_' + tx.id, '1');
+    }
+  }
+  var id = (new URLSearchParams(location.search).get('id') || '').replace(/[^0-9A-Za-z\-_]/g, '');
+  if (!id) return show('');
+  // Se consulta producción y, si no existe allí, sandbox (modo pruebas).
+  var tries = 0;
+  function poll(){
+    var urls = ['https://production.wompi.co/v1', 'https://sandbox.wompi.co/v1'];
+    (function next(i){
+      if (i >= urls.length) return show('');
+      fetch(urls[i] + '/transactions/' + id).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+        .then(function(j){
+          var tx = j.data, st = tx.status;
+          show(st, tx);
+          if (st === 'PENDING' && ++tries < 10) setTimeout(poll, 3000);
+        }).catch(function(){ next(i + 1); });
+    })(0);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pago — Master Régimen Simple de Tributación 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--yellow:#FFD100;--surface:#F5F5F2;--line:#E2E2DC;--muted:#6B6B6B;--ok:#1F8A4C;--err:#C62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--black);font-family:'Barlow',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+header{background:var(--black);color:#fff;padding:18px 20px;text-align:center}
+header .brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+header .brand span{color:var(--yellow)}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
+.product{display:flex;gap:16px;align-items:center}
+.thumb{flex:0 0 72px;height:72px;border-radius:8px;background:var(--black);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:26px}
+.product h1{font-size:18px;margin:0 0 2px;line-height:1.25}
+.product .by{font-size:13px;color:var(--muted)}
+.price{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:30px;margin-top:4px}
+.price small{font-family:'Barlow',sans-serif;font-weight:500;font-size:13px;color:var(--muted)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select{width:100%;padding:12px 13px;font:inherit;font-size:16px;border:1px solid #CFCFC8;border-radius:7px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--yellow);border-color:var(--black)}
+.row{display:flex;gap:10px}.row>*{flex:1}.row .narrow{flex:0 0 96px}
+.err{color:var(--err);font-size:12px;margin-top:4px;display:none}
+.invalid input,.invalid select{border-color:var(--err)}.invalid .err{display:block}
+.bump{border:2px dashed var(--yellow);background:#FFFBE6;border-radius:10px;padding:16px;display:flex;gap:12px;cursor:pointer}
+.bump input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--black)}
+.bump b{display:block}.bump .old{text-decoration:line-through;color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:var(--black);color:var(--yellow);font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;margin-left:6px}
+.summary div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.summary .total{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:700;font-size:17px}
+.methods{font-size:13px;color:var(--muted);margin-top:10px}
+button.pay{width:100%;background:var(--yellow);color:var(--black);border:0;border-radius:8px;padding:17px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+button.pay:hover{filter:brightness(.95)}button.pay:disabled{opacity:.6;cursor:wait}
+.formerr{color:var(--err);font-size:14px;margin-top:10px;display:none;text-align:center}
+.trust{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:16px}
+.legal{font-size:11.5px;color:var(--muted);margin-top:14px;text-align:center}
+.wa{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--ok);text-decoration:none;margin-top:14px}
+.testbar{display:none;background:#C62828;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:6px}
+</style>
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1349103609274064'); fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<div class="testbar" id="testbar">MODO PRUEBAS — no se realizan cobros reales</div>
+<header><div class="brand">Reto <span>Tributario</span></div></header>
+
+<main class="wrap">
+  <section class="card product">
+    <div class="thumb">RST</div>
+    <div>
+      <h1>Master Régimen Simple de Tributación 2026</h1>
+      <div class="by">RETO TRIBUTARIO SAS</div>
+      <div class="price">$347.000 <small>COP · pago único</small></div>
+    </div>
+  </section>
+
+  <form id="f" novalidate>
+    <section class="card">
+      <h2>Datos personales</h2>
+      <div class="fld"><label for="email">Tu email</label><input id="email" type="email" autocomplete="email" required><div class="err">Escribe un email válido.</div></div>
+      <div class="fld"><label for="email2">Confirma tu email</label><input id="email2" type="email" autocomplete="off" required><div class="err">Los emails no coinciden.</div></div>
+      <div class="fld"><label for="nombre">Tu nombre completo</label><input id="nombre" autocomplete="name" required><div class="err">Escribe tu nombre completo.</div></div>
+      <div class="fld"><label for="documento">Documento de identidad</label>
+        <div class="row"><select id="tipoDoc" class="narrow"><option>CC</option><option>CE</option><option>NIT</option><option>PP</option><option>TI</option></select><input id="documento" inputmode="numeric" required></div>
+        <div class="err">Escribe tu número de documento.</div></div>
+      <div class="fld"><label for="telefono">Teléfono (WhatsApp)</label>
+        <div class="row"><input class="narrow" value="+57" disabled><input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" required></div>
+        <div class="err">Escribe un teléfono válido.</div></div>
+    </section>
+
+    <section class="card" style="padding:0;border:0;background:none">
+      <label class="bump">
+        <input type="checkbox" id="comunidad">
+        <span>
+          <b>¡Sí! Agrega la Comunidad del Reto Tributario<span class="tag">-27%</span></b>
+          <span class="old">$1.769.926</span> <strong>$1.297.000 COP</strong>
+        </span>
+      </label>
+    </section>
+
+    <section class="card summary">
+      <h2>Detalles de la compra</h2>
+      <div><span>Master Régimen Simple de Tributación 2026</span><span>$347.000</span></div>
+      <div id="lineaCom" style="display:none"><span>Comunidad del Reto Tributario</span><span>$1.297.000</span></div>
+      <div class="total"><span>Total</span><span id="total">$347.000 COP</span></div>
+      <p class="methods">Paga con tarjeta de crédito (hasta 36 cuotas), débito, PSE, Nequi o Bancolombia. Eliges el medio en el siguiente paso.</p>
+    </section>
+
+    <button class="pay" id="pay" type="submit">Comprar ahora</button>
+    <div class="formerr" id="formerr"></div>
+
+    <div class="trust"><span>🔒 Pago seguro con Wompi</span><span>✉️ Acceso por email</span><span>🛡️ Datos protegidos</span></div>
+    <p class="legal">Al comprar aceptas los términos y la política de tratamiento de datos de Reto Tributario SAS y autorizas la ejecución inmediata del producto digital.</p>
+    <a class="wa" href="https://wa.me/573181779802?text=Hola%2C%20me%20interesa%20el%20entrenamiento%20Master%20RST" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
+  </form>
+</main>
+
+<script src="https://checkout.wompi.co/widget.js"></script>
+<script>
+(function(){
+  var P = 347000, C = 1297000;
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return '$' + n.toLocaleString('es-CO') + ' COP'; };
+
+  $('comunidad').addEventListener('change', function(){
+    $('lineaCom').style.display = this.checked ? 'flex' : 'none';
+    $('total').textContent = fmt(P + (this.checked ? C : 0));
+  });
+
+  function check(id, ok){ var f = $(id).closest('.fld'); f.classList.toggle('invalid', !ok); return ok; }
+
+  $('f').addEventListener('submit', function(e){
+    e.preventDefault();
+    $('formerr').style.display = 'none';
+    var email = $('email').value.trim(), tel = $('telefono').value.replace(/\D/g,'');
+    var ok = [
+      check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+      check('email2', $('email2').value.trim().toLowerCase() === email.toLowerCase() && email !== ''),
+      check('nombre', $('nombre').value.trim().split(/\s+/).length >= 2),
+      check('documento', $('documento').value.replace(/[^0-9A-Za-z]/g,'').length >= 5),
+      check('telefono', tel.length >= 7 && tel.length <= 12)
+    ].every(Boolean);
+    if (!ok) return;
+
+    var btn = $('pay'); btn.disabled = true; btn.textContent = 'Procesando…';
+    var datos = { email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value,
+                  documento: $('documento').value, telefono: tel, comunidad: $('comunidad').checked };
+
+    fetch('/api/wompi-firma', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(datos) })
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'Error'); return j; }); })
+      .then(function(s){
+        if (s.publicKey.indexOf('pub_test_') === 0) $('testbar').style.display = 'block';
+        if (window.fbq) fbq('track', 'InitiateCheckout', { value: s.amountInCents / 100, currency: 'COP' });
+        var checkout = new WidgetCheckout({
+          currency: s.currency, amountInCents: s.amountInCents, reference: s.reference,
+          publicKey: s.publicKey, signature: { integrity: s.signature }, redirectUrl: s.redirectUrl,
+          customerData: { email: datos.email, fullName: datos.nombre, phoneNumber: datos.telefono,
+                          phoneNumberPrefix: '+57', legalId: datos.documento.replace(/[^0-9A-Za-z]/g,''), legalIdType: datos.tipoDoc }
+        });
+        btn.disabled = false; btn.textContent = 'Comprar ahora';
+        checkout.open(function(result){
+          var t = result && result.transaction;
+          if (t && t.id) window.location.href = '/pagorst/gracias?id=' + encodeURIComponent(t.id);
+        });
+      })
+      .catch(function(err){
+        btn.disabled = false; btn.textContent = 'Comprar ahora';
+        $('formerr').textContent = err.message || 'No pudimos iniciar el pago. Intenta de nuevo.';
+        $('formerr').style.display = 'block';
+      });
+  });
+})();
+</script>
+</body>
+</html>
