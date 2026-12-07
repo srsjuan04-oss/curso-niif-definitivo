@@ -1,6 +1,20 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "plataforma.retotributario.co"
+        }
+      ],
+      "destination": "/plataforma/index.html"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/pagorst/index.html"
+    },
+    {
       "source": "/pagorst",
       "destination": "/pagorst/index.html"
     },
@@ -27,6 +41,21 @@
     {
       "source": "/api/registro-impacto",
       "destination": "https://impacto-tributario.vercel.app/api/registro-impacto"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/plataforma/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
     }
   ]
 }

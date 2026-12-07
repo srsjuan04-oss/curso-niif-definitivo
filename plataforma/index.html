@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plataforma — Reto Tributario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0A0A;--yellow:#FFD100;--bg:#F6F6F3;--card:#fff;--line:#E6E5E0;--line-2:#D4D3CC;--muted:#6E6E68;--ok:#138A47;--ok-bg:#E6F6EC;--warn:#A86800;--warn-bg:#FFF3D6;--err:#C62828;--err-bg:#FDECEC;--blue:#2457C5;--blue-bg:#E8EEFB}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.hidden{display:none!important}
+
+/* ---------- login ---------- */
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 400px at 80% -10%,rgba(255,209,0,.25),transparent),var(--ink)}
+.login form{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:32px 28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.logo span{color:var(--yellow)}
+.login .logo{color:var(--ink);margin-bottom:4px}.login .logo span{color:#C9A400}
+.login p{color:var(--muted);margin:0 0 22px}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center}.side nav{flex-direction:row!important;flex-wrap:wrap}.side .me{display:none}}
+.side{background:var(--ink);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.side .logo{padding:0 10px;font-size:21px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#BDBDB6;font-weight:500}
+.side nav a svg{width:18px;height:18px}
+.side nav a:hover{background:#1A1A1A;color:#fff}
+.side nav a.on{background:#1F1F1F;color:var(--yellow)}
+.side .me{margin-top:auto;font-size:12px;color:#8C8C85;padding:0 10px;word-break:break-all}
+.side .me button{display:block;margin-top:8px;background:none;border:1px solid #333;color:#ddd;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px}
+.main{padding:28px 32px 60px;min-width:0}
+@media(max-width:860px){.main{padding:18px 14px 40px}}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* ---------- controles ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:#fff;cursor:pointer;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#B9B8B0}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#222}
+.btn.yel{background:var(--yellow);border-color:var(--yellow)}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.btn.danger{color:var(--err)}
+.btn svg{width:16px;height:16px}
+.btn:disabled{opacity:.6;cursor:wait}
+label.f{display:block;font-size:12px;font-weight:600;color:#44443F;margin:0 0 6px}
+.in{width:100%;height:38px;padding:0 11px;border:1px solid var(--line-2);border-radius:8px;background:#fff}
+.in:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,209,0,.4)}
+.field{margin-bottom:14px}
+.msg{font-size:13px;margin-top:10px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+
+/* ---------- tarjetas ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:16px 18px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:24px;font-weight:700;margin-top:6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .v.money{color:var(--ok)}
+
+/* ---------- filtros ---------- */
+.filters{padding:14px;display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto;gap:10px;align-items:end;margin-bottom:12px}
+@media(max-width:1100px){.filters{grid-template-columns:1fr 1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--line-2);background:#fff;cursor:pointer;font-size:12px;font-weight:600;user-select:none}
+.chip input{display:none}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- tabla ---------- */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:11px 14px;border-bottom:1px solid var(--line);background:#FBFBF9;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#FBFBF7}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+td .s{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-APPROVED{background:var(--ok-bg);color:var(--ok)}
+.b-PENDING{background:var(--warn-bg);color:var(--warn)}
+.b-DECLINED,.b-ERROR,.b-VOIDED{background:var(--err-bg);color:var(--err)}
+.b-REFUNDED{background:var(--blue-bg);color:var(--blue)}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:var(--muted);font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* ---------- drawer / modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,10,10,.45);display:flex;justify-content:flex-end;z-index:50}
+.drawer{width:min(520px,100%);height:100%;background:#fff;overflow:auto;padding:24px;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3)}
+.drawer h2{margin:0 0 4px;font-size:18px}
+.dl{display:grid;grid-template-columns:140px 1fr;gap:10px 14px;margin:18px 0;font-size:13px}
+.dl dt{color:var(--muted)}.dl dd{margin:0;word-break:break-word;font-weight:500}
+.x{float:right;background:none;border:0;font-size:22px;cursor:pointer;line-height:1}
+
+/* ---------- páginas ---------- */
+.grid-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pg{overflow:hidden;display:flex;flex-direction:column}
+.pg .thumb{aspect-ratio:2/1;background:#EEE center/cover no-repeat;border-bottom:1px solid var(--line)}
+.pg .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pg .t{font-weight:700}
+.pg .u{font-size:12px;color:var(--muted);word-break:break-all}
+.pg .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:1100px){.editor{grid-template-columns:1fr}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.slot{border:1px dashed var(--line-2);border-radius:10px;padding:10px;background:#FCFCFA}
+.slot .h{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12.5px;margin-bottom:8px}
+.slot .h span{font-weight:500;color:var(--muted);font-size:11px}
+.slot .pv{height:120px;border-radius:8px;background:#EFEEE9 center/contain no-repeat;display:grid;place-items:center;color:#A3A29B;font-size:12px;margin-bottom:8px}
+.slot .acts{display:flex;gap:6px;flex-wrap:wrap}
+.slot input[type=file]{display:none}
+.sec{padding:18px;margin-bottom:14px}
+.sec h3{margin:0 0 14px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+.switch input{width:40px;height:22px;appearance:none;background:#D9D8D2;border-radius:99px;position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:21px}
+.url{display:flex;gap:6px;align-items:center;background:#F4F4F0;border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div class="login hidden" id="vLogin">
+  <form id="fLogin">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <p>Plataforma de ventas</p>
+    <div class="field"><label class="f" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label class="f" for="lPass">Contraseña</label><input class="in" id="lPass" type="password" autocomplete="current-password" required></div>
+    <button class="btn pri" style="width:100%;justify-content:center;height:42px" id="lBtn">Entrar</button>
+    <div class="msg err" id="lMsg"></div>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app hidden" id="vApp">
+  <aside class="side">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <nav>
+      <a href="#ventas" data-v="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Ventas</a>
+      <a href="#paginas" data-v="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Páginas de pago</a>
+      <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Productos</a>
+    </nav>
+    <div class="me"><span id="meEmail"></span><button id="bPass">Cambiar contraseña</button><button id="bOut">Cerrar sesión</button></div>
+  </aside>
+
+  <main class="main">
+    <!-- ---------- VENTAS ---------- -->
+    <section id="sVentas" class="hidden">
+      <div class="head"><div><h1>Ventas</h1><div class="sub">Pagos registrados por los checkouts de retotributario.co</div></div>
+        <button class="btn" id="bCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar CSV</button></div>
+      <div class="kpis">
+        <div class="card kpi"><div class="l">Facturación aprobada</div><div class="v money" id="kFact">—</div></div>
+        <div class="card kpi"><div class="l">Ventas aprobadas</div><div class="v" id="kAprob">—</div></div>
+        <div class="card kpi"><div class="l">Ticket promedio</div><div class="v" id="kTicket">—</div></div>
+        <div class="card kpi"><div class="l">Pendientes / Rechazadas</div><div class="v" id="kPend">—</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="filters">
+          <div><label class="f" for="fQ">Comprador (nombre, email o documento)</label><input class="in" id="fQ" placeholder="Ej: maria"></div>
+          <div><label class="f" for="fDesde">Desde</label><input class="in" id="fDesde" type="date"></div>
+          <div><label class="f" for="fHasta">Hasta</label><input class="in" id="fHasta" type="date"></div>
+          <div><label class="f" for="fProd">Producto</label><select class="in" id="fProd"><option value="">Todos los productos</option></select></div>
+          <button class="btn pri" id="bFiltrar">Filtrar</button>
+        </div>
+        <div class="chips" id="fEstados">
+          <label class="chip on"><input type="checkbox" value="APPROVED" checked>Aprobada</label>
+          <label class="chip"><input type="checkbox" value="PENDING">Pendiente</label>
+          <label class="chip"><input type="checkbox" value="DECLINED">Rechazada</label>
+          <label class="chip"><input type="checkbox" value="ERROR">Error</label>
+          <label class="chip"><input type="checkbox" value="VOIDED">Anulada</label>
+          <label class="chip"><input type="checkbox" value="REFUNDED">Reembolsada</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Fecha</th><th>Comprador</th><th>Producto</th><th>Método</th><th>Estado</th><th style="text-align:right">Valor</th></tr></thead>
+          <tbody id="tVentas"></tbody>
+        </table></div>
+        <div class="pager"><span id="pInfo"></span><span><button class="btn sm" id="pPrev">Anterior</button> <button class="btn sm" id="pNext">Siguiente</button></span></div>
+      </div>
+    </section>
+
+    <!-- ---------- PÁGINAS ---------- -->
+    <section id="sPaginas" class="hidden">
+      <div class="head"><div><h1>Páginas de pago</h1><div class="sub">Plantilla de checkout: elige el producto y reemplaza las imágenes</div></div>
+        <button class="btn yel" id="bNuevaPag">+ Nueva página</button></div>
+      <div class="grid-pages" id="gPaginas"></div>
+    </section>
+
+    <!-- ---------- EDITOR DE PÁGINA ---------- -->
+    <section id="sEditor" class="hidden">
+      <div class="head"><div><a href="#paginas" class="sub" style="text-decoration:none">← Páginas de pago</a><h1 id="eTitulo">Nueva página</h1></div>
+        <div style="display:flex;gap:8px"><a class="btn" id="eVer" target="_blank" rel="noopener">Ver página</a><button class="btn pri" id="eGuardar">Guardar</button></div></div>
+      <div class="editor">
+        <div>
+          <div class="card sec">
+            <h3>Imágenes de la plantilla</h3>
+            <div class="slots" id="eSlots"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card sec">
+            <h3>Configuración</h3>
+            <div class="field"><label class="f" for="eSlug">Dirección de la página</label><input class="in" id="eSlug" placeholder="master-rst"><div class="sub" style="margin-top:6px">Solo minúsculas, números y guiones.</div></div>
+            <div class="field"><label class="f" for="eProd">Producto principal</label><select class="in" id="eProd"></select></div>
+            <div class="field"><label class="f" for="eBump">Oferta adicional ("Aprovecha y compra")</label><select class="in" id="eBump"><option value="">Ninguna</option></select></div>
+            <label class="switch"><input type="checkbox" id="ePub">Publicada en retotributario.co</label>
+            <div class="url" style="margin-top:14px" id="eUrl"></div>
+            <div class="msg" id="eMsg"></div>
+          </div>
+          <div class="card sec"><h3>Zona de peligro</h3><button class="btn danger" id="eBorrar">Eliminar página</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PRODUCTOS ---------- -->
+    <section id="sProductos" class="hidden">
+      <div class="head"><div><h1>Productos</h1><div class="sub">Nombre, precio e imagen que aparecen en las páginas de pago</div></div>
+        <button class="btn yel" id="bNuevoProd">+ Nuevo producto</button></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th></th><th>Producto</th><th style="text-align:right">Precio</th><th style="text-align:right">Precio antes</th><th></th></tr></thead>
+        <tbody id="tProductos"></tbody>
+      </table></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="overlay"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SB_URL = 'https://eucpfxdahmdkhyrhyiss.supabase.co';
+const SB_KEY = 'sb_publishable_Q6bvRbTxOo-kSYi6CmAP-A_mMHaiaay';
+const SITIO = 'https://www.retotributario.co';
+const sb = createClient(SB_URL, SB_KEY);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const cop = (n) => '$' + Number(n || 0).toLocaleString('es-CO');
+const fecha = (d) => new Date(d).toLocaleString('es-CO', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+const ESTADO = { APPROVED:'Aprobada', PENDING:'Pendiente', DECLINED:'Rechazada', ERROR:'Error', VOIDED:'Anulada', REFUNDED:'Reembolsada' };
+const METODO = { CARD:'Tarjeta', NEQUI:'Nequi', PSE:'PSE', BANCOLOMBIA_TRANSFER:'Bancolombia' };
+const SLOTS = [
+  ['banner','Banner principal','1024 × 511'], ['soporte','Banner de soporte (WhatsApp)','1024 × 124'],
+  ['fondo','Fondo de la página','760 × 1200'], ['lateral1','Lateral 1','1024 × 1820'],
+  ['lateral2','Lateral 2','1024 × 1832'], ['lateral3','Lateral 3','1024 × 1431'],
+];
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+// ---------------- Sesión ----------------
+let PRODUCTOS = [];
+async function arrancar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('vApp').classList.add('hidden'); $('vLogin').classList.remove('hidden'); return; }
+  const { data: adm } = await sb.from('admins').select('email').limit(1);
+  if (!adm || !adm.length) { await sb.auth.signOut(); $('lMsg').textContent = 'Esta cuenta no tiene acceso de administrador.'; $('vLogin').classList.remove('hidden'); return; }
+  $('meEmail').textContent = session.user.email;
+  $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden');
+  await cargarProductos();
+  ruta();
+}
+$('fLogin').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+  $('lBtn').disabled = false;
+  if (error) { $('lMsg').textContent = 'Email o contraseña incorrectos.'; return; }
+  arrancar();
+});
+$('bOut').onclick = async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); };
+$('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field" style="margin-top:16px"><label class="f">Nueva contraseña (mínimo 10 caracteres)</label><input class="in" id="nPass" type="password" autocomplete="new-password"></div><button class="btn pri" id="nPassB">Guardar</button><div class="msg" id="nPassM"></div>`, () => {
+  $('nPassB').onclick = async () => {
+    const p = $('nPass').value; if (p.length < 10) { $('nPassM').className = 'msg err'; $('nPassM').textContent = 'Mínimo 10 caracteres.'; return; }
+    const { error } = await sb.auth.updateUser({ password: p });
+    $('nPassM').className = 'msg ' + (error ? 'err' : 'ok'); $('nPassM').textContent = error ? error.message : 'Contraseña actualizada.';
+  };
+});
+
+// ---------------- Navegación ----------------
+function ruta(){
+  const h = location.hash.replace('#','') || 'ventas';
+  const [vista, arg] = h.split('/');
+  ['sVentas','sPaginas','sEditor','sProductos'].forEach((s) => $(s).classList.add('hidden'));
+  document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === (vista === 'editor' ? 'paginas' : vista)));
+  if (vista === 'paginas') { $('sPaginas').classList.remove('hidden'); listarPaginas(); }
+  else if (vista === 'editor') { $('sEditor').classList.remove('hidden'); abrirEditor(arg); }
+  else if (vista === 'productos') { $('sProductos').classList.remove('hidden'); listarProductos(); }
+  else { $('sVentas').classList.remove('hidden'); cargarVentas(true); }
+}
+window.addEventListener('hashchange', ruta);
+
+function modal(html, after){
+  const o = $('overlay'); o.innerHTML = `<div class="overlay"><div class="drawer"><button class="x" aria-label="Cerrar">×</button>${html}</div></div>`;
+  o.querySelector('.x').onclick = cerrar; o.querySelector('.overlay').onclick = (e) => { if (e.target.classList.contains('overlay')) cerrar(); };
+  if (after) after();
+}
+function cerrar(){ $('overlay').innerHTML = ''; }
+
+// ---------------- Productos ----------------
+async function cargarProductos(){
+  const { data } = await sb.from('productos').select('*').order('creado');
+  PRODUCTOS = data || [];
+  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+  $('fProd').innerHTML = '<option value="">Todos los productos</option>' + opts;
+}
+function listarProductos(){
+  $('tProductos').innerHTML = PRODUCTOS.length ? PRODUCTOS.map((p) => `<tr>
+    <td style="width:56px">${p.imagen ? `<img src="${esc(p.imagen)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">` : ''}</td>
+    <td><b>${esc(p.nombre)}</b></td><td class="num">${cop(p.precio)}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
+    <td style="text-align:right"><button class="btn sm" data-edit="${p.id}">Editar</button></td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">Aún no hay productos.</td></tr>';
+  document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => editarProducto(PRODUCTOS.find((p) => p.id === b.dataset.edit)));
+}
+$('bNuevoProd').onclick = () => editarProducto(null);
+function editarProducto(p){
+  modal(`<h2>${p ? 'Editar producto' : 'Nuevo producto'}</h2>
+    <div style="margin-top:18px">
+    <div class="field"><label class="f">Nombre</label><input class="in" id="pNom" value="${esc(p?.nombre)}"></div>
+    <div class="two"><div class="field"><label class="f">Precio (COP)</label><input class="in" id="pPre" inputmode="numeric" value="${p?.precio ?? ''}"></div>
+    <div class="field"><label class="f">Precio antes (opcional, tachado)</label><input class="in" id="pAnt" inputmode="numeric" value="${p?.precio_antes ?? ''}"></div></div>
+    <div class="field"><label class="f">Imagen (cuadrada, 600 × 600)</label>
+      <div class="slot"><div class="pv" id="pPv" style="${p?.imagen ? `background-image:url('${esc(p.imagen)}')` : ''}">${p?.imagen ? '' : 'Sin imagen'}</div>
+      <div class="acts"><label class="btn sm">Subir imagen<input type="file" id="pFile" accept="image/png,image/jpeg,image/webp" hidden></label></div></div></div>
+    <button class="btn pri" id="pGuardar">Guardar producto</button><div class="msg" id="pMsg"></div></div>`, () => {
+    let imagen = p?.imagen || null;
+    $('pFile').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      $('pPv').textContent = 'Subiendo…';
+      try { imagen = await subir(f, 'productos'); $('pPv').style.backgroundImage = `url('${imagen}')`; $('pPv').textContent = ''; }
+      catch (err) { $('pPv').textContent = 'Error: ' + err.message; }
+    };
+    $('pGuardar').onclick = async () => {
+      const fila = { nombre: $('pNom').value.trim(), precio: parseInt($('pPre').value.replace(/\D/g,''), 10), precio_antes: parseInt($('pAnt').value.replace(/\D/g,''), 10) || null, imagen };
+      if (fila.nombre.length < 2 || !(fila.precio >= 1500)) { $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Nombre y precio (mínimo $1.500) son obligatorios.'; return; }
+      const q = p ? sb.from('productos').update(fila).eq('id', p.id) : sb.from('productos').insert(fila);
+      const { error } = await q;
+      if (error) { $('pMsg').className = 'msg err'; $('pMsg').textContent = error.message; return; }
+      cerrar(); toast('Producto guardado'); await cargarProductos(); listarProductos();
+    };
+  });
+}
+
+// ---------------- Subida de imágenes ----------------
+async function subir(file, carpeta){
+  if (file.size > 5 * 1024 * 1024) throw new Error('La imagen supera 5 MB');
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const { error } = await sb.storage.from('paginas').upload(ruta, file, { cacheControl: '31536000', contentType: file.type });
+  if (error) throw error;
+  return sb.storage.from('paginas').getPublicUrl(ruta).data.publicUrl;
+}
+
+// ---------------- Páginas de pago ----------------
+async function listarPaginas(){
+  $('gPaginas').innerHTML = '<div class="empty"><span class="spin"></span></div>';
+  const { data, error } = await sb.from('paginas').select('*, producto:producto_id(nombre, precio), bump:bump_id(nombre)').order('creado', { ascending: false });
+  if (error) { $('gPaginas').innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (!data.length) { $('gPaginas').innerHTML = '<div class="card empty">Aún no hay páginas. Crea la primera.</div>'; return; }
+  $('gPaginas').innerHTML = data.map((p) => `<div class="card pg">
+    <div class="thumb" style="${p.imagenes?.banner ? `background-image:url('${esc(p.imagenes.banner)}')` : ''}"></div>
+    <div class="body"><div class="t">${esc(p.producto?.nombre)}</div>
+      <div class="u">${SITIO}/p/${esc(p.slug)}</div>
+      <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${cop(p.producto?.precio)}${p.bump ? ' · + ' + esc(p.bump.nombre) : ''}</span></div>
+      <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a>${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
+    </div></div>`).join('');
+  document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Enlace copiado'); });
+}
+$('bNuevaPag').onclick = () => { location.hash = 'editor/nueva'; };
+
+let ED = null;
+async function abrirEditor(id){
+  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)} — ${cop(p.precio)}</option>`).join('');
+  $('eProd').innerHTML = opts; $('eBump').innerHTML = '<option value="">Ninguna</option>' + opts; $('eMsg').textContent = '';
+  if (id && id !== 'nueva') {
+    const { data, error } = await sb.from('paginas').select('*').eq('id', id).single();
+    if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = error.message; return; }
+    ED = data; $('eTitulo').textContent = 'Editar página';
+  } else {
+    ED = { id: null, slug: '', producto_id: PRODUCTOS[0]?.id, bump_id: null, imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
+  }
+  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; $('eBump').value = ED.bump_id || ''; $('ePub').checked = ED.publicada;
+  $('eBorrar').classList.toggle('hidden', !ED.id);
+  pintarUrl(); pintarSlots();
+}
+function pintarUrl(){
+  const s = $('eSlug').value.trim();
+  $('eUrl').textContent = s ? `${SITIO}/p/${s}` : 'Define la dirección de la página';
+  $('eVer').href = s ? `${SITIO}/p/${s}` : '#';
+  $('eVer').classList.toggle('hidden', !ED?.id || !ED.publicada);
+}
+$('eSlug').addEventListener('input', (e) => { e.target.value = e.target.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''); pintarUrl(); });
+function pintarSlots(){
+  $('eSlots').innerHTML = SLOTS.map(([k, nombre, medida]) => {
+    const u = ED.imagenes[k];
+    return `<div class="slot"><div class="h">${nombre}<span>${medida}</span></div>
+      <div class="pv" style="${u ? `background-image:url('${esc(u)}')` : ''}">${u ? '' : 'Sin imagen'}</div>
+      <div class="acts"><label class="btn sm">${u ? 'Reemplazar' : 'Subir'}<input type="file" data-slot="${k}" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      <button class="btn sm" data-url="${k}">Pegar URL</button>${u ? `<button class="btn sm danger" data-quitar="${k}">Quitar</button>` : ''}</div></div>`;
+  }).join('');
+  document.querySelectorAll('[data-slot]').forEach((inp) => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const pv = inp.closest('.slot').querySelector('.pv'); pv.style.backgroundImage = ''; pv.innerHTML = '<span class="spin"></span>';
+    try { ED.imagenes[inp.dataset.slot] = await subir(f, 'paginas'); pintarSlots(); }
+    catch (err) { pv.textContent = 'Error: ' + err.message; }
+  });
+  document.querySelectorAll('[data-url]').forEach((b) => b.onclick = () => {
+    const u = prompt('URL de la imagen (https://…)'); if (!u) return;
+    if (!/^https:\/\//.test(u)) { toast('La URL debe empezar por https://'); return; }
+    ED.imagenes[b.dataset.url] = u; pintarSlots();
+  });
+  document.querySelectorAll('[data-quitar]').forEach((b) => b.onclick = () => { delete ED.imagenes[b.dataset.quitar]; pintarSlots(); });
+}
+$('eGuardar').onclick = async () => {
+  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, bump_id: $('eBump').value || null, imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
+  $('eMsg').className = 'msg';
+  if (!/^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$/.test(fila.slug)) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Dirección inválida: usa minúsculas, números y guiones.'; return; }
+  if (!fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Primero crea un producto.'; return; }
+  if (fila.bump_id === fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'La oferta adicional debe ser otro producto.'; return; }
+  $('eGuardar').disabled = true;
+  const q = ED.id ? sb.from('paginas').update(fila).eq('id', ED.id).select().single() : sb.from('paginas').insert(fila).select().single();
+  const { data, error } = await q;
+  $('eGuardar').disabled = false;
+  if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = /duplicate|unique/i.test(error.message) ? 'Ya existe una página con esa dirección.' : error.message; return; }
+  ED = data; $('eMsg').className = 'msg ok';
+  $('eMsg').textContent = ED.publicada ? 'Guardado y publicado. Los cambios se ven en la página en máximo 1 minuto.' : 'Guardado como borrador (no visible al público).';
+  if (location.hash !== '#editor/' + ED.id) history.replaceState(null, '', '#editor/' + ED.id);
+  $('eTitulo').textContent = 'Editar página'; $('eBorrar').classList.remove('hidden'); pintarUrl();
+};
+$('eBorrar').onclick = async () => {
+  if (!confirm('¿Eliminar esta página de pago? El enlace dejará de funcionar. Las ventas registradas no se borran.')) return;
+  const { error } = await sb.from('paginas').delete().eq('id', ED.id);
+  if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = error.message; return; }
+  toast('Página eliminada'); location.hash = 'paginas';
+};
+
+// ---------------- Ventas ----------------
+const POR_PAGINA = 50; let pagina = 0, filtrosActuales = null;
+function leerFiltros(){
+  const estados = [...document.querySelectorAll('#fEstados input:checked')].map((i) => i.value);
+  const d = $('fDesde').value, h = $('fHasta').value;
+  return {
+    q: $('fQ').value.trim().replace(/[%,()*]/g, '') || null,
+    desde: d ? new Date(d + 'T00:00:00-05:00').toISOString() : null,
+    hasta: h ? new Date(new Date(h + 'T00:00:00-05:00').getTime() + 86400000).toISOString() : null,
+    estados: estados.length ? estados : null,
+    producto: $('fProd').value || null,
+  };
+}
+document.querySelectorAll('#fEstados .chip').forEach((c) => c.addEventListener('change', () => { c.classList.toggle('on', c.querySelector('input').checked); cargarVentas(true); }));
+$('bFiltrar').onclick = () => cargarVentas(true);
+$('fQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') cargarVentas(true); });
+$('pPrev').onclick = () => { if (pagina > 0) { pagina--; cargarVentas(); } };
+$('pNext').onclick = () => { pagina++; cargarVentas(); };
+
+function consulta(f, sel = '*', conteo = false){
+  let q = sb.from('ventas').select(sel, conteo ? { count: 'exact' } : undefined).order('creado', { ascending: false });
+  if (f.desde) q = q.gte('creado', f.desde);
+  if (f.hasta) q = q.lt('creado', f.hasta);
+  if (f.estados) q = q.in('estado', f.estados);
+  if (f.producto) q = q.contains('items', [{ id: f.producto }]);
+  if (f.q) q = q.or(`nombre.ilike.%${f.q}%,email.ilike.%${f.q}%,documento.ilike.%${f.q}%`);
+  return q;
+}
+async function cargarVentas(reset){
+  if (reset) { pagina = 0; filtrosActuales = leerFiltros(); }
+  const f = filtrosActuales || leerFiltros();
+  $('tVentas').innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
+  const [lista, res] = await Promise.all([
+    consulta(f, '*', true).range(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA - 1),
+    sb.rpc('resumen_ventas', { p_desde: f.desde, p_hasta: f.hasta, p_estados: f.estados, p_producto: f.producto, p_q: f.q }),
+  ]);
+  if (lista.error) { $('tVentas').innerHTML = `<tr><td colspan="6" class="empty">${esc(lista.error.message)}</td></tr>`; return; }
+  const r = res.data || {};
+  $('kFact').textContent = cop(r.facturado); $('kAprob').textContent = (r.aprobadas || 0).toLocaleString('es-CO');
+  $('kTicket').textContent = r.aprobadas ? cop(Math.round(r.facturado / r.aprobadas)) : '—';
+  $('kPend').textContent = `${r.pendientes || 0} / ${r.rechazadas || 0}`;
+  const filas = lista.data, total = lista.count || 0;
+  $('tVentas').innerHTML = filas.length ? filas.map((v) => `<tr class="row" data-id="${v.id}">
+    <td>${fecha(v.creado)}<div class="s">${esc(v.referencia)}</div></td>
+    <td><b>${esc(v.nombre)}</b><div class="s">${esc(v.email)}</div></td>
+    <td>${(v.items || []).map((i) => esc(i.nombre)).join('<br>')}${v.cupon ? `<div class="s">Cupón ${esc(v.cupon)}</div>` : ''}</td>
+    <td>${METODO[v.metodo] || esc(v.metodo || '—')}${v.cuotas > 1 ? `<div class="s">${v.cuotas} cuotas</div>` : ''}</td>
+    <td><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span></td>
+    <td class="num">${cop(v.total)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">No hay ventas con estos filtros.</td></tr>';
+  $('pInfo').textContent = total ? `${pagina * POR_PAGINA + 1}–${Math.min(total, (pagina + 1) * POR_PAGINA)} de ${total.toLocaleString('es-CO')}` : '';
+  $('pPrev').disabled = pagina === 0; $('pNext').disabled = (pagina + 1) * POR_PAGINA >= total;
+  document.querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => detalleVenta(filas.find((v) => v.id === tr.dataset.id)));
+}
+function detalleVenta(v){
+  modal(`<h2>${esc(v.nombre)}</h2><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span>
+    <dl class="dl">
+      <dt>Valor</dt><dd>${cop(v.total)} COP</dd>
+      <dt>Productos</dt><dd>${(v.items || []).map((i) => `${esc(i.nombre)} (${cop(i.precio)})`).join('<br>')}</dd>
+      ${v.cupon ? `<dt>Cupón</dt><dd>${esc(v.cupon)}</dd>` : ''}
+      <dt>Método</dt><dd>${METODO[v.metodo] || esc(v.metodo || '—')}${v.cuotas > 1 ? ` · ${v.cuotas} cuotas` : ''}</dd>
+      <dt>Fecha</dt><dd>${fecha(v.creado)}</dd>
+      <dt>Actualizado</dt><dd>${fecha(v.actualizado)}</dd>
+      <dt>Email</dt><dd>${esc(v.email)}</dd>
+      <dt>Documento</dt><dd>${esc(v.tipo_doc)} ${esc(v.documento)}</dd>
+      <dt>Teléfono</dt><dd>${esc(v.telefono)} ${v.telefono ? `<a href="https://wa.me/57${esc(v.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</dd>
+      <dt>Página</dt><dd>${esc(v.pagina_slug)}</dd>
+      <dt>Referencia</dt><dd>${esc(v.referencia)}</dd>
+      <dt>ID Wompi</dt><dd>${esc(v.wompi_id || '—')}</dd>
+    </dl>`);
+}
+$('bCsv').onclick = async () => {
+  const f = filtrosActuales || leerFiltros(); $('bCsv').disabled = true;
+  const filas = []; let desde = 0;
+  while (true) {
+    const { data, error } = await consulta(f).range(desde, desde + 999);
+    if (error || !data.length) break; filas.push(...data); if (data.length < 1000) break; desde += 1000;
+  }
+  $('bCsv').disabled = false;
+  const cols = ['creado','referencia','estado','nombre','email','tipo_doc','documento','telefono','productos','metodo','cuotas','cupon','total','wompi_id'];
+  const val = (v, c) => c === 'productos' ? (v.items || []).map((i) => i.nombre).join(' + ') : v[c];
+  const csv = [cols.join(';')].concat(filas.map((v) => cols.map((c) => `"${String(val(v, c) ?? '').replace(/"/g,'""')}"`).join(';'))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `ventas-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+};
+
+arrancar();
+</script>
+</body>
+</html>

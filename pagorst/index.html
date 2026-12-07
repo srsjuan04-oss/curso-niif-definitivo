@@ -10,22 +10,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <!--
   ============================================================
-  IMÁGENES — todas reemplazables. Cambie la URL de cada una aquí
-  (puede subirlas a /pagorst/img/ y poner por ejemplo "/pagorst/img/banner.webp").
-  Si deja una vacía (""), esa imagen no se muestra.
+  PLANTILLA DE PÁGINA DE PAGO
+  El producto, los precios y las imágenes se cargan desde la plataforma
+  (plataforma.retotributario.co → Páginas de pago) según la dirección /p/<slug>.
+  /pagorst muestra la página "master-rst".
   ============================================================
 -->
 <script>
-window.IMG = {
-  fondo:      "https://static-media.hotmart.com/ir9A5van1C3KOw689MXbBcB_Xos=/760x1200/filters:quality(100):format(webp)/hotmart/checkout_custom/b89d501a-c74b-43a2-ac88-bf59bfad362f/wwj0vf0lb.png",
-  banner:     "https://static-media.hotmart.com/VehsBAV3owSd4BuEQquJNcKOD4s=/1024x511/filters:quality(100):format(webp)/hotmart/checkout_custom/3fb3dc2a-c301-49f9-b673-9f6fed45d089/rnznvitti.png",
-  soporte:    "https://static-media.hotmart.com/XWXhYDVV3vcsnyzRVt-irRBbi0M=/1024x124/filters:quality(100):format(webp)/hotmart/checkout_custom/1d54bfac-d4d3-4abc-8980-6fbd98b0b760/h6movs7dp.png",
-  producto:   "https://static-media.hotmart.com/cz5-D-TwSD9hogRz7pgXSPPUXT0=/160x160/filters:quality(100):format(webp)/hotmart/product_pictures/9c15918e-2c9d-4a01-9b86-fbee33db537b/master600x600.png",
-  comunidad:  "https://static-media.hotmart.com/AYugkaFLPUOTgoJJN_R4R-cS2iQ=/160x160/filters:quality(100):format(webp)/hotmart/product_pictures/8d92e631-9489-4136-9f2a-47e64cca3e38/comunidad20.png",
-  lateral1:   "https://static-media.hotmart.com/dhsrBoQyFur8mQteEccT6Lbp3bA=/1024x1820/filters:quality(100):format(webp)/hotmart/checkout_custom/3a7da885-ae20-48c1-94d6-baa06b87d37e/zenhvby8r.png",
-  lateral2:   "https://static-media.hotmart.com/GYo4pBmiNIpCfgA5H-V7INz1aUw=/1024x1832/filters:quality(100):format(webp)/hotmart/checkout_custom/3bce166f-465a-46c8-ba58-4609ec7db9da/3ebrc2eeq.png",
-  lateral3:   "https://static-media.hotmart.com/jlRIo0WLit_P3UFrFz4HAZva5Bw=/1024x1431/filters:quality(100):format(webp)/hotmart/checkout_custom/7b77a955-c59b-4eca-ad69-6ceba139e415/cand8g7c8.png"
-};
+window.IMG = {};
 </script>
 <style>
 :root{--ink:#0D0D0D;--text:#181817;--muted:#707070;--line:#C3BFB8;--line-2:#E3E0DA;--panel:#F0EEEA;--page:#F5F3EF;--green:#06AF41;--green-d:#04963A;--green-bg:#E7F8EC;--err:#D62B2B}
@@ -151,6 +143,8 @@ button.buy:disabled{opacity:.7;cursor:wait}
 .testpill{display:none;margin-left:8px;background:#FDECEC;color:var(--err);font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
 
 /* pie */
+body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidden}
+.nopage{max-width:520px;margin:80px auto;background:#fff;border-radius:12px;padding:32px;text-align:center}
 .foot{background:#111;color:#E8E8E8;padding:22px 24px 40px;font-size:12.5px;line-height:1.5}
 .foot p{margin:0 0 12px}
 .foot a{text-decoration:underline}
@@ -161,7 +155,7 @@ button.buy:disabled{opacity:.7;cursor:wait}
   fbq('init', '1349103609274064'); fbq('track', 'PageView');
 </script>
 </head>
-<body>
+<body class="cargando">
 <div class="wrap">
   <div class="banner"><img data-img="banner" alt="Master Régimen Simple de Tributación 2026" width="1024" height="511"></div>
   <a class="support" href="https://wa.me/573181779802?text=Hola%2C%20me%20interesa%20el%20entrenamiento%20Master%20RST" target="_blank" rel="noopener"><img data-img="soporte" alt="Si tienes alguna duda o problema con tu pago escríbenos — Soporte por WhatsApp" width="1024" height="124"></a>
@@ -175,8 +169,8 @@ button.buy:disabled{opacity:.7;cursor:wait}
           <img data-img="producto" alt="">
           <div>
             <div class="author">Reto Tributario SAS</div>
-            <h1>Master Régimen Simple de Tributación 2026</h1>
-            <div class="pricerow"><div class="price" id="headPrice">347.000 COP</div><div class="inst">o <b>12 cuotas de 28.916</b> con tarjeta</div></div>
+            <h1 id="pNombre">Master Régimen Simple de Tributación 2026</h1>
+            <div class="pricerow"><div class="price" id="headPrice">347.000 COP</div><div class="inst">o <b id="pCuota">12 cuotas de 28.916</b> con tarjeta</div></div>
           </div>
         </div>
 
@@ -237,23 +231,23 @@ button.buy:disabled{opacity:.7;cursor:wait}
           <div class="pm-b"><p class="hint">Paga desde tu cuenta Bancolombia. Te llevaremos a la Sucursal Virtual para autorizar el pago.</p></div>
         </div>
 
-        <h2>Aprovecha y compra:</h2>
+        <div id="bumpWrap"><h2>Aprovecha y compra:</h2>
         <div class="bump">
           <div class="bump-b">
             <img data-img="comunidad" alt="">
             <div>
-              <h3>Comunidad del Reto Tributario</h3>
-              <div><span class="old">1.769.926 COP</span><span class="off">↓ 27%</span></div>
-              <div class="now">1.297.000 COP</div>
+              <h3 id="bNombre">Comunidad del Reto Tributario</h3>
+              <div id="bAntes"><span class="old" id="bOld">1.769.926 COP</span><span class="off" id="bOff">↓ 27%</span></div>
+              <div class="now" id="bNow">1.297.000 COP</div>
             </div>
           </div>
           <label class="bump-f"><input type="checkbox" id="comunidad">Añadir a la compra</label>
-        </div>
+        </div></div>
 
         <h2>Detalles de la compra</h2>
         <div class="det">
-          <div><span class="p">Master Régimen Simple de Tributación 2026</span><span>347.000 COP</span></div>
-          <div id="lineaCom" style="display:none"><span class="p">Comunidad del Reto Tributario</span><span>1.297.000 COP</span></div>
+          <div><span class="p" id="dNombre">Master Régimen Simple de Tributación 2026</span><span id="dPrecio">347.000 COP</span></div>
+          <div id="lineaCom" style="display:none"><span class="p" id="dBump">Comunidad del Reto Tributario</span><span id="dBumpPrecio">1.297.000 COP</span></div>
           <div id="lineaCup" class="disc" style="display:none"><span>Cupón <span id="cupCod"></span></span><span id="cupVal"></span></div>
           <div class="tot"><span>Total</span><span id="total">347.000 COP</span></div>
         </div>
@@ -290,13 +284,39 @@ button.buy:disabled{opacity:.7;cursor:wait}
 
 <script>
 (function(){
-  // ---------- Imágenes ----------
-  document.querySelectorAll('[data-img]').forEach(function(i){ var u = IMG[i.dataset.img]; if (u) i.src = u; else i.remove(); });
-  if (IMG.fondo) document.body.style.backgroundImage = 'url("' + IMG.fondo + '")';
-
-  var P = 347000, C = 1297000, CUP = null;
+  var P = 0, C = 0, CUP = null, HAY_BUMP = false;
   var $ = function(id){ return document.getElementById(id); };
   var cop = function(n){ return n.toLocaleString('es-CO') + ' COP'; };
+  var m = location.pathname.match(/^\/p\/([a-z0-9-]+)/);
+  var SLUG = m ? m[1] : (new URLSearchParams(location.search).get('pagina') || 'master-rst');
+
+  // ---------- Configuración de la página (producto, precios, imágenes) ----------
+  var paginaLista = fetch('/api/pagina?slug=' + encodeURIComponent(SLUG)).then(function(r){
+    if (!r.ok) throw new Error('404'); return r.json();
+  }).then(function(cfg){
+    var img = Object.assign({}, cfg.imagenes || {}, { producto: cfg.producto.imagen, comunidad: cfg.bump && cfg.bump.imagen });
+    document.querySelectorAll('[data-img]').forEach(function(i){ var u = img[i.dataset.img]; if (u) i.src = u; else i.remove(); });
+    if (img.fondo) document.body.style.backgroundImage = 'url("' + img.fondo + '")';
+    P = cfg.producto.precio;
+    document.title = cfg.producto.nombre;
+    $('pNombre').textContent = cfg.producto.nombre; $('dNombre').textContent = cfg.producto.nombre;
+    $('dPrecio').textContent = cop(P);
+    $('pCuota').textContent = '12 cuotas de ' + Math.floor(P / 12).toLocaleString('es-CO');
+    if (cfg.bump) {
+      HAY_BUMP = true; C = cfg.bump.precio;
+      $('bNombre').textContent = cfg.bump.nombre; $('dBump').textContent = cfg.bump.nombre;
+      $('bNow').textContent = cop(C); $('dBumpPrecio').textContent = cop(C);
+      if (cfg.bump.precio_antes && cfg.bump.precio_antes > C) {
+        $('bOld').textContent = cop(cfg.bump.precio_antes);
+        $('bOff').textContent = '↓ ' + Math.round((1 - C / cfg.bump.precio_antes) * 100) + '%';
+      } else $('bAntes').style.display = 'none';
+    } else $('bumpWrap').style.display = 'none';
+    refrescar();
+    document.body.classList.remove('cargando');
+  }).catch(function(){
+    document.body.classList.remove('cargando');
+    document.querySelector('.wrap').innerHTML = '<div class="nopage"><h2>Esta página de pago no está disponible</h2><p>Revisa el enlace o escríbenos por WhatsApp.</p><a href="https://wa.me/573181779802">Escribir por WhatsApp</a></div>';
+  });
   var CFG = null, ACC = null, metodo = 'CARD';
 
   // ---------- Config Wompi ----------
@@ -330,7 +350,7 @@ button.buy:disabled{opacity:.7;cursor:wait}
 
   // ---------- Totales y cuotas ----------
   function descuento(){ return CUP ? Math.round(P * CUP.pct / 100) : 0; }
-  function totalActual(){ return P + ($('comunidad').checked ? C : 0) - descuento(); }
+  function totalActual(){ return P + (HAY_BUMP && $('comunidad').checked ? C : 0) - descuento(); }
   var VISIBLES = [1, 2, 3, 6, 12], cuotas = 1;
   function pintarCuotas(){
     var t = totalActual(), box = $('inst'), todo = box.dataset.all === '1';
@@ -357,7 +377,6 @@ button.buy:disabled{opacity:.7;cursor:wait}
     pintarCuotas();
   }
   $('comunidad').addEventListener('change', refrescar);
-  pintarCuotas();
 
   // ---------- Cupón ----------
   $('cuponBtn').addEventListener('click', function(){
@@ -463,7 +482,7 @@ button.buy:disabled{opacity:.7;cursor:wait}
       busy(true, 'Procesando pago…');
       return fetch('/api/wompi-pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value, documento: $('documento').value,
-        telefono: tel, comunidad: $('comunidad').checked, cupon: CUP ? CUP.codigo : '', metodo: m,
+        telefono: tel, pagina: SLUG, comunidad: HAY_BUMP && $('comunidad').checked, cupon: CUP ? CUP.codigo : '', metodo: m,
         acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
       }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'No se pudo procesar el pago.'); return j; }); });
     }).then(function(tx){

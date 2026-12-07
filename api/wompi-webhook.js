@@ -2,6 +2,7 @@
 // URL de eventos para configurar en Wompi: https://www.retotributario.co/api/wompi-webhook
 // Verifica la firma del evento con el secreto de eventos y registra el pago en los logs de Vercel.
 import crypto from "node:crypto";
+import { actualizarVenta } from "./_supabase.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).send("Method not allowed");
@@ -27,6 +28,15 @@ export default async function handler(req, res) {
     evento: ev.event, referencia: tx.reference, id: tx.id, estado: tx.status,
     valor: tx.amount_in_cents / 100, email: tx.customer_email, medio: tx.payment_method_type,
   }));
+
+  if (tx.reference) {
+    try {
+      await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type });
+    } catch (e) {
+      console.error("[pagorst] webhook: no se pudo actualizar la venta", e.message);
+      return res.status(500).send("retry"); // Wompi reintenta el evento
+    }
+  }
 
   return res.status(200).send("ok");
 }

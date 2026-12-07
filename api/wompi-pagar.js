@@ -3,14 +3,12 @@
 // POST → valida comprador, calcula total en el servidor, firma y crea la transacción en Wompi.
 // Los datos de la tarjeta NUNCA pasan por aquí: llegan solo como token de Wompi.
 import crypto from "node:crypto";
+import { paginaPublica, crearVenta, actualizarVenta } from "./_supabase.js";
 
-const PRODUCTOS = {
-  master_rst: { nombre: "Master Régimen Simple de Tributación 2026", precio: 347000 },
-  comunidad: { nombre: "Comunidad del Reto Tributario", precio: 1297000 },
-};
+// Los productos y precios vienen de la plataforma (Supabase), según la página de pago (slug).
 const TIPOS_DOC = ["CC", "CE", "NIT", "PP", "TI"];
 
-// Cupones de descuento: CÓDIGO -> % de descuento sobre el Master RST (no aplica a la Comunidad).
+// Cupones de descuento: CÓDIGO -> % de descuento sobre el producto principal (no aplica al order bump).
 // Ejemplo: { RST10: 10, AMIGO20: 20 }
 const CUPONES = {};
 const cupon = (c) => {
@@ -74,22 +72,26 @@ export default async function handler(req, res) {
         user_legal_id_type: tipoDoc,
         user_legal_id: documento,
         financial_institution_code: String(pm.financial_institution_code),
-        payment_description: "Master RST 2026",
+        payment_description: "Reto Tributario",
       };
       break;
     }
     case "BANCOLOMBIA_TRANSFER":
-      payment_method = { type: "BANCOLOMBIA_TRANSFER", user_type: "PERSON", payment_description: "Master RST 2026" };
+      payment_method = { type: "BANCOLOMBIA_TRANSFER", user_type: "PERSON", payment_description: "Reto Tributario" };
       break;
     default:
       return res.status(422).json({ error: "Selecciona un medio de pago." });
   }
 
-  const items = ["master_rst"];
-  if (b.comunidad) items.push("comunidad");
+  const slug = String(b.pagina || "master-rst").toLowerCase();
+  let pagina;
+  try { pagina = await paginaPublica(slug); } catch (e) { console.error("[pagar] pagina", e.message); }
+  if (!pagina) return res.status(404).json({ error: "Esta página de pago no está disponible." });
+  const items = [{ id: pagina.producto.id, nombre: pagina.producto.nombre, precio: pagina.producto.precio }];
+  if (b.comunidad && pagina.bump) items.push({ id: pagina.bump.id, nombre: pagina.bump.nombre, precio: pagina.bump.precio, bump: true });
   const cup = cupon(b.cupon);
-  const descuento = cup ? Math.round((PRODUCTOS.master_rst.precio * cup.pct) / 100) : 0;
-  const total = items.reduce((s, k) => s + PRODUCTOS[k].precio, 0) - descuento;
+  const descuento = cup ? Math.round((pagina.producto.precio * cup.pct) / 100) : 0;
+  const total = items.reduce((s, it) => s + it.precio, 0) - descuento;
   const amount_in_cents = total * 100;
   const currency = "COP";
   const reference = `RST-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
@@ -106,6 +108,18 @@ export default async function handler(req, res) {
     payment_method,
   };
 
+  // Registrar la venta antes de cobrar, para que ningún pago quede sin su registro.
+  try {
+    await crearVenta({
+      referencia: reference, estado: "PENDING", metodo: pm.type, cuotas: payment_method.installments || null,
+      total, cupon: cup ? cup.codigo : "", items, pagina_slug: slug,
+      email, nombre, tipo_doc: tipoDoc, documento, telefono,
+    });
+  } catch (e) {
+    console.error("[pagar] no se pudo registrar la venta", e.message);
+    return res.status(503).json({ error: "No pudimos iniciar el pago. Intenta de nuevo en un momento." });
+  }
+
   const r = await fetch(`${API}/transactions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${PRV}`, "Content-Type": "application/json" },
@@ -114,9 +128,13 @@ export default async function handler(req, res) {
   const j = await r.json().catch(() => ({}));
 
   console.log("[pagorst] orden", JSON.stringify({
-    reference, items, cupon: cup && cup.codigo, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
+    reference, pagina: slug, items: items.map((i) => i.nombre), cupon: cup && cup.codigo, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
     wompi: r.ok ? { id: j.data?.id, status: j.data?.status } : j.error,
   }));
+
+  try {
+    await actualizarVenta(reference, r.ok ? { wompi_id: j.data.id, estado: j.data.status } : { estado: "ERROR" });
+  } catch (e) { console.error("[pagar] actualizar venta", e.message); }
 
   if (!r.ok) {
     const msgs = j.error?.messages ? Object.values(j.error.messages).flat().join(" ") : j.error?.reason || "No se pudo crear el pago.";
