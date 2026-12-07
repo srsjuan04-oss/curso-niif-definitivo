@@ -1,16 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "plataforma.retotributario.co"
-        }
-      ],
-      "destination": "/plataforma/index.html"
-    },
-    {
       "source": "/p/:slug",
       "destination": "/pagorst/index.html"
     },
@@ -56,6 +46,19 @@
           "value": "same-origin"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "plataforma.retotributario.co"
+        }
+      ],
+      "destination": "/plataforma/",
+      "permanent": false
     }
   ]
 }
