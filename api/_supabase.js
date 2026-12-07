@@ -30,3 +30,8 @@ export async function paginaPublica(slug) {
 export const crearVenta = (venta) => rpc("srv_crear_venta", { p_secret: SECRET, p_venta: venta });
 export const actualizarVenta = (referencia, { wompi_id = null, estado = null, metodo = null } = {}) =>
   rpc("srv_actualizar_venta", { p_secret: SECRET, p_referencia: referencia, p_wompi_id: wompi_id, p_estado: estado, p_metodo: metodo });
+
+// Crea la cuenta del alumno si la venta está aprobada y aún no existe (idempotente).
+export const darAcceso = (referencia) => rpc("srv_dar_acceso", { p_secret: SECRET, p_referencia: referencia });
+// Devuelve la contraseña temporal una sola vez (o indica que ya tenía cuenta).
+export const mostrarCredencial = (referencia) => rpc("srv_mostrar_credencial", { p_secret: SECRET, p_referencia: referencia });

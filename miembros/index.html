@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mis cursos — Reto Tributario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0A0A;--yellow:#FFD100;--bg:#F6F6F3;--line:#E6E5E0;--muted:#6E6E68;--ok:#138A47;--err:#C62828}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-size:15px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}a{color:inherit}
+.hidden{display:none!important}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.logo span{color:var(--yellow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:8px;border:1px solid #D4D3CC;background:#fff;cursor:pointer;font-weight:600;font-size:14px;text-decoration:none}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.yel{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:wait}
+.in{width:100%;height:44px;padding:0 12px;border:1px solid #D4D3CC;border-radius:8px;background:#fff}
+.in:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,209,0,.45)}
+label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.field{margin-bottom:14px}
+.msg{font-size:13px;margin-top:10px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+
+/* acceso */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 420px at 85% -10%,rgba(255,209,0,.28),transparent),var(--ink)}
+.gate form{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:32px 28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.gate .logo{color:var(--ink)}.gate .logo span{color:#C9A400}
+.gate p{color:var(--muted);margin:4px 0 22px;font-size:14px}
+.gate .help{margin-top:16px;font-size:13px;color:var(--muted);text-align:center}
+
+/* barra */
+.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.top .in-w{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top .logo{color:#fff;font-size:21px;margin-right:auto}
+.top .who{font-size:13px;color:#BDBDB6}
+.top .btn{height:34px;background:transparent;color:#fff;border-color:#333;font-size:13px}
+@media(max-width:640px){.top .who{display:none}}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+
+/* mis cursos */
+.hola h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.hola p{margin:4px 0 22px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.cc:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(0,0,0,.35)}
+.cc .im{aspect-ratio:2/1;background:#1a1a1a center/cover no-repeat}
+.cc .bd{padding:16px}
+.cc h3{margin:0 0 10px;font-size:16px}
+.bar{height:6px;background:#EEEDE8;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.cc .pct{font-size:12px;color:var(--muted);margin-top:6px}
+.vacio{background:#fff;border:1px solid var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
+
+/* curso */
+.banner{border-radius:14px;overflow:hidden;background:#1a1a1a;margin-bottom:20px}
+.banner img{display:block;width:100%;max-height:340px;object-fit:cover}
+.banner .tt{padding:16px 20px;color:#fff}
+.banner .tt h1{margin:0;font-size:22px}
+.banner .tt p{margin:6px 0 0;color:#BDBDB6;font-size:14px}
+.curso{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:960px){.curso{grid-template-columns:1fr}}
+.player{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.player .nov{height:100%;display:grid;place-items:center;color:#888;font-size:14px}
+.lec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:14px}
+.lec h2{margin:0 0 8px;font-size:19px}
+.lec .desc{color:#3a3a36;line-height:1.6;white-space:pre-wrap}
+.lec .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.temario{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
+.temario .hd{padding:14px 16px;border-bottom:1px solid var(--line)}
+.temario .hd b{display:block;font-size:14px}
+.mod>button{width:100%;text-align:left;background:#FBFBF9;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.mod>button small{font-weight:500;color:var(--muted);white-space:nowrap}
+.mod ul{list-style:none;margin:0;padding:0}
+.mod.cerrado ul{display:none}
+.mod li a{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid var(--line);text-decoration:none;font-size:13.5px}
+.mod li a:hover{background:#FBFBF7}
+.mod li a.on{background:#FFF8D6;font-weight:600}
+.chk{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #CFCEC7;margin-top:1px;display:grid;place-items:center;font-size:11px;color:#fff}
+.chk.ok{background:var(--ok);border-color:var(--ok)}
+.atras{display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Ingreso -->
+<div class="gate hidden" id="vLogin">
+  <form id="fLogin">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <p>Área de miembros. Ingresa con el email de tu compra.</p>
+    <div class="field"><label class="f" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label class="f" for="lPass">Contraseña</label><input class="in" id="lPass" type="password" autocomplete="current-password" required></div>
+    <button class="btn pri" style="width:100%" id="lBtn">Entrar</button>
+    <div class="msg err" id="lMsg"></div>
+    <div class="help">¿Olvidaste tu contraseña? <a href="https://wa.me/573181779802?text=Hola%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20del%20%C3%A1rea%20de%20miembros" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></div>
+  </form>
+</div>
+
+<!-- Cambio de contraseña obligatorio / voluntario -->
+<div class="gate hidden" id="vPass">
+  <form id="fPass">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <p id="passTxt">Estás usando una contraseña temporal. Crea tu contraseña personal para continuar.</p>
+    <div class="field"><label class="f" for="p1">Nueva contraseña (mínimo 8 caracteres)</label><input class="in" id="p1" type="password" autocomplete="new-password" required minlength="8"></div>
+    <div class="field"><label class="f" for="p2">Repite la contraseña</label><input class="in" id="p2" type="password" autocomplete="new-password" required></div>
+    <button class="btn pri" style="width:100%" id="pBtn">Guardar contraseña</button>
+    <button type="button" class="btn" style="width:100%;margin-top:8px" id="pCancel">Cancelar</button>
+    <div class="msg err" id="pMsg"></div>
+  </form>
+</div>
+
+<!-- App -->
+<div class="hidden" id="vApp">
+  <header class="top"><div class="in-w">
+    <a class="logo" href="#">Reto <span>Tributario</span></a>
+    <span class="who" id="who"></span>
+    <a class="btn hidden" id="bAdmin" href="/plataforma/">Panel admin</a>
+    <button class="btn" id="bCambiar">Cambiar contraseña</button>
+    <button class="btn" id="bSalir">Salir</button>
+  </div></header>
+  <main class="wrap" id="main"></main>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient('https://eucpfxdahmdkhyrhyiss.supabase.co', 'sb_publishable_Q6bvRbTxOo-kSYi6CmAP-A_mMHaiaay');
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const vista = (v) => ['vLogin','vPass','vApp'].forEach((x) => $(x).classList.toggle('hidden', x !== v));
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+
+// Acepta: 123456789 · vimeo.com/123456789 · vimeo.com/123456789/abcdef (no listado) · player.vimeo.com/video/123?h=abc
+function vimeoSrc(v){
+  if (!v) return null;
+  const s = String(v).trim();
+  let m = s.match(/player\.vimeo\.com\/video\/(\d+)(?:\?[^#]*?\bh=([0-9a-f]+))?/i) || s.match(/vimeo\.com\/(?:.*\/)?(\d{5,})(?:\/([0-9a-f]{6,}))?/i) || s.match(/^(\d{5,})$/);
+  if (!m) return null;
+  return `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}dnt=1&title=0&byline=0&portrait=0`;
+}
+
+let USER = null, CURSOS = [], HECHAS = new Set();
+
+async function arrancar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return vista('vLogin');
+  USER = session.user;
+  if (USER.user_metadata?.debe_cambiar) return pedirClave(true);
+  vista('vApp');
+  $('who').textContent = USER.user_metadata?.nombre || USER.email;
+  const { data: adm } = await sb.from('admins').select('email').limit(1);
+  $('bAdmin').classList.toggle('hidden', !(adm && adm.length));
+  await cargar();
+  ruta();
+}
+async function cargar(){
+  const [c, p] = await Promise.all([
+    sb.from('cursos').select('id, titulo, descripcion, banner, orden, modulos(id, titulo, orden, lecciones(id, titulo, vimeo, descripcion, orden))').eq('publicado', true).order('orden').order('creado'),
+    sb.from('progreso').select('leccion_id'),
+  ]);
+  CURSOS = (c.data || []).map((x) => ({ ...x, modulos: (x.modulos || []).sort((a, b) => a.orden - b.orden).map((m) => ({ ...m, lecciones: (m.lecciones || []).sort((a, b) => a.orden - b.orden) })) }));
+  HECHAS = new Set((p.data || []).map((r) => r.leccion_id));
+}
+const leccionesDe = (c) => c.modulos.flatMap((m) => m.lecciones);
+const avance = (c) => { const l = leccionesDe(c); return l.length ? Math.round(100 * l.filter((x) => HECHAS.has(x.id)).length / l.length) : 0; };
+
+$('fLogin').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim().toLowerCase(), password: $('lPass').value });
+  $('lBtn').disabled = false;
+  if (error) { $('lMsg').textContent = 'Email o contraseña incorrectos.'; return; }
+  arrancar();
+});
+$('bSalir').onclick = async () => { await sb.auth.signOut(); location.hash = ''; vista('vLogin'); };
+$('bCambiar').onclick = () => pedirClave(false);
+
+let obligatoria = false;
+function pedirClave(obl){
+  obligatoria = obl; vista('vPass'); $('pMsg').textContent = ''; $('p1').value = $('p2').value = '';
+  $('passTxt').textContent = obl ? 'Estás usando una contraseña temporal. Crea tu contraseña personal para continuar.' : 'Escribe tu nueva contraseña.';
+  $('pCancel').textContent = obl ? 'Salir' : 'Cancelar';
+}
+$('pCancel').onclick = async () => { if (obligatoria) { await sb.auth.signOut(); vista('vLogin'); } else vista('vApp'); };
+$('fPass').addEventListener('submit', async (e) => {
+  e.preventDefault(); const a = $('p1').value, b = $('p2').value;
+  if (a.length < 8) { $('pMsg').textContent = 'Mínimo 8 caracteres.'; return; }
+  if (a !== b) { $('pMsg').textContent = 'Las contraseñas no coinciden.'; return; }
+  $('pBtn').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a, data: { debe_cambiar: false } });
+  $('pBtn').disabled = false;
+  if (error) { $('pMsg').textContent = /different|same/i.test(error.message) ? 'La nueva contraseña debe ser distinta a la temporal.' : error.message; return; }
+  toast('Contraseña actualizada'); arrancar();
+});
+
+// ---------- Rutas ----------
+function ruta(){
+  const [v, id, lec] = location.hash.replace('#', '').split('/');
+  if (v === 'curso' && CURSOS.some((c) => c.id === id)) return verCurso(id, lec);
+  misCursos();
+}
+window.addEventListener('hashchange', () => { if (USER && !$('vApp').classList.contains('hidden')) ruta(); });
+
+function misCursos(){
+  const nombre = (USER.user_metadata?.nombre || '').split(' ')[0];
+  $('main').innerHTML = `<div class="hola"><h1>Hola${nombre ? ', ' + esc(nombre) : ''} 👋</h1><p>Estos son tus cursos.</p></div>` + (CURSOS.length
+    ? `<div class="grid">${CURSOS.map((c) => { const p = avance(c); return `<a class="cc" href="#curso/${c.id}">
+        <div class="im" style="${c.banner ? `background-image:url('${esc(c.banner)}')` : ''}"></div>
+        <div class="bd"><h3>${esc(c.titulo)}</h3><div class="bar"><i style="width:${p}%"></i></div><div class="pct">${p}% completado · ${leccionesDe(c).length} lecciones</div></div></a>`; }).join('')}</div>`
+    : `<div class="vacio">Aún no tienes cursos activos con este email.<br>Si acabas de comprar, espera unos minutos o <a href="https://wa.me/573181779802" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</div>`);
+  window.scrollTo(0, 0);
+}
+
+function verCurso(id, lecId){
+  const c = CURSOS.find((x) => x.id === id), todas = leccionesDe(c);
+  const lec = todas.find((l) => l.id === lecId) || todas.find((l) => !HECHAS.has(l.id)) || todas[0];
+  const i = lec ? todas.indexOf(lec) : -1, sig = todas[i + 1], ant = todas[i - 1];
+  const src = lec && vimeoSrc(lec.vimeo);
+  $('main').innerHTML = `<a class="atras" href="#">← Mis cursos</a>
+    <div class="banner">${c.banner ? `<img src="${esc(c.banner)}" alt="">` : ''}<div class="tt"><h1>${esc(c.titulo)}</h1>${c.descripcion ? `<p>${esc(c.descripcion)}</p>` : ''}</div></div>
+    <div class="curso">
+      <div>${lec ? `
+        <div class="player">${src ? `<iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen title="${esc(lec.titulo)}"></iframe>` : '<div class="nov">Esta lección no tiene video</div>'}</div>
+        <div class="lec"><h2>${esc(lec.titulo)}</h2>${lec.descripcion ? `<div class="desc">${esc(lec.descripcion)}</div>` : ''}
+          <div class="acts">
+            ${ant ? `<a class="btn" href="#curso/${c.id}/${ant.id}">← Anterior</a>` : ''}
+            <button class="btn ${HECHAS.has(lec.id) ? '' : 'yel'}" id="bHecha">${HECHAS.has(lec.id) ? '✓ Completada' : 'Marcar como completada'}</button>
+            ${sig ? `<a class="btn pri" href="#curso/${c.id}/${sig.id}">Siguiente →</a>` : ''}
+          </div></div>` : '<div class="vacio">Este curso aún no tiene lecciones. ¡Pronto!</div>'}
+      </div>
+      <aside class="temario"><div class="hd"><b>Contenido del curso</b><div class="bar" style="margin-top:8px"><i style="width:${avance(c)}%"></i></div><div class="pct" style="font-size:12px;color:var(--muted);margin-top:6px">${avance(c)}% completado</div></div>
+        ${c.modulos.map((m) => { const hechas = m.lecciones.filter((l) => HECHAS.has(l.id)).length; return `<div class="mod ${lec && m.lecciones.includes(lec) ? '' : 'cerrado'}">
+          <button type="button">${esc(m.titulo)}<small>${hechas}/${m.lecciones.length}</small></button>
+          <ul>${m.lecciones.map((l) => `<li><a href="#curso/${c.id}/${l.id}" class="${lec && l.id === lec.id ? 'on' : ''}"><span class="chk ${HECHAS.has(l.id) ? 'ok' : ''}">${HECHAS.has(l.id) ? '✓' : ''}</span>${esc(l.titulo)}</a></li>`).join('')}</ul></div>`; }).join('')}
+      </aside>
+    </div>`;
+  document.querySelectorAll('.mod>button').forEach((b) => b.onclick = () => b.parentElement.classList.toggle('cerrado'));
+  const bh = $('bHecha');
+  if (bh) bh.onclick = async () => {
+    bh.disabled = true;
+    const hecha = HECHAS.has(lec.id);
+    const { error } = hecha ? await sb.from('progreso').delete().eq('leccion_id', lec.id) : await sb.from('progreso').insert({ leccion_id: lec.id });
+    if (error) { toast('No se pudo guardar el avance'); bh.disabled = false; return; }
+    hecha ? HECHAS.delete(lec.id) : HECHAS.add(lec.id);
+    if (!hecha && sig) location.hash = `curso/${c.id}/${sig.id}`; else verCurso(id, lec.id);
+  };
+  if (!lecId) window.scrollTo(0, 0);
+}
+
+arrancar();
+</script>
+</body>
+</html>

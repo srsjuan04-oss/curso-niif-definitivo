@@ -46,6 +46,19 @@
           "value": "same-origin"
         }
       ]
+    },
+    {
+      "source": "/miembros/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -57,7 +70,7 @@
           "value": "plataforma.retotributario.co"
         }
       ],
-      "destination": "/plataforma/",
+      "destination": "/miembros/",
       "permanent": false
     }
   ]
