@@ -10,6 +10,14 @@ const PRODUCTOS = {
 };
 const TIPOS_DOC = ["CC", "CE", "NIT", "PP", "TI"];
 
+// Cupones de descuento: CÓDIGO -> % de descuento sobre el Master RST (no aplica a la Comunidad).
+// Ejemplo: { RST10: 10, AMIGO20: 20 }
+const CUPONES = {};
+const cupon = (c) => {
+  const k = String(c || "").trim().toUpperCase();
+  return k && CUPONES[k] ? { codigo: k, pct: CUPONES[k] } : null;
+};
+
 const apiBase = (pub) => (pub.startsWith("pub_test_") ? "https://sandbox.wompi.co/v1" : "https://production.wompi.co/v1");
 
 export default async function handler(req, res) {
@@ -19,6 +27,10 @@ export default async function handler(req, res) {
   if (!PUB || !PRV || !INTEGRITY) return res.status(500).json({ error: "Pagos no configurados" });
   const API = apiBase(PUB);
 
+  if (req.method === "GET" && req.query && req.query.cupon !== undefined) {
+    const c = cupon(req.query.cupon);
+    return c ? res.status(200).json(c) : res.status(404).json({ error: "Cupón no válido" });
+  }
   if (req.method === "GET") {
     res.setHeader("Cache-Control", "public, max-age=300");
     return res.status(200).json({ publicKey: PUB, api: API, test: PUB.startsWith("pub_test_") });
@@ -75,7 +87,9 @@ export default async function handler(req, res) {
 
   const items = ["master_rst"];
   if (b.comunidad) items.push("comunidad");
-  const total = items.reduce((s, k) => s + PRODUCTOS[k].precio, 0);
+  const cup = cupon(b.cupon);
+  const descuento = cup ? Math.round((PRODUCTOS.master_rst.precio * cup.pct) / 100) : 0;
+  const total = items.reduce((s, k) => s + PRODUCTOS[k].precio, 0) - descuento;
   const amount_in_cents = total * 100;
   const currency = "COP";
   const reference = `RST-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
@@ -100,7 +114,7 @@ export default async function handler(req, res) {
   const j = await r.json().catch(() => ({}));
 
   console.log("[pagorst] orden", JSON.stringify({
-    reference, items, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
+    reference, items, cupon: cup && cup.codigo, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
     wompi: r.ok ? { id: j.data?.id, status: j.data?.status } : j.error,
   }));
 
