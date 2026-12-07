@@ -11,6 +11,7 @@
 :root{--black:#0A0A0A;--yellow:#FFD100;--surface:#F5F5F2;--line:#E2E2DC;--muted:#6B6B6B;--ok:#1F8A4C;--err:#C62828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--surface);color:var(--black);font-family:'Barlow',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.testbar{display:none;background:var(--err);color:#fff;text-align:center;font-size:12px;font-weight:700;padding:6px}
 header{background:var(--black);color:#fff;padding:18px 20px;text-align:center}
 header .brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
 header .brand span{color:var(--yellow)}
@@ -26,23 +27,35 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 input,select{width:100%;padding:12px 13px;font:inherit;font-size:16px;border:1px solid #CFCFC8;border-radius:7px;background:#fff}
 input:focus,select:focus{outline:2px solid var(--yellow);border-color:var(--black)}
-.row{display:flex;gap:10px}.row>*{flex:1}.row .narrow{flex:0 0 96px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row .narrow{flex:0 0 96px}
 .err{color:var(--err);font-size:12px;margin-top:4px;display:none}
 .invalid input,.invalid select{border-color:var(--err)}.invalid .err{display:block}
-.bump{border:2px dashed var(--yellow);background:#FFFBE6;border-radius:10px;padding:16px;display:flex;gap:12px;cursor:pointer}
+.bump{border:2px dashed var(--yellow);background:#FFFBE6;border-radius:10px;padding:16px;display:flex;gap:12px;cursor:pointer;margin:0 0 16px}
 .bump input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--black)}
 .bump b{display:block}.bump .old{text-decoration:line-through;color:var(--muted);font-size:13px}
 .tag{display:inline-block;background:var(--black);color:var(--yellow);font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;margin-left:6px}
+/* medios de pago */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.tab{border:1.5px solid #CFCFC8;background:#fff;border-radius:8px;padding:10px 4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--black)}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{border-color:var(--black);background:var(--black);color:var(--yellow)}
+.pane{display:none}.pane.on{display:block}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.cardnum{position:relative}.cardnum .brandicon{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--muted)}
+.accept{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:16px;font-weight:400}
+.accept input{width:18px;height:18px;flex:0 0 18px;margin-top:2px;accent-color:var(--black)}
+.accept a{color:var(--black);font-weight:600}
 .summary div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
 .summary .total{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:700;font-size:17px}
-.methods{font-size:13px;color:var(--muted);margin-top:10px}
 button.pay{width:100%;background:var(--yellow);color:var(--black);border:0;border-radius:8px;padding:17px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 button.pay:hover{filter:brightness(.95)}button.pay:disabled{opacity:.6;cursor:wait}
-.formerr{color:var(--err);font-size:14px;margin-top:10px;display:none;text-align:center}
+.status{display:none;margin-top:12px;padding:12px 14px;border-radius:8px;font-size:14px;text-align:center}
+.status.info{display:block;background:#FFF8D6}.status.error{display:block;background:#FDECEC;color:var(--err)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
 .trust{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:16px}
 .legal{font-size:11.5px;color:var(--muted);margin-top:14px;text-align:center}
 .wa{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--ok);text-decoration:none;margin-top:14px}
-.testbar{display:none;background:#C62828;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:6px}
 </style>
 <script>
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -59,104 +72,231 @@ button.pay:hover{filter:brightness(.95)}button.pay:disabled{opacity:.6;cursor:wa
     <div>
       <h1>Master Régimen Simple de Tributación 2026</h1>
       <div class="by">RETO TRIBUTARIO SAS</div>
-      <div class="price">$347.000 <small>COP · pago único</small></div>
+      <div class="price">$347.000 <small>COP · pago único · hasta 36 cuotas con tarjeta</small></div>
     </div>
   </section>
 
   <form id="f" novalidate>
     <section class="card">
-      <h2>Datos personales</h2>
-      <div class="fld"><label for="email">Tu email</label><input id="email" type="email" autocomplete="email" required><div class="err">Escribe un email válido.</div></div>
-      <div class="fld"><label for="email2">Confirma tu email</label><input id="email2" type="email" autocomplete="off" required><div class="err">Los emails no coinciden.</div></div>
-      <div class="fld"><label for="nombre">Tu nombre completo</label><input id="nombre" autocomplete="name" required><div class="err">Escribe tu nombre completo.</div></div>
+      <h2>1. Datos personales</h2>
+      <div class="fld"><label for="email">Tu email</label><input id="email" type="email" autocomplete="email"><div class="err">Escribe un email válido.</div></div>
+      <div class="fld"><label for="email2">Confirma tu email</label><input id="email2" type="email" autocomplete="off"><div class="err">Los emails no coinciden.</div></div>
+      <div class="fld"><label for="nombre">Tu nombre completo</label><input id="nombre" autocomplete="name"><div class="err">Escribe tu nombre completo.</div></div>
       <div class="fld"><label for="documento">Documento de identidad</label>
-        <div class="row"><select id="tipoDoc" class="narrow"><option>CC</option><option>CE</option><option>NIT</option><option>PP</option><option>TI</option></select><input id="documento" inputmode="numeric" required></div>
+        <div class="row"><select id="tipoDoc" class="narrow"><option>CC</option><option>CE</option><option>NIT</option><option>PP</option><option>TI</option></select><input id="documento" inputmode="numeric"></div>
         <div class="err">Escribe tu número de documento.</div></div>
       <div class="fld"><label for="telefono">Teléfono (WhatsApp)</label>
-        <div class="row"><input class="narrow" value="+57" disabled><input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" required></div>
+        <div class="row"><input class="narrow" value="+57" disabled><input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national"></div>
         <div class="err">Escribe un teléfono válido.</div></div>
     </section>
 
-    <section class="card" style="padding:0;border:0;background:none">
-      <label class="bump">
-        <input type="checkbox" id="comunidad">
-        <span>
-          <b>¡Sí! Agrega la Comunidad del Reto Tributario<span class="tag">-27%</span></b>
-          <span class="old">$1.769.926</span> <strong>$1.297.000 COP</strong>
-        </span>
-      </label>
+    <label class="bump">
+      <input type="checkbox" id="comunidad">
+      <span>
+        <b>¡Sí! Agrega la Comunidad del Reto Tributario<span class="tag">-27%</span></b>
+        <span class="old">$1.769.926</span> <strong>$1.297.000 COP</strong>
+      </span>
+    </label>
+
+    <section class="card">
+      <h2>2. Medio de pago</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-m="CARD" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Tarjeta</button>
+        <button type="button" class="tab" role="tab" data-m="NEQUI" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Nequi</button>
+        <button type="button" class="tab" role="tab" data-m="PSE" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg>PSE</button>
+        <button type="button" class="tab" role="tab" data-m="BANCOLOMBIA_TRANSFER" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Bancolombia</button>
+      </div>
+
+      <div class="pane on" data-p="CARD">
+        <div class="fld"><label for="cnum">Número de la tarjeta</label><div class="cardnum"><input id="cnum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23"><span class="brandicon" id="cbrand"></span></div><div class="err">Número de tarjeta inválido.</div></div>
+        <div class="row">
+          <div class="fld"><label for="cexp">Vencimiento</label><input id="cexp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"><div class="err">Fecha inválida.</div></div>
+          <div class="fld"><label for="ccvc">CVC</label><input id="ccvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><div class="err">CVC inválido.</div></div>
+        </div>
+        <div class="fld"><label for="cname">Nombre en la tarjeta</label><input id="cname" autocomplete="cc-name"><div class="err">Escribe el nombre como aparece en la tarjeta.</div></div>
+        <div class="fld"><label for="cuotas">Número de cuotas</label><select id="cuotas"></select></div>
+      </div>
+
+      <div class="pane" data-p="NEQUI">
+        <div class="fld"><label for="nequi">Celular Nequi</label><input id="nequi" type="tel" inputmode="numeric" placeholder="3001234567" maxlength="10"><div class="err">10 dígitos, empieza en 3.</div></div>
+        <p class="hint">Te llegará una notificación a la app Nequi para aprobar el pago.</p>
+      </div>
+
+      <div class="pane" data-p="PSE">
+        <div class="fld"><label for="ptipo">Tipo de persona</label><select id="ptipo"><option value="0">Natural</option><option value="1">Jurídica</option></select></div>
+        <div class="fld"><label for="banco">Banco</label><select id="banco"><option value="">Cargando bancos…</option></select><div class="err">Selecciona tu banco.</div></div>
+        <p class="hint">Serás llevado a la página de tu banco para completar el pago.</p>
+      </div>
+
+      <div class="pane" data-p="BANCOLOMBIA_TRANSFER">
+        <p class="hint" style="margin-top:0">Paga desde tu cuenta Bancolombia. Serás llevado a la Sucursal Virtual de Bancolombia para autorizar el pago.</p>
+      </div>
+
+      <label class="accept"><input type="checkbox" id="acepto">
+        <span>Acepto los <a id="lnkTerms" href="#" target="_blank" rel="noopener">términos y condiciones</a> y la <a id="lnkData" href="#" target="_blank" rel="noopener">autorización de tratamiento de datos</a> de Wompi para procesar mi pago.</span></label>
     </section>
 
     <section class="card summary">
-      <h2>Detalles de la compra</h2>
+      <h2>Resumen</h2>
       <div><span>Master Régimen Simple de Tributación 2026</span><span>$347.000</span></div>
       <div id="lineaCom" style="display:none"><span>Comunidad del Reto Tributario</span><span>$1.297.000</span></div>
       <div class="total"><span>Total</span><span id="total">$347.000 COP</span></div>
-      <p class="methods">Paga con tarjeta de crédito (hasta 36 cuotas), débito, PSE, Nequi o Bancolombia. Eliges el medio en el siguiente paso.</p>
     </section>
 
-    <button class="pay" id="pay" type="submit">Comprar ahora</button>
-    <div class="formerr" id="formerr"></div>
+    <button class="pay" id="pay" type="submit">Pagar $347.000</button>
+    <div class="status" id="status"></div>
 
-    <div class="trust"><span>🔒 Pago seguro con Wompi</span><span>✉️ Acceso por email</span><span>🛡️ Datos protegidos</span></div>
+    <div class="trust"><span>🔒 Pago seguro procesado por Wompi</span><span>✉️ Acceso por email</span><span>🛡️ Tus datos de tarjeta no pasan por nuestro servidor</span></div>
     <p class="legal">Al comprar aceptas los términos y la política de tratamiento de datos de Reto Tributario SAS y autorizas la ejecución inmediata del producto digital.</p>
     <a class="wa" href="https://wa.me/573181779802?text=Hola%2C%20me%20interesa%20el%20entrenamiento%20Master%20RST" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
   </form>
 </main>
 
-<script src="https://checkout.wompi.co/widget.js"></script>
 <script>
 (function(){
   var P = 347000, C = 1297000;
   var $ = function(id){ return document.getElementById(id); };
-  var fmt = function(n){ return '$' + n.toLocaleString('es-CO') + ' COP'; };
+  var money = function(n){ return '$' + n.toLocaleString('es-CO'); };
+  var CFG = null, ACC = null, metodo = 'CARD';
 
-  $('comunidad').addEventListener('change', function(){
-    $('lineaCom').style.display = this.checked ? 'flex' : 'none';
-    $('total').textContent = fmt(P + (this.checked ? C : 0));
+  // ---------- Config Wompi + tokens de aceptación ----------
+  var ready = fetch('/api/wompi-pagar').then(function(r){ return r.json(); }).then(function(c){
+    CFG = c; if (c.test) $('testbar').style.display = 'block';
+    return fetch(c.api + '/merchants/' + c.publicKey).then(function(r){ return r.json(); });
+  }).then(function(m){
+    ACC = { a: m.data.presigned_acceptance, p: m.data.presigned_personal_data_auth };
+    $('lnkTerms').href = ACC.a.permalink; $('lnkData').href = ACC.p.permalink;
+  });
+  // Wompi permite usar cada token de aceptación una sola vez: se pide uno nuevo en cada intento.
+  function aceptacionFresca(){
+    return fetch(CFG.api + '/merchants/' + CFG.publicKey).then(function(r){ return r.json(); }).then(function(m){
+      ACC = { a: m.data.presigned_acceptance, p: m.data.presigned_personal_data_auth }; return ACC;
+    });
+  }
+
+  var bancosCargados = false;
+  function cargarBancos(){
+    if (bancosCargados) return; bancosCargados = true;
+    ready.then(function(){
+      return fetch(CFG.api + '/pse/financial_institutions', { headers: { Authorization: 'Bearer ' + CFG.publicKey } });
+    }).then(function(r){ return r.json(); }).then(function(j){
+      var s = $('banco'); s.innerHTML = '<option value="">Selecciona tu banco</option>';
+      (j.data || []).forEach(function(b){
+        if (b.financial_institution_code === '0') return;
+        var o = document.createElement('option'); o.value = b.financial_institution_code; o.textContent = b.financial_institution_name; s.appendChild(o);
+      });
+    }).catch(function(){ bancosCargados = false; $('banco').innerHTML = '<option value="">No se pudieron cargar los bancos</option>'; });
+  }
+
+  // ---------- UI ----------
+  for (var i = 1; i <= 36; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i === 1 ? '1 cuota (contado)' : i + ' cuotas'; $('cuotas').appendChild(o); }
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      metodo = t.dataset.m;
+      document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', x === t); });
+      document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.dataset.p === metodo); });
+      if (metodo === 'PSE') cargarBancos();
+      if (metodo === 'NEQUI' && !$('nequi').value) $('nequi').value = $('telefono').value.replace(/\D/g,'').slice(-10);
+    });
   });
 
-  function check(id, ok){ var f = $(id).closest('.fld'); f.classList.toggle('invalid', !ok); return ok; }
+  function totalActual(){ return P + ($('comunidad').checked ? C : 0); }
+  $('comunidad').addEventListener('change', function(){
+    $('lineaCom').style.display = this.checked ? 'flex' : 'none';
+    $('total').textContent = money(totalActual()) + ' COP';
+    $('pay').textContent = 'Pagar ' + money(totalActual());
+  });
 
+  $('cnum').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,19);
+    this.value = d.replace(/(.{4})/g,'$1 ').trim();
+    $('cbrand').textContent = /^4/.test(d) ? 'VISA' : /^(5[1-5]|2[2-7])/.test(d) ? 'MASTERCARD' : /^3[47]/.test(d) ? 'AMEX' : /^36|^38|^30[0-5]/.test(d) ? 'DINERS' : '';
+  });
+  $('cexp').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,4);
+    this.value = d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d;
+  });
+  ['ccvc','nequi','telefono','documento'].forEach(function(id){
+    $(id).addEventListener('input', function(){ if (id !== 'documento' || $('tipoDoc').value !== 'PP') this.value = this.value.replace(/\D/g,''); });
+  });
+
+  function check(id, ok){ var f = $(id).closest('.fld'); if (f) f.classList.toggle('invalid', !ok); return ok; }
+  function luhn(n){ var s = 0, alt = false; for (var i = n.length - 1; i >= 0; i--) { var d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return s % 10 === 0; }
+  function setStatus(kind, html){ var s = $('status'); s.className = 'status ' + (kind || ''); s.innerHTML = html || ''; }
+  function busy(on, txt){ var b = $('pay'); b.disabled = on; b.textContent = on ? (txt || 'Procesando…') : 'Pagar ' + money(totalActual()); }
+
+  function wompi(path, body){
+    return fetch(CFG.api + path, { method: 'POST', headers: { Authorization: 'Bearer ' + CFG.publicKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().then(function(j){
+        if (!r.ok) { var e = j.error || {}; throw new Error(e.messages ? [].concat.apply([], Object.values(e.messages)).join(' ') : (e.reason || 'Error validando el medio de pago.')); }
+        return j.data;
+      }); });
+  }
+
+  // ---------- Seguimiento de la transacción ----------
+  function seguir(id, n){
+    n = n || 0;
+    fetch(CFG.api + '/transactions/' + id).then(function(r){ return r.json(); }).then(function(j){
+      var t = j.data, st = t.status, extra = (t.payment_method && t.payment_method.extra) || {};
+      if (st === 'PENDING' && extra.async_payment_url) { setStatus('info', '<span class="spin"></span>Te estamos llevando a tu banco…'); location.href = extra.async_payment_url; return; }
+      if (st === 'PENDING' && n < 60) {
+        setStatus('info', '<span class="spin"></span>' + (metodo === 'NEQUI' ? 'Abre tu app Nequi y acepta la notificación de pago…' : 'Confirmando tu pago…'));
+        return setTimeout(function(){ seguir(id, n + 1); }, metodo === 'NEQUI' ? 3000 : 2000);
+      }
+      location.href = '/pagorst/gracias?id=' + encodeURIComponent(id);
+    }).catch(function(){ setTimeout(function(){ seguir(id, n + 1); }, 3000); });
+  }
+
+  // ---------- Envío ----------
   $('f').addEventListener('submit', function(e){
-    e.preventDefault();
-    $('formerr').style.display = 'none';
+    e.preventDefault(); setStatus();
     var email = $('email').value.trim(), tel = $('telefono').value.replace(/\D/g,'');
     var ok = [
       check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-      check('email2', $('email2').value.trim().toLowerCase() === email.toLowerCase() && email !== ''),
+      check('email2', email !== '' && $('email2').value.trim().toLowerCase() === email.toLowerCase()),
       check('nombre', $('nombre').value.trim().split(/\s+/).length >= 2),
       check('documento', $('documento').value.replace(/[^0-9A-Za-z]/g,'').length >= 5),
       check('telefono', tel.length >= 7 && tel.length <= 12)
     ].every(Boolean);
-    if (!ok) return;
 
-    var btn = $('pay'); btn.disabled = true; btn.textContent = 'Procesando…';
-    var datos = { email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value,
-                  documento: $('documento').value, telefono: tel, comunidad: $('comunidad').checked };
+    var cn = $('cnum').value.replace(/\D/g,''), exp = $('cexp').value.split('/');
+    if (metodo === 'CARD') {
+      var mm = +exp[0], yy = +exp[1], now = new Date(), cy = now.getFullYear() % 100;
+      ok = [check('cnum', cn.length >= 13 && luhn(cn)),
+            check('cexp', exp.length === 2 && mm >= 1 && mm <= 12 && (yy > cy || (yy === cy && mm >= now.getMonth() + 1))),
+            check('ccvc', /^\d{3,4}$/.test($('ccvc').value)),
+            check('cname', $('cname').value.trim().length >= 3)].every(Boolean) && ok;
+    }
+    if (metodo === 'NEQUI') ok = check('nequi', /^3\d{9}$/.test($('nequi').value)) && ok;
+    if (metodo === 'PSE') ok = check('banco', !!$('banco').value) && ok;
+    if (!ok) { setStatus('error', 'Revisa los campos marcados en rojo.'); return; }
+    if (!$('acepto').checked) { setStatus('error', 'Debes aceptar los términos y la autorización de datos.'); return; }
 
-    fetch('/api/wompi-firma', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(datos) })
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'Error'); return j; }); })
-      .then(function(s){
-        if (s.publicKey.indexOf('pub_test_') === 0) $('testbar').style.display = 'block';
-        if (window.fbq) fbq('track', 'InitiateCheckout', { value: s.amountInCents / 100, currency: 'COP' });
-        var checkout = new WidgetCheckout({
-          currency: s.currency, amountInCents: s.amountInCents, reference: s.reference,
-          publicKey: s.publicKey, signature: { integrity: s.signature }, redirectUrl: s.redirectUrl,
-          customerData: { email: datos.email, fullName: datos.nombre, phoneNumber: datos.telefono,
-                          phoneNumberPrefix: '+57', legalId: datos.documento.replace(/[^0-9A-Za-z]/g,''), legalIdType: datos.tipoDoc }
-        });
-        btn.disabled = false; btn.textContent = 'Comprar ahora';
-        checkout.open(function(result){
-          var t = result && result.transaction;
-          if (t && t.id) window.location.href = '/pagorst/gracias?id=' + encodeURIComponent(t.id);
-        });
-      })
-      .catch(function(err){
-        btn.disabled = false; btn.textContent = 'Comprar ahora';
-        $('formerr').textContent = err.message || 'No pudimos iniciar el pago. Intenta de nuevo.';
-        $('formerr').style.display = 'block';
-      });
+    busy(true);
+    ready.then(function(){
+      if (metodo !== 'CARD') return null;
+      busy(true, 'Verificando tarjeta…');
+      return wompi('/tokens/cards', { number: cn, cvc: $('ccvc').value, exp_month: exp[0].padStart(2,'0'), exp_year: exp[1], card_holder: $('cname').value.trim() });
+    }).then(function(tok){
+      return aceptacionFresca().then(function(){ return tok; });
+    }).then(function(tok){
+      var m = { type: metodo };
+      if (metodo === 'CARD') { m.token = tok.id; m.installments = +$('cuotas').value; }
+      if (metodo === 'NEQUI') m.phone_number = $('nequi').value;
+      if (metodo === 'PSE') { m.financial_institution_code = $('banco').value; m.user_type = +$('ptipo').value; }
+      if (window.fbq) fbq('track', 'InitiateCheckout', { value: totalActual(), currency: 'COP' });
+      busy(true, 'Procesando pago…');
+      return fetch('/api/wompi-pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value, documento: $('documento').value,
+        telefono: tel, comunidad: $('comunidad').checked, metodo: m,
+        acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
+      }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'No se pudo procesar el pago.'); return j; }); });
+    }).then(function(tx){
+      seguir(tx.id);
+    }).catch(function(err){
+      busy(false); setStatus('error', err.message || 'No se pudo procesar el pago. Intenta de nuevo.');
+    });
   });
 })();
 </script>
