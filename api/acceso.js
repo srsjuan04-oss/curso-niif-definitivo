@@ -2,6 +2,7 @@
 // Usada por la página de gracias: si el pago está APROBADO, entrega los datos de acceso al área de miembros.
 // La contraseña temporal se entrega UNA sola vez; después solo se indica que ya tiene cuenta.
 import { actualizarVenta, mostrarCredencial } from "./_supabase.js";
+import { notificarCompra } from "./_correo.js";
 
 const apiBase = (pub) => (pub.startsWith("pub_test_") ? "https://sandbox.wompi.co/v1" : "https://production.wompi.co/v1");
 
@@ -20,6 +21,7 @@ export default async function handler(req, res) {
 
   try {
     await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type });
+    await notificarCompra(tx.reference).catch((e) => console.error("[acceso] correo", e.message));
     const c = await mostrarCredencial(tx.reference);
     return res.status(200).json(c);
   } catch (e) {

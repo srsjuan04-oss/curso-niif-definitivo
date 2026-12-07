@@ -54,11 +54,11 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
       h = '<h2>Tus datos de acceso</h2><p>Con estos datos entras al área de miembros, donde verás tus cursos.</p>' +
         '<div class="cr"><span>Usuario</span><b>' + esc(c.email) + '</b><button data-c="' + esc(c.email) + '">Copiar</button>' +
         '<span>Contraseña</span><b>' + esc(c.password) + '</b><button data-c="' + esc(c.password) + '">Copiar</button></div>' +
-        '<div class="warn">⚠ Guarda esta contraseña: por seguridad solo se muestra en esta pantalla. Es temporal: al entrar por primera vez te pediremos cambiarla.</div>';
+        '<div class="warn">⚠ También te la enviamos a tu email (revisa spam). Es temporal: al entrar por primera vez te pediremos cambiarla.</div>';
     } else {
       h = '<h2>Ya tienes cuenta con nosotros</h2><p>Tu compra quedó agregada a tu cuenta <b>' + esc(c.email) + '</b>. Ingresa con la contraseña que ya tienes asignada.</p>' +
         (c.debe_cambiar ? '<div class="warn">Si aún no la has cambiado, usa la contraseña temporal que te entregamos en tu primera compra; dentro del área de miembros puedes modificarla.</div>'
-                        : '<p>Si la olvidaste, escríbenos por WhatsApp y te asignamos una nueva. Dentro del área de miembros puedes modificarla cuando quieras.</p>');
+                        : '<p>Si la olvidaste, en la página de ingreso usa “¿Olvidaste tu contraseña?” y te enviamos un enlace a tu email.</p>');
     }
     a.innerHTML = h + '<a class="btn" href="' + CURSOS + '">Ir a mis cursos →</a>';
     a.style.display = 'block';

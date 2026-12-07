@@ -708,17 +708,20 @@ function detalleVenta(v){
     </dl>
     <h3 style="font-size:14px;margin:24px 0 10px">Acceso al área de miembros</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="vClave">Generar contraseña temporal</button>
+      <button class="btn" id="vClave">Enviar nueva contraseña por email</button>
       ${v.estado === 'APPROVED' ? '<button class="btn danger" id="vReemb">Marcar como reembolsada</button>' : ''}
       ${v.estado === 'REFUNDED' ? '<button class="btn" id="vReact">Reactivar (aprobada)</button>' : ''}
     </div>
     <div class="msg" id="vMsg"></div>
     <p class="sub" style="margin-top:14px">Marcar como reembolsada quita el acceso a los cursos de esta compra. El dinero se devuelve desde el panel de Wompi (anulación) o por transferencia.</p>`, () => {
     $('vClave').onclick = async () => {
-      if (!confirm(`¿Generar una nueva contraseña temporal para ${v.email}? La anterior dejará de funcionar.`)) return;
-      const { data, error } = await sb.rpc('admin_restablecer_clave', { p_email: v.email });
-      $('vMsg').className = 'msg ' + (error ? 'err' : 'ok');
-      $('vMsg').innerHTML = error ? esc(error.message) : `Contraseña temporal: <b style="font-family:monospace;font-size:15px">${esc(data)}</b> — envíasela al alumno; al entrar le pediremos cambiarla.`;
+      if (!confirm(`¿Generar una nueva contraseña temporal para ${v.email} y enviársela por email? La anterior dejará de funcionar.`)) return;
+      $('vClave').disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch('/api/enviar-clave', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ email: v.email, nombre: v.nombre }) }).then((x) => x.json()).catch(() => ({}));
+      $('vClave').disabled = false;
+      $('vMsg').className = 'msg ' + (r.ok ? 'ok' : 'err');
+      $('vMsg').innerHTML = !r.ok ? esc(r.error || 'No se pudo generar') : (r.enviado ? `Enviada a ${esc(v.email)}.` : '<b>No se pudo enviar el email.</b>') + ` Contraseña temporal: <b style="font-family:monospace;font-size:15px">${esc(r.password)}</b>`;
     };
     const cambiar = async (estado, txt) => {
       if (!confirm(txt)) return;

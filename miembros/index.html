@@ -100,7 +100,32 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
     <div class="field"><label class="f" for="lPass">Contraseña</label><input class="in" id="lPass" type="password" autocomplete="current-password" required></div>
     <button class="btn pri" style="width:100%" id="lBtn">Entrar</button>
     <div class="msg err" id="lMsg"></div>
-    <div class="help">¿Olvidaste tu contraseña? <a href="https://wa.me/573181779802?text=Hola%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20del%20%C3%A1rea%20de%20miembros" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></div>
+    <div class="help"><a href="#" id="aOlvide">¿Olvidaste tu contraseña?</a></div>
+  </form>
+</div>
+
+<!-- Recuperar contraseña -->
+<div class="gate hidden" id="vOlvide">
+  <form id="fOlvide">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <p>Escribe el email de tu compra y te enviaremos un enlace para crear una nueva contraseña.</p>
+    <div class="field"><label class="f" for="oEmail">Email</label><input class="in" id="oEmail" type="email" autocomplete="username" required></div>
+    <button class="btn pri" style="width:100%" id="oBtn">Enviar enlace</button>
+    <button type="button" class="btn" style="width:100%;margin-top:8px" id="oVolver">Volver</button>
+    <div class="msg" id="oMsg"></div>
+    <div class="help">¿No te llega? Revisa spam o <a href="https://wa.me/573181779802" target="_blank" rel="noopener">escríbenos por WhatsApp</a></div>
+  </form>
+</div>
+
+<!-- Nueva contraseña desde el enlace del correo -->
+<div class="gate hidden" id="vReset">
+  <form id="fReset">
+    <div class="logo">Reto <span>Tributario</span></div>
+    <p>Crea tu nueva contraseña.</p>
+    <div class="field"><label class="f" for="r1">Nueva contraseña (mínimo 8 caracteres)</label><input class="in" id="r1" type="password" autocomplete="new-password" required minlength="8"></div>
+    <div class="field"><label class="f" for="r2">Repite la contraseña</label><input class="in" id="r2" type="password" autocomplete="new-password" required></div>
+    <button class="btn pri" style="width:100%" id="rBtn">Guardar contraseña</button>
+    <div class="msg err" id="rMsg"></div>
   </form>
 </div>
 
@@ -134,7 +159,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const sb = createClient('https://eucpfxdahmdkhyrhyiss.supabase.co', 'sb_publishable_Q6bvRbTxOo-kSYi6CmAP-A_mMHaiaay');
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const vista = (v) => ['vLogin','vPass','vApp'].forEach((x) => $(x).classList.toggle('hidden', x !== v));
+const vista = (v) => ['vLogin','vPass','vApp','vOlvide','vReset'].forEach((x) => $(x).classList.toggle('hidden', x !== v));
 function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 
 // Acepta: 123456789 · vimeo.com/123456789 · vimeo.com/123456789/abcdef (no listado) · player.vimeo.com/video/123?h=abc
@@ -146,9 +171,31 @@ function vimeoSrc(v){
   return `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}dnt=1&title=0&byline=0&portrait=0`;
 }
 
+let RESET = null;
+$('aOlvide').onclick = (e) => { e.preventDefault(); $('oEmail').value = $('lEmail').value; $('oMsg').textContent = ''; vista('vOlvide'); };
+$('oVolver').onclick = () => vista('vLogin');
+$('fOlvide').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('oBtn').disabled = true; $('oMsg').className = 'msg';
+  const r = await fetch('/api/recuperar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('oEmail').value.trim() }) }).then((x) => x.json()).catch(() => ({}));
+  $('oBtn').disabled = false;
+  if (r.ok) { $('oMsg').className = 'msg ok'; $('oMsg').textContent = 'Si ese email tiene una cuenta, en unos minutos te llegará el enlace (vence en 1 hora).'; }
+  else { $('oMsg').className = 'msg err'; $('oMsg').textContent = r.error || 'No pudimos enviar el enlace. Intenta de nuevo.'; }
+});
+$('fReset').addEventListener('submit', async (e) => {
+  e.preventDefault(); const a = $('r1').value, b = $('r2').value;
+  if (a.length < 8) { $('rMsg').textContent = 'Mínimo 8 caracteres.'; return; }
+  if (a !== b) { $('rMsg').textContent = 'Las contraseñas no coinciden.'; return; }
+  $('rBtn').disabled = true;
+  const r = await fetch('/api/recuperar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: RESET, password: a }) }).then((x) => x.json()).catch(() => ({}));
+  $('rBtn').disabled = false;
+  if (!r.ok) { $('rMsg').textContent = r.error || 'No pudimos cambiar la contraseña.'; return; }
+  RESET = null; vista('vLogin'); $('lMsg').className = 'msg ok'; $('lMsg').textContent = 'Contraseña actualizada. Ya puedes entrar.';
+});
 let USER = null, CURSOS = [], HECHAS = new Set();
 
 async function arrancar(){
+  const rt = location.hash.match(/^#restablecer\/([0-9a-f]{64})$/);
+  if (rt) { RESET = rt[1]; history.replaceState(null, '', location.pathname); await sb.auth.signOut(); return vista('vReset'); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return vista('vLogin');
   USER = session.user;
@@ -172,7 +219,7 @@ const leccionesDe = (c) => c.modulos.flatMap((m) => m.lecciones);
 const avance = (c) => { const l = leccionesDe(c); return l.length ? Math.round(100 * l.filter((x) => HECHAS.has(x.id)).length / l.length) : 0; };
 
 $('fLogin').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
+  e.preventDefault(); $('lMsg').className = 'msg err'; $('lMsg').textContent = ''; $('lBtn').disabled = true;
   const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim().toLowerCase(), password: $('lPass').value });
   $('lBtn').disabled = false;
   if (error) { $('lMsg').textContent = 'Email o contraseña incorrectos.'; return; }

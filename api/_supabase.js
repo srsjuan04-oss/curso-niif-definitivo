@@ -4,11 +4,11 @@ const URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 const SECRET = process.env.SUPABASE_API_SECRET;
 
-export async function rpc(fn, args) {
+export async function rpc(fn, args, token) {
   if (!URL || !KEY) throw new Error("Supabase no configurado");
   const r = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    headers: { apikey: KEY, Authorization: `Bearer ${token || KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify(args),
   });
   const txt = await r.text();
@@ -35,3 +35,6 @@ export const actualizarVenta = (referencia, { wompi_id = null, estado = null, me
 export const darAcceso = (referencia) => rpc("srv_dar_acceso", { p_secret: SECRET, p_referencia: referencia });
 // Devuelve la contraseña temporal una sola vez (o indica que ya tenía cuenta).
 export const mostrarCredencial = (referencia) => rpc("srv_mostrar_credencial", { p_secret: SECRET, p_referencia: referencia });
+export const marcarCorreo = (referencia, enviado = true) => rpc("srv_marcar_correo", { p_secret: SECRET, p_referencia: referencia, p_enviado: enviado });
+export const crearRecuperacion = (email, tokenHash) => rpc("srv_crear_recuperacion", { p_secret: SECRET, p_email: email, p_token_hash: tokenHash });
+export const usarRecuperacion = (tokenHash, password) => rpc("srv_usar_recuperacion", { p_secret: SECRET, p_token_hash: tokenHash, p_password: password });
