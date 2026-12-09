@@ -431,9 +431,43 @@ function listarProductos(){
   $('tProductos').innerHTML = PRODUCTOS.length ? PRODUCTOS.map((p) => `<tr>
     <td style="width:56px">${p.imagen ? `<img src="${esc(p.imagen)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">` : ''}</td>
     <td><b>${esc(p.nombre)}</b></td><td class="num">${cop(p.precio)}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
-    <td style="text-align:right"><button class="btn sm" data-edit="${p.id}">Editar</button></td></tr>`).join('')
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-links="${p.id}">🔗 Enlaces de pago</button> <button class="btn sm" data-edit="${p.id}">Editar</button></td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Aún no hay productos.</td></tr>';
   document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => editarProducto(PRODUCTOS.find((p) => p.id === b.dataset.edit)));
+  document.querySelectorAll('[data-links]').forEach((b) => b.onclick = () => enlacesProducto(PRODUCTOS.find((p) => p.id === b.dataset.links)));
+}
+// Enlaces de pago de un producto: sus páginas personalizadas y el enlace de cada comercial.
+async function htmlEnlaces(prod){
+  const [{ data: pags }, vends] = await Promise.all([
+    sb.from('paginas').select('id, slug, tipo, publicada, producto_id, bump_ids').or(`producto_id.eq.${prod.id},bump_ids.cs.{${prod.id}}`).order('creado'),
+    cargarVends(),
+  ]);
+  const propias = (pags || []).filter((g) => g.producto_id === prod.id), comoAdic = (pags || []).filter((g) => g.producto_id !== prod.id);
+  const act = vends.filter((v) => v.activo);
+  const fila = (txt, url, sub) => `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+      <span style="min-width:0"><b>${txt}</b><div class="sub" style="word-break:break-all">${esc(url)}</div>${sub || ''}</span>
+      <span style="display:flex;gap:6px;flex:none"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Abrir</a><button class="btn sm" data-cp="${esc(url)}">Copiar</button></span></div>`;
+  let h = propias.length ? propias.map((g) => {
+    const url = `${SITIO}/p/${g.slug}`;
+    const estado = g.publicada ? '' : ' <span class="badge b-PENDING">Borrador: no abre al público</span>';
+    return `<div class="card" style="padding:12px 14px;margin-bottom:12px">
+      ${fila(`Página: ${esc(g.slug)}${g.tipo === 'evento' ? ' · 🎟 Evento' : ''}${estado}`, url)}
+      ${act.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:600">Enlaces por comercial (${act.length})</summary>
+        ${act.map((v) => fila(esc(v.nombre), `${url}?v=${v.codigo}`)).join('')}</details>` : ''}
+      <div style="margin-top:8px"><a class="sub" href="#editor/${g.id}" data-close>Editar esta página →</a></div></div>`;
+  }).join('') : '<div class="card empty" style="padding:16px">Este producto aún no tiene página de pago personalizada.</div>';
+  if (comoAdic.length) h += `<div class="sub" style="margin:6px 0 4px">También se ofrece como adicional en: ${comoAdic.map((g) => `<b>${esc(g.slug)}</b>`).join(', ')}</div>`;
+  h += `<div style="margin-top:12px"><a class="btn sm yel" href="#editor/nueva" data-close>+ Crear página de pago</a></div>`;
+  return h;
+}
+function activarCopias(){
+  document.querySelectorAll('[data-cp]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.cp); b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+  document.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => cerrar()));
+}
+async function enlacesProducto(prod){
+  modal(`<h2>Enlaces de pago</h2><div class="sub">${esc(prod.nombre)} · ${cop(prod.precio)}</div><div id="lkBox" style="margin-top:16px"><span class="spin"></span></div>`, async () => {
+    $('lkBox').innerHTML = await htmlEnlaces(prod); activarCopias();
+  });
 }
 $('bNuevoProd').onclick = () => editarProducto(null);
 function editarProducto(p){
@@ -445,7 +479,9 @@ function editarProducto(p){
     <div class="field"><label class="f">Imagen (cuadrada, 600 × 600)</label>
       <div class="slot"><div class="pv" id="pPv" style="${p?.imagen ? `background-image:url('${esc(p.imagen)}')` : ''}">${p?.imagen ? '' : 'Sin imagen'}</div>
       <div class="acts"><label class="btn sm">Subir imagen<input type="file" id="pFile" accept="image/png,image/jpeg,image/webp" hidden></label></div></div></div>
-    <button class="btn pri" id="pGuardar">Guardar producto</button><div class="msg" id="pMsg"></div></div>`, () => {
+    <button class="btn pri" id="pGuardar">Guardar producto</button><div class="msg" id="pMsg"></div></div>
+    ${p ? `<h3 style="font-size:15px;margin:28px 0 10px">🔗 Enlaces de pago</h3><div id="lkBox"><span class="spin"></span></div>` : ''}`, () => {
+    if (p) htmlEnlaces(p).then((h) => { if ($('lkBox')) { $('lkBox').innerHTML = h; activarCopias(); } });
     let imagen = p?.imagen || null;
     $('pFile').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
