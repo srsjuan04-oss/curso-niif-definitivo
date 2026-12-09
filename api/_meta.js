@@ -15,7 +15,7 @@ export function datosNavegador(req, b = {}) {
   };
 }
 
-export async function eventoMeta({ nombre, eventId, valor, ip, nav = {}, comprador = {}, items = [] }) {
+export async function eventoMeta({ nombre, eventId, valor, ip, nav = {}, comprador = {}, items = [], pagina = "" }) {
   const PIXEL = process.env.META_PIXEL_ID, TOKEN = process.env.META_CAPI_TOKEN;
   if (!PIXEL || !TOKEN) return;
   const partes = String(comprador.nombre || "").trim().split(/\s+/);
@@ -28,7 +28,14 @@ export async function eventoMeta({ nombre, eventId, valor, ip, nav = {}, comprad
     data: [{
       event_name: nombre, event_time: Math.floor(Date.now() / 1000), event_id: eventId, action_source: "website",
       event_source_url: nav.url, user_data,
-      custom_data: { currency: "COP", value: valor, content_type: "product", contents: items.map((i) => ({ id: i.id, quantity: 1, item_price: i.precio })) },
+      // content_category = página de pago (slug) y content_name = producto principal: permiten crear
+      // conversiones personalizadas por producto en el Administrador de eventos de Meta.
+      custom_data: {
+        currency: "COP", value: valor, content_type: "product",
+        content_ids: items.map((i) => i.id), content_name: items[0]?.nombre || undefined,
+        content_category: pagina || undefined, num_items: items.length,
+        contents: items.map((i) => ({ id: i.id, quantity: i.cantidad || 1, item_price: i.precio })),
+      },
     }],
   };
   if (process.env.META_TEST_EVENT_CODE) body.test_event_code = process.env.META_TEST_EVENT_CODE;

@@ -132,7 +132,7 @@ export async function notificarCompra(referencia) {
   // Evento Purchase por servidor (event_id = referencia; el Pixel de la página de gracias usa el mismo).
   try {
     const v = await ventaMeta(referencia);
-    if (v) await eventoMeta({ nombre: "Purchase", eventId: referencia, valor: v.total, ip: v.ip, nav: v.meta || {}, comprador: v, items: v.items || [] });
+    if (v) await eventoMeta({ nombre: "Purchase", eventId: referencia, valor: v.total, ip: v.ip, nav: v.meta || {}, comprador: v, items: v.items || [], pagina: v.pagina_slug || "" });
   } catch (e) { console.error("[meta] purchase", e.message); }
   const productos = (a.items || []).map((i) => i.nombre).join(" + ");
   if (a.evento) {

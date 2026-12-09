@@ -131,8 +131,17 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
     }
     if (st === 'APPROVED' && tx && !$('acc').innerHTML) { acceso(tx.id); $('btn').textContent = '¿Dudas? Escríbenos por WhatsApp'; }
     if (st === 'APPROVED' && window.fbq && tx && !sessionStorage.getItem('px_' + tx.id)) {
-      fbq('track', 'Purchase', { value: tx.amount_in_cents / 100, currency: 'COP' }, { eventID: tx.reference });
       sessionStorage.setItem('px_' + tx.id, '1');
+      // Compra con el producto y la página de pago, para conversiones personalizadas por producto.
+      var sl = slugDe(tx.reference), enviado = false;
+      var compra = function(c){
+        if (enviado) return; enviado = true;
+        var d = { value: tx.amount_in_cents / 100, currency: 'COP', content_type: 'product', content_category: sl || 'master-rst' };
+        if (c && c.producto) { d.content_ids = [c.producto.id]; d.content_name = c.producto.nombre; }
+        fbq('track', 'Purchase', d, { eventID: tx.reference });
+      };
+      fetch('/api/pagina?slug=' + encodeURIComponent(sl && sl !== 'rst' ? sl : 'master-rst')).then(function(r){ return r.ok ? r.json() : null; }).then(compra).catch(function(){ compra(null); });
+      setTimeout(function(){ compra(null); }, 2500);
     }
   }
   var qs = new URLSearchParams(location.search);

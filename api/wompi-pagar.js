@@ -166,7 +166,7 @@ export default async function handler(req, res) {
   const nav = datosNavegador(req, b.px || {});
   const icId = String(b.px?.event_id || reference).slice(0, 80);
   // Evento InitiateCheckout por servidor (se deduplica con el del Pixel usando el mismo event_id).
-  const ic = eventoMeta({ nombre: "InitiateCheckout", eventId: icId, valor: total, ip, nav, comprador: { email, telefono, nombre, documento }, items });
+  const ic = eventoMeta({ nombre: "InitiateCheckout", eventId: icId, valor: total, ip, nav, comprador: { email, telefono, nombre, documento }, items, pagina: slug });
 
   // Registrar la venta antes de cobrar, para que ningún pago quede sin su registro.
   try {

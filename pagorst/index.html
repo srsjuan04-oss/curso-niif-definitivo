@@ -356,7 +356,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     document.body.classList.remove('cargando');
     PRODUCTO = cfg.producto;
     if (cfg.tipo === 'evento') pintarEvento(cfg.evento || {});
-    if (window.fbq) fbq('track', 'InitiateCheckout', { value: P, currency: 'COP', content_ids: [cfg.producto.id], content_name: cfg.producto.nombre, content_type: 'product', num_items: 1 }, { eventID: IC_ID });
+    if (window.fbq) fbq('track', 'InitiateCheckout', { value: P, currency: 'COP', content_ids: [cfg.producto.id], content_name: cfg.producto.nombre, content_category: SLUG, content_type: 'product', num_items: 1 }, { eventID: IC_ID });
   }).catch(function(){
     document.body.classList.remove('cargando');
     document.querySelector('.wrap').innerHTML = '<div class="nopage"><h2>Esta página de pago no está disponible</h2><p>Revisa el enlace o escríbenos por WhatsApp.</p><a href="https://wa.me/573181779802">Escribir por WhatsApp</a></div>';
@@ -620,7 +620,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     if (EV && RES_FIN && Date.now() > RES_FIN) { setStatus('error', 'Tu reserva caducó. Renueva la reserva para continuar.'); return; }
     PAGANDO = true;
     busy(true);
-    if (window.fbq) fbq('track', 'AddPaymentInfo', { value: totalActual(), currency: 'COP', content_ids: [PRODUCTO && PRODUCTO.id].concat(elegidos().map(function(b){ return b.id; })), num_items: 1 + elegidos().length }, { eventID: 'api-' + IC_ID + '-' + Date.now() });
+    if (window.fbq) fbq('track', 'AddPaymentInfo', { value: totalActual(), currency: 'COP', content_name: PRODUCTO && PRODUCTO.nombre, content_category: SLUG, content_ids: [PRODUCTO && PRODUCTO.id].concat(elegidos().map(function(b){ return b.id; })), num_items: 1 + elegidos().length }, { eventID: 'api-' + IC_ID + '-' + Date.now() });
     ready.then(function(){
       if (metodo !== 'CARD') return null;
       busy(true, 'Verificando tarjeta…');
