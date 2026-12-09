@@ -10,7 +10,8 @@ export default async function handler(req, res) {
   const SECRET = process.env.WOMPI_EVENTS_SECRET;
   if (!SECRET) return res.status(500).send("not configured");
 
-  const ev = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  let ev;
+  try { ev = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; } catch { return res.status(400).send("bad request"); }
   const props = ev?.signature?.properties;
   if (!Array.isArray(props) || ev.timestamp == null) return res.status(400).send("bad request");
 
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
 
   if (tx.reference) {
     try {
-      await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type });
+      await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type, monto: tx.amount_in_cents ?? null });
       if (tx.status === "APPROVED") await notificarCompra(tx.reference); // cuenta del área de miembros + correo
     } catch (e) {
       console.error("[pagorst] webhook: no se pudo actualizar la venta", e.message);

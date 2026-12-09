@@ -3,7 +3,10 @@
 // POST → valida comprador, calcula total en el servidor, firma y crea la transacción en Wompi.
 // Los datos de la tarjeta NUNCA pasan por aquí: llegan solo como token de Wompi.
 import crypto from "node:crypto";
-import { paginaPublica, crearVenta, actualizarVenta } from "./_supabase.js";
+import { paginaPublica, crearVenta, actualizarVenta, intentosTarjeta } from "./_supabase.js";
+import { eventoMeta, datosNavegador, ipDe, leerCuerpo } from "./_meta.js";
+
+const MAX_INTENTOS_TARJETA = 5; // pagos con tarjeta no aprobados por IP / email / documento en 24 h
 
 // Los productos y precios vienen de la plataforma (Supabase), según la página de pago (slug).
 const TIPOS_DOC = ["CC", "CE", "NIT", "PP", "TI"];
@@ -35,7 +38,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const b = leerCuerpo(req);
+  if (!b) return res.status(400).json({ error: "Solicitud inválida." });
+  res.setHeader("Cache-Control", "no-store");
   const email = String(b.email || "").trim();
   const nombre = String(b.nombre || "").trim();
   const documento = String(b.documento || "").replace(/[^0-9A-Za-z]/g, "");
@@ -83,6 +88,17 @@ export default async function handler(req, res) {
       return res.status(422).json({ error: "Selecciona un medio de pago." });
   }
 
+  // Límite anti "card testing": máximo 5 intentos con tarjeta no aprobados en 24 h.
+  const ip = ipDe(req);
+  if (payment_method.type === "CARD") {
+    let n = 0;
+    try { n = await intentosTarjeta(ip, email, documento); } catch (e) { console.error("[pagar] intentos", e.message); }
+    if (n >= MAX_INTENTOS_TARJETA) {
+      console.warn("[pagar] límite de intentos con tarjeta", JSON.stringify({ ip, email, documento, n }));
+      return res.status(429).json({ error: "Superaste el número de intentos con tarjeta. Intenta más tarde, usa otro medio de pago (PSE, Nequi o Bancolombia) o escríbenos por WhatsApp." });
+    }
+  }
+
   const slug = String(b.pagina || "master-rst").toLowerCase();
   let pagina;
   try { pagina = await paginaPublica(slug); } catch (e) { console.error("[pagar] pagina", e.message); }
@@ -111,12 +127,18 @@ export default async function handler(req, res) {
     payment_method,
   };
 
+  const nav = datosNavegador(req, b.px || {});
+  const icId = String(b.px?.event_id || reference).slice(0, 80);
+  // Evento InitiateCheckout por servidor (se deduplica con el del Pixel usando el mismo event_id).
+  const ic = eventoMeta({ nombre: "InitiateCheckout", eventId: icId, valor: total, ip, nav, comprador: { email, telefono, nombre, documento }, items });
+
   // Registrar la venta antes de cobrar, para que ningún pago quede sin su registro.
   try {
     await crearVenta({
       referencia: reference, estado: "PENDING", metodo: pm.type, cuotas: payment_method.installments || null,
       total, cupon: cup ? cup.codigo : "", items, pagina_slug: slug,
       email, nombre, tipo_doc: tipoDoc, documento, telefono,
+      ip, meta: { ...nav, ic_event_id: icId },
     });
   } catch (e) {
     console.error("[pagar] no se pudo registrar la venta", e.message);
@@ -139,9 +161,10 @@ export default async function handler(req, res) {
     await actualizarVenta(reference, r.ok ? { wompi_id: j.data.id, estado: j.data.status } : { estado: "ERROR" });
   } catch (e) { console.error("[pagar] actualizar venta", e.message); }
 
+  await ic;
   if (!r.ok) {
     const msgs = j.error?.messages ? Object.values(j.error.messages).flat().join(" ") : j.error?.reason || "No se pudo crear el pago.";
-    return res.status(400).json({ error: String(msgs) });
+    return res.status(400).json({ error: String(msgs), registrada: true });
   }
   return res.status(200).json({ id: j.data.id, status: j.data.status, reference });
 }

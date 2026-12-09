@@ -68,7 +68,8 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
     var k = 'acc_' + txid, g = sessionStorage.getItem(k);
     if (g) return pintarAcceso(JSON.parse(g));
     (function intento(n){
-      fetch('/api/acceso?id=' + encodeURIComponent(txid)).then(function(r){ return r.json(); }).then(function(c){
+      fetch('/api/acceso?id=' + encodeURIComponent(txid) + '&ref=' + encodeURIComponent(REF)).then(function(r){ return r.json(); }).then(function(c){
+        if (c && c.porCorreo) { var a = $('acc'); a.innerHTML = '<h2>Revisa tu correo</h2><p>Te enviamos tus datos de acceso al área de miembros al email de la compra (revisa también spam).</p><a class="btn" href="' + CURSOS + '">Ir a mis cursos →</a>'; a.style.display = 'block'; return; }
         if (c && c.ok) { sessionStorage.setItem(k, JSON.stringify(c)); pintarAcceso(c); }
         else if (n < 4) setTimeout(function(){ intento(n + 1); }, 2500);
       }).catch(function(){ if (n < 4) setTimeout(function(){ intento(n + 1); }, 2500); });
@@ -85,12 +86,15 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
     if (st === 'DECLINED' || st === 'ERROR' || st === 'VOIDED') { $('btn').textContent = 'Intentar de nuevo'; $('btn').href = '/pagorst'; $('btn').removeAttribute('target'); }
     if (st === 'APPROVED' && tx && !$('acc').innerHTML) { acceso(tx.id); $('btn').textContent = '¿Dudas? Escríbenos por WhatsApp'; }
     if (st === 'APPROVED' && window.fbq && tx && !sessionStorage.getItem('px_' + tx.id)) {
-      fbq('track', 'Purchase', { value: tx.amount_in_cents / 100, currency: 'COP' }, { eventID: tx.id });
+      fbq('track', 'Purchase', { value: tx.amount_in_cents / 100, currency: 'COP' }, { eventID: tx.reference });
       sessionStorage.setItem('px_' + tx.id, '1');
     }
   }
-  var id = (new URLSearchParams(location.search).get('id') || '').replace(/[^0-9A-Za-z\-_]/g, '');
+  var qs = new URLSearchParams(location.search);
+  var id = (qs.get('id') || '').replace(/[^0-9A-Za-z\-_]/g, '');
   if (!id) return show('');
+  var REF = (qs.get('ref') || '').replace(/[^0-9A-Za-z\-]/g, '');
+  try { REF = REF || sessionStorage.getItem('ref_' + id) || sessionStorage.getItem('rst_ultima_ref') || ''; } catch (e) {}
   // Se consulta producción y, si no existe allí, sandbox (modo pruebas).
   var tries = 0;
   function poll(){

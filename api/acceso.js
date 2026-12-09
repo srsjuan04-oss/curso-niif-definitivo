@@ -1,6 +1,7 @@
 // Vercel Function — /api/acceso?id=<id de transacción Wompi>
 // Usada por la página de gracias: si el pago está APROBADO, entrega los datos de acceso al área de miembros.
 // La contraseña temporal se entrega UNA sola vez; después solo se indica que ya tiene cuenta.
+import crypto from "node:crypto";
 import { actualizarVenta, mostrarCredencial } from "./_supabase.js";
 import { notificarCompra } from "./_correo.js";
 
@@ -9,6 +10,8 @@ const apiBase = (pub) => (pub.startsWith("pub_test_") ? "https://sandbox.wompi.c
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const id = String(req.query.id || "").replace(/[^0-9A-Za-z\-_]/g, "");
+  // La referencia (con parte aleatoria) la conoce solo el navegador que hizo el pago: sin ella no se entregan credenciales.
+  const ref = String(req.query.ref || "").replace(/[^0-9A-Za-z\-]/g, "");
   const PUB = process.env.WOMPI_PUBLIC_KEY;
   if (!id || !PUB) return res.status(400).json({ ok: false });
 
@@ -18,10 +21,13 @@ export default async function handler(req, res) {
   const tx = (await r.json()).data;
   if (!tx || tx.status !== "APPROVED") return res.status(200).json({ ok: false, estado: tx?.status });
   if (Date.now() - new Date(tx.created_at).getTime() > 7 * 86400000) return res.status(200).json({ ok: false, vencido: true });
+  const refValida = ref.length > 10 && ref.length === tx.reference.length &&
+    crypto.timingSafeEqual(Buffer.from(ref), Buffer.from(tx.reference));
 
   try {
-    await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type });
+    await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type, monto: tx.amount_in_cents });
     await notificarCompra(tx.reference).catch((e) => console.error("[acceso] correo", e.message));
+    if (!refValida) return res.status(200).json({ ok: false, porCorreo: true });
     const c = await mostrarCredencial(tx.reference);
     return res.status(200).json(c);
   } catch (e) {

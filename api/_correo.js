@@ -1,5 +1,6 @@
 // Correos transaccionales con Resend (dominio retotributario.co).
-import { darAcceso, marcarCorreo } from "./_supabase.js";
+import { darAcceso, marcarCorreo, ventaMeta } from "./_supabase.js";
+import { eventoMeta } from "./_meta.js";
 
 export const AREA = "https://plataforma.retotributario.co/miembros/";
 const FROM = "Reto Tributario <cursos@retotributario.co>";
@@ -101,6 +102,11 @@ export async function notificarCompra(referencia) {
   const a = await darAcceso(referencia);
   if (!a?.ok) return a;
   if (!(await marcarCorreo(referencia, true))) return a; // ya se notificó
+  // Evento Purchase por servidor (event_id = referencia; el Pixel de la página de gracias usa el mismo).
+  try {
+    const v = await ventaMeta(referencia);
+    if (v) await eventoMeta({ nombre: "Purchase", eventId: referencia, valor: v.total, ip: v.ip, nav: v.meta || {}, comprador: v, items: v.items || [] });
+  } catch (e) { console.error("[meta] purchase", e.message); }
   const productos = (a.items || []).map((i) => i.nombre).join(" + ");
   const c = a.password
     ? correoBienvenida({ nombre: a.nombre, email: a.email, password: a.password, productos })

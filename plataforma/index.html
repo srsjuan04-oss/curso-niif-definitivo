@@ -165,6 +165,7 @@ td .s{color:var(--muted);font-size:12px}
     <div class="logo">Reto <span>Tributario</span></div>
     <nav>
       <a href="#ventas" data-v="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Ventas</a>
+      <a href="#problemas" data-v="problemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Pagos con problema<span id="nProb" style="margin-left:auto;background:var(--err,#C62828);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none"></span></a>
       <a href="#paginas" data-v="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Páginas de pago</a>
       <a href="#cursos" data-v="cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v6c3 2 9 2 12 0V9"/></svg>Área de miembros</a>
       <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Productos</a>
@@ -206,6 +207,25 @@ td .s{color:var(--muted);font-size:12px}
           <tbody id="tVentas"></tbody>
         </table></div>
         <div class="pager"><span id="pInfo"></span><span><button class="btn sm" id="pPrev">Anterior</button> <button class="btn sm" id="pNext">Siguiente</button></span></div>
+      </div>
+    </section>
+
+    <!-- ---------- PAGOS CON PROBLEMA ---------- -->
+    <section id="sProblemas" class="hidden">
+      <div class="head"><div><h1>Pagos con problema</h1><div class="sub">Personas que intentaron pagar y no lo lograron (rechazados, errores, pendientes sin confirmar). Se ocultan solas cuando compran.</div></div>
+        <button class="btn" id="bCsvProb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar CSV</button></div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="filters">
+          <div><label class="f" for="prDias">Periodo</label><select class="in" id="prDias"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div>
+          <div><label class="f" for="prSeg">Seguimiento</label><select class="in" id="prSeg"><option value="abiertos">Por contactar y contactados</option><option value="pendiente">Por contactar</option><option value="contactado">Contactados</option><option value="cerrados">Resueltos / descartados</option><option value="">Todos</option></select></div>
+          <div><label class="f" for="prQ">Buscar</label><input class="in" id="prQ" placeholder="Nombre, email o teléfono"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Último intento</th><th>Persona</th><th>Problema</th><th>Producto</th><th>Seguimiento</th><th style="text-align:right">Contactar</th></tr></thead>
+          <tbody id="tProb"></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -306,7 +326,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const cop = (n) => '$' + Number(n || 0).toLocaleString('es-CO');
 const fecha = (d) => new Date(d).toLocaleString('es-CO', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-const ESTADO = { APPROVED:'Aprobada', PENDING:'Pendiente', DECLINED:'Rechazada', ERROR:'Error', VOIDED:'Anulada', REFUNDED:'Reembolsada' };
+const ESTADO = { REVISAR:'Revisar monto', APPROVED:'Aprobada', PENDING:'Pendiente', DECLINED:'Rechazada', ERROR:'Error', VOIDED:'Anulada', REFUNDED:'Reembolsada' };
 const METODO = { CARD:'Tarjeta', NEQUI:'Nequi', PSE:'PSE', BANCOLOMBIA_TRANSFER:'Bancolombia' };
 const SLOTS = [
   ['banner','Banner principal','1024 × 511'], ['soporte','Banner de soporte (WhatsApp)','1024 × 124'],
@@ -326,6 +346,7 @@ async function arrancar(){
   $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden');
   await cargarProductos();
   ruta();
+  contarProblemas();
 }
 $('fLogin').addEventListener('submit', async (e) => {
   e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
@@ -347,9 +368,10 @@ $('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field"
 function ruta(){
   const h = location.hash.replace('#','') || 'ventas';
   const [vista, arg] = h.split('/');
-  ['sVentas','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
+  ['sVentas','sProblemas','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
   document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ({ editor: 'paginas', curso: 'cursos' }[vista] || vista)));
-  if (vista === 'paginas') { $('sPaginas').classList.remove('hidden'); listarPaginas(); }
+  if (vista === 'problemas') { $('sProblemas').classList.remove('hidden'); cargarProblemas(); }
+  else if (vista === 'paginas') { $('sPaginas').classList.remove('hidden'); listarPaginas(); }
   else if (vista === 'editor') { $('sEditor').classList.remove('hidden'); abrirEditor(arg); }
   else if (vista === 'cursos') { $('sCursos').classList.remove('hidden'); listarCursos(); }
   else if (vista === 'curso') { $('sCurso').classList.remove('hidden'); abrirCurso(arg); }
@@ -659,6 +681,67 @@ function editarLeccion(m, l){
     };
   });
 }
+
+// ---------------- Pagos con problema ----------------
+const PROBLEMA = { DECLINED: 'Rechazado por el banco', ERROR: 'Error en el pago', VOIDED: 'Anulado', REVISAR: 'Revisar monto', PENDIENTE: 'Pendiente sin confirmar', SIN_COBRO: 'No se pudo cobrar' };
+const SEGUIM = { pendiente: ['Por contactar', 'b-PENDING'], contactado: ['Contactado', 'b-REFUNDED'], resuelto: ['Resuelto', 'b-APPROVED'], descartado: ['Descartado', 'b-VOIDED'] };
+let PROB = [];
+const waNum = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
+async function cargarProblemas(){
+  $('tProb').innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
+  const { data, error } = await sb.rpc('pagos_con_problema', { p_dias: +$('prDias').value });
+  if (error) { $('tProb').innerHTML = `<tr><td colspan="6" class="empty">${esc(error.message)}</td></tr>`; return; }
+  PROB = data || []; pintarProblemas(); contarProblemas();
+}
+function filtrarProblemas(){
+  const seg = $('prSeg').value, q = $('prQ').value.trim().toLowerCase();
+  return PROB.filter((p) => (seg === 'abiertos' ? ['pendiente', 'contactado'].includes(p.seguimiento) : seg === 'cerrados' ? ['resuelto', 'descartado'].includes(p.seguimiento) : !seg || p.seguimiento === seg)
+    && (!q || [p.nombre, p.email, p.telefono, p.documento].some((x) => String(x || '').toLowerCase().includes(q))));
+}
+function pintarProblemas(){
+  const filas = filtrarProblemas();
+  $('tProb').innerHTML = filas.length ? filas.map((p, i) => {
+    const nom = (p.nombre || '').split(' ')[0];
+    const msg = `Hola${nom ? ' ' + nom : ''}, te escribimos de Reto Tributario. Vimos que tuviste un inconveniente con tu pago${p.producto ? ' de ' + p.producto : ''}. ¿Te podemos ayudar a completarlo?`;
+    const wa = waNum(p.telefono) ? `https://wa.me/${waNum(p.telefono)}?text=${encodeURIComponent(msg)}` : '';
+    const mail = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('Te ayudamos con tu pago — Reto Tributario')}&body=${encodeURIComponent(msg)}`;
+    const sg = SEGUIM[p.seguimiento] || SEGUIM.pendiente;
+    return `<tr>
+      <td>${fecha(p.ultimo)}${p.intentos > 1 ? `<div class="s">${p.intentos} intentos</div>` : ''}</td>
+      <td><b>${esc(p.nombre || '—')}</b><div class="s">${esc(p.email)}</div><div class="s">${esc(p.telefono || 'sin teléfono')}${p.documento ? ' · ' + esc(p.documento) : ''}</div></td>
+      <td><span class="badge b-${p.ultimo_estado === 'PENDIENTE' ? 'PENDING' : 'DECLINED'}">${PROBLEMA[p.ultimo_estado] || esc(p.ultimo_estado)}</span>${p.ultimo_motivo ? `<div class="s">${esc(p.ultimo_motivo)}</div>` : ''}<div class="s">${METODO[p.metodo] || esc(p.metodo || '')}</div></td>
+      <td>${esc(p.producto || p.pagina_slug || '—')}${p.total ? `<div class="s">${cop(p.total)}</div>` : ''}</td>
+      <td><span class="badge ${sg[1]}">${sg[0]}</span>${p.nota ? `<div class="s">${esc(p.nota)}</div>` : ''}</td>
+      <td style="text-align:right;white-space:nowrap">${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a> ` : ''}<a class="btn sm" href="${mail}">Correo</a> <button class="btn sm" data-seg="${i}">Seguimiento</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">No hay pagos con problema en este periodo. 🎉</td></tr>';
+  document.querySelectorAll('[data-seg]').forEach((b) => b.onclick = () => editarSeguimiento(filas[+b.dataset.seg]));
+}
+function editarSeguimiento(p){
+  modal(`<h2>${esc(p.nombre || p.email)}</h2><div class="sub">${esc(p.email)} · ${esc(p.telefono || '')}</div>
+    <div style="margin-top:18px">
+      <div class="field"><label class="f">Estado</label><select class="in" id="sgE">${Object.entries(SEGUIM).map(([k, v]) => `<option value="${k}" ${p.seguimiento === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+      <div class="field"><label class="f">Nota</label><textarea class="in" id="sgN" rows="4" style="height:auto;padding:10px" placeholder="Ej: le escribí por WhatsApp, va a pagar por PSE">${esc(p.nota || '')}</textarea></div>
+      <button class="btn pri" id="sgG">Guardar</button><div class="msg" id="sgM"></div></div>`, () => {
+    $('sgG').onclick = async () => {
+      const { data: { user } } = await sb.auth.getUser();
+      const { error } = await sb.from('seguimiento').upsert({ email: p.email, estado: $('sgE').value, nota: $('sgN').value.trim() || null, actualizado: new Date().toISOString(), por: user?.email || null });
+      if (error) { $('sgM').className = 'msg err'; $('sgM').textContent = error.message; return; }
+      cerrar(); toast('Seguimiento guardado'); cargarProblemas();
+    };
+  });
+}
+async function contarProblemas(){
+  const { data } = await sb.rpc('pagos_con_problema', { p_dias: 30 });
+  const n = (data || []).filter((p) => p.seguimiento === 'pendiente').length;
+  $('nProb').textContent = n; $('nProb').style.display = n ? '' : 'none';
+}
+$('prDias').onchange = cargarProblemas; $('prSeg').onchange = pintarProblemas; $('prQ').oninput = pintarProblemas;
+$('bCsvProb').onclick = () => {
+  const cols = ['ultimo','nombre','email','telefono','documento','ultimo_estado','ultimo_motivo','metodo','producto','total','intentos','seguimiento','nota'];
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [cols.join(';'), ...filtrarProblemas().map((p) => cols.map((c) => q(c === 'ultimo_estado' ? PROBLEMA[p[c]] || p[c] : p[c])).join(';'))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'pagos-con-problema.csv'; a.click();
+};
 
 // ---------------- Ventas ----------------
 const POR_PAGINA = 50; let pagina = 0, filtrosActuales = null;

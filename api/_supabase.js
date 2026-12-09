@@ -28,8 +28,11 @@ export async function paginaPublica(slug) {
 }
 
 export const crearVenta = (venta) => rpc("srv_crear_venta", { p_secret: SECRET, p_venta: venta });
-export const actualizarVenta = (referencia, { wompi_id = null, estado = null, metodo = null } = {}) =>
-  rpc("srv_actualizar_venta", { p_secret: SECRET, p_referencia: referencia, p_wompi_id: wompi_id, p_estado: estado, p_metodo: metodo });
+// monto (centavos): si el pago llega APROBADO con un monto distinto al total registrado, la venta queda en REVISAR y no da acceso.
+export const actualizarVenta = (referencia, { wompi_id = null, estado = null, metodo = null, monto = null } = {}) =>
+  rpc("srv_actualizar_venta", { p_secret: SECRET, p_referencia: referencia, p_wompi_id: wompi_id, p_estado: estado, p_metodo: metodo, p_monto: monto });
+export const intentosTarjeta = (ip, email, documento) => rpc("srv_intentos_tarjeta", { p_secret: SECRET, p_ip: ip, p_email: email, p_documento: documento });
+export const ventaMeta = (referencia) => rpc("srv_venta_meta", { p_secret: SECRET, p_referencia: referencia });
 
 // Crea la cuenta del alumno si la venta está aprobada y aún no existe (idempotente).
 export const darAcceso = (referencia) => rpc("srv_dar_acceso", { p_secret: SECRET, p_referencia: referencia });
