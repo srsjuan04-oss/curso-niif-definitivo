@@ -231,23 +231,12 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
           <div class="pm-b"><p class="hint">Paga desde tu cuenta Bancolombia. Te llevaremos a la Sucursal Virtual para autorizar el pago.</p></div>
         </div>
 
-        <div id="bumpWrap"><h2>Aprovecha y compra:</h2>
-        <div class="bump">
-          <div class="bump-b">
-            <img data-img="comunidad" alt="">
-            <div>
-              <h3 id="bNombre">Comunidad del Reto Tributario</h3>
-              <div id="bAntes"><span class="old" id="bOld">1.769.926 COP</span><span class="off" id="bOff">↓ 27%</span></div>
-              <div class="now" id="bNow">1.297.000 COP</div>
-            </div>
-          </div>
-          <label class="bump-f"><input type="checkbox" id="comunidad">Añadir a la compra</label>
-        </div></div>
+        <div id="bumpWrap" style="display:none"><h2>Aprovecha y compra:</h2><div id="bumps" style="display:flex;flex-direction:column;gap:12px"></div></div>
 
         <h2>Detalles de la compra</h2>
         <div class="det">
           <div><span class="p" id="dNombre">Master Régimen Simple de Tributación 2026</span><span id="dPrecio">347.000 COP</span></div>
-          <div id="lineaCom" style="display:none"><span class="p" id="dBump">Comunidad del Reto Tributario</span><span id="dBumpPrecio">1.297.000 COP</span></div>
+          <div id="lineasBump"></div>
           <div id="lineaCup" class="disc" style="display:none"><span>Cupón <span id="cupCod"></span></span><span id="cupVal"></span></div>
           <div class="tot"><span>Total</span><span id="total">347.000 COP</span></div>
         </div>
@@ -284,8 +273,9 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 
 <script>
 (function(){
-  var P = 0, C = 0, CUP = null, HAY_BUMP = false;
+  var P = 0, CUP = null, BUMPS = [];
   var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var cop = function(n){ return n.toLocaleString('es-CO') + ' COP'; };
   var m = location.pathname.match(/^\/p\/([a-z0-9-]+)/);
   var SLUG = m ? m[1] : (new URLSearchParams(location.search).get('pagina') || 'master-rst');
@@ -294,7 +284,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
   var paginaLista = fetch('/api/pagina?slug=' + encodeURIComponent(SLUG)).then(function(r){
     if (!r.ok) throw new Error('404'); return r.json();
   }).then(function(cfg){
-    var img = Object.assign({}, cfg.imagenes || {}, { producto: cfg.producto.imagen, comunidad: cfg.bump && cfg.bump.imagen });
+    var img = Object.assign({}, cfg.imagenes || {}, { producto: cfg.producto.imagen });
     document.querySelectorAll('[data-img]').forEach(function(i){ var u = img[i.dataset.img]; if (u) i.src = u; else i.remove(); });
     if (img.fondo) document.body.style.backgroundImage = 'url("' + img.fondo + '")';
     P = cfg.producto.precio;
@@ -302,15 +292,16 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     $('pNombre').textContent = cfg.producto.nombre; $('dNombre').textContent = cfg.producto.nombre;
     $('dPrecio').textContent = cop(P);
     $('pCuota').textContent = '12 cuotas de ' + Math.floor(P / 12).toLocaleString('es-CO');
-    if (cfg.bump) {
-      HAY_BUMP = true; C = cfg.bump.precio;
-      $('bNombre').textContent = cfg.bump.nombre; $('dBump').textContent = cfg.bump.nombre;
-      $('bNow').textContent = cop(C); $('dBumpPrecio').textContent = cop(C);
-      if (cfg.bump.precio_antes && cfg.bump.precio_antes > C) {
-        $('bOld').textContent = cop(cfg.bump.precio_antes);
-        $('bOff').textContent = '↓ ' + Math.round((1 - C / cfg.bump.precio_antes) * 100) + '%';
-      } else $('bAntes').style.display = 'none';
-    } else $('bumpWrap').style.display = 'none';
+    BUMPS = cfg.bumps || (cfg.bump ? [cfg.bump] : []);
+    $('bumps').innerHTML = BUMPS.map(function(b, i){
+      var antes = b.precio_antes && b.precio_antes > b.precio;
+      return '<div class="bump"><div class="bump-b">' + (b.imagen ? '<img src="' + esc(b.imagen) + '" alt="">' : '') +
+        '<div><h3>' + esc(b.nombre) + '</h3>' +
+        (antes ? '<div><span class="old">' + cop(b.precio_antes) + '</span><span class="off">↓ ' + Math.round((1 - b.precio / b.precio_antes) * 100) + '%</span></div>' : '') +
+        '<div class="now">' + cop(b.precio) + '</div></div></div>' +
+        '<label class="bump-f"><input type="checkbox" data-bump="' + i + '">Añadir a la compra</label></div>';
+    }).join('');
+    $('bumpWrap').style.display = BUMPS.length ? '' : 'none';
     refrescar();
     document.body.classList.remove('cargando');
   }).catch(function(){
@@ -350,7 +341,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 
   // ---------- Totales y cuotas ----------
   function descuento(){ return CUP ? Math.round(P * CUP.pct / 100) : 0; }
-  function totalActual(){ return P + (HAY_BUMP && $('comunidad').checked ? C : 0) - descuento(); }
+  function elegidos(){ return [].map.call(document.querySelectorAll('[data-bump]:checked'), function(x){ return BUMPS[+x.dataset.bump]; }); }
+  function totalActual(){ return P + elegidos().reduce(function(s, b){ return s + b.precio; }, 0) - descuento(); }
   var VISIBLES = [1, 2, 3, 6, 12], cuotas = 1;
   function pintarCuotas(){
     var t = totalActual(), box = $('inst'), todo = box.dataset.all === '1';
@@ -369,14 +361,14 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
   }
   $('inst').addEventListener('change', function(e){ if (e.target.name === 'cuotas') cuotas = +e.target.value; });
   function refrescar(){
-    $('lineaCom').style.display = $('comunidad').checked ? 'flex' : 'none';
+    $('lineasBump').innerHTML = elegidos().map(function(b){ return '<div><span class="p">' + esc(b.nombre) + '</span><span>' + cop(b.precio) + '</span></div>'; }).join('');
     $('total').textContent = cop(totalActual());
     if (CUP) { $('lineaCup').style.display = 'flex'; $('cupCod').textContent = CUP.codigo; $('cupVal').textContent = '- ' + cop(descuento()); }
     else $('lineaCup').style.display = 'none';
     $('headPrice').textContent = cop(P - descuento());
     pintarCuotas();
   }
-  $('comunidad').addEventListener('change', refrescar);
+  $('bumps').addEventListener('change', refrescar);
 
   // ---------- Cupón ----------
   $('cuponBtn').addEventListener('click', function(){
@@ -482,7 +474,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
       busy(true, 'Procesando pago…');
       return fetch('/api/wompi-pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value, documento: $('documento').value,
-        telefono: tel, pagina: SLUG, comunidad: HAY_BUMP && $('comunidad').checked, cupon: CUP ? CUP.codigo : '', metodo: m,
+        telefono: tel, pagina: SLUG, adicionales: elegidos().map(function(b){ return b.id; }), cupon: CUP ? CUP.codigo : '', metodo: m,
         acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
       }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'No se pudo procesar el pago.'); return j; }); });
     }).then(function(tx){

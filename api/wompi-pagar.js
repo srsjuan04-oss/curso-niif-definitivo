@@ -8,7 +8,7 @@ import { paginaPublica, crearVenta, actualizarVenta } from "./_supabase.js";
 // Los productos y precios vienen de la plataforma (Supabase), según la página de pago (slug).
 const TIPOS_DOC = ["CC", "CE", "NIT", "PP", "TI"];
 
-// Cupones de descuento: CÓDIGO -> % de descuento sobre el producto principal (no aplica al order bump).
+// Cupones de descuento: CÓDIGO -> % de descuento sobre el producto principal (no aplica a los adicionales).
 // Ejemplo: { RST10: 10, AMIGO20: 20 }
 const CUPONES = {};
 const cupon = (c) => {
@@ -88,7 +88,10 @@ export default async function handler(req, res) {
   try { pagina = await paginaPublica(slug); } catch (e) { console.error("[pagar] pagina", e.message); }
   if (!pagina) return res.status(404).json({ error: "Esta página de pago no está disponible." });
   const items = [{ id: pagina.producto.id, nombre: pagina.producto.nombre, precio: pagina.producto.precio }];
-  if (b.comunidad && pagina.bump) items.push({ id: pagina.bump.id, nombre: pagina.bump.nombre, precio: pagina.bump.precio, bump: true });
+  // Adicionales: solo los configurados en esta página; el precio sale de la plataforma, nunca del navegador.
+  const ofrecidos = pagina.bumps || (pagina.bump ? [pagina.bump] : []);
+  const pedidos = new Set(Array.isArray(b.adicionales) ? b.adicionales.map(String) : (b.comunidad && ofrecidos[0] ? [ofrecidos[0].id] : []));
+  for (const x of ofrecidos) if (pedidos.has(x.id)) items.push({ id: x.id, nombre: x.nombre, precio: x.precio, bump: true });
   const cup = cupon(b.cupon);
   const descuento = cup ? Math.round((pagina.producto.precio * cup.pct) / 100) : 0;
   const total = items.reduce((s, it) => s + it.precio, 0) - descuento;

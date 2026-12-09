@@ -232,7 +232,7 @@ td .s{color:var(--muted);font-size:12px}
             <h3>Configuración</h3>
             <div class="field"><label class="f" for="eSlug">Dirección de la página</label><input class="in" id="eSlug" placeholder="master-rst"><div class="sub" style="margin-top:6px">Solo minúsculas, números y guiones.</div></div>
             <div class="field"><label class="f" for="eProd">Producto principal</label><select class="in" id="eProd"></select></div>
-            <div class="field"><label class="f" for="eBump">Oferta adicional ("Aprovecha y compra")</label><select class="in" id="eBump"><option value="">Ninguna</option></select></div>
+            <div class="field"><label class="f">Productos adicionales ("Aprovecha y compra")</label><div class="checks" id="eBumps"></div><div class="sub" style="margin-top:6px">Marca los que quieras ofrecer junto al producto principal. Ninguno = no se muestra la sección.</div></div>
             <label class="switch"><input type="checkbox" id="ePub">Publicada en retotributario.co</label>
             <div class="url" style="margin-top:14px" id="eUrl"></div>
             <div class="msg" id="eMsg"></div>
@@ -251,7 +251,7 @@ td .s{color:var(--muted);font-size:12px}
 
     <section id="sCurso" class="hidden">
       <div class="head"><div><a href="#cursos" class="sub" style="text-decoration:none">← Área de miembros</a><h1 id="cTitulo">Curso</h1></div>
-        <div style="display:flex;gap:8px"><button class="btn pri" id="cGuardar">Guardar curso</button></div></div>
+        <div style="display:flex;gap:8px"><a class="btn" id="cVer" target="_blank" rel="noopener">👁 Vista previa</a><button class="btn pri" id="cGuardar">Guardar curso</button></div></div>
       <div class="editor">
         <div>
           <div class="card sec">
@@ -422,14 +422,14 @@ async function subir(file, carpeta){
 // ---------------- Páginas de pago ----------------
 async function listarPaginas(){
   $('gPaginas').innerHTML = '<div class="empty"><span class="spin"></span></div>';
-  const { data, error } = await sb.from('paginas').select('*, producto:producto_id(nombre, precio), bump:bump_id(nombre)').order('creado', { ascending: false });
+  const { data, error } = await sb.from('paginas').select('*, producto:producto_id(nombre, precio)').order('creado', { ascending: false });
   if (error) { $('gPaginas').innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
   if (!data.length) { $('gPaginas').innerHTML = '<div class="card empty">Aún no hay páginas. Crea la primera.</div>'; return; }
   $('gPaginas').innerHTML = data.map((p) => `<div class="card pg">
     <div class="thumb" style="${p.imagenes?.banner ? `background-image:url('${esc(p.imagenes.banner)}')` : ''}"></div>
     <div class="body"><div class="t">${esc(p.producto?.nombre)}</div>
       <div class="u">${SITIO}/p/${esc(p.slug)}</div>
-      <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${cop(p.producto?.precio)}${p.bump ? ' · + ' + esc(p.bump.nombre) : ''}</span></div>
+      <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${cop(p.producto?.precio)}${(p.bump_ids || []).map((id) => PRODUCTOS.find((x) => x.id === id)?.nombre).filter(Boolean).map((n) => ' · + ' + esc(n)).join('')}</span></div>
       <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a>${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
     </div></div>`).join('');
   document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Enlace copiado'); });
@@ -439,18 +439,23 @@ $('bNuevaPag').onclick = () => { location.hash = 'editor/nueva'; };
 let ED = null;
 async function abrirEditor(id){
   const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)} — ${cop(p.precio)}</option>`).join('');
-  $('eProd').innerHTML = opts; $('eBump').innerHTML = '<option value="">Ninguna</option>' + opts; $('eMsg').textContent = '';
+  $('eProd').innerHTML = opts; $('eMsg').textContent = '';
   if (id && id !== 'nueva') {
     const { data, error } = await sb.from('paginas').select('*').eq('id', id).single();
     if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = error.message; return; }
     ED = data; $('eTitulo').textContent = 'Editar página';
   } else {
-    ED = { id: null, slug: '', producto_id: PRODUCTOS[0]?.id, bump_id: null, imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
+    ED = { id: null, slug: '', producto_id: PRODUCTOS[0]?.id, bump_ids: [], imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
   }
-  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; $('eBump').value = ED.bump_id || ''; $('ePub').checked = ED.publicada;
+  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; pintarBumps(); $('ePub').checked = ED.publicada;
   $('eBorrar').classList.toggle('hidden', !ED.id);
   pintarUrl(); pintarSlots();
 }
+function pintarBumps(){
+  const sel = new Set(ED.bump_ids?.length ? ED.bump_ids : (ED.bump_id ? [ED.bump_id] : []));
+  $('eBumps').innerHTML = PRODUCTOS.map((p) => `<label${p.id === $('eProd').value ? ' style="opacity:.45"' : ''}><input type="checkbox" value="${p.id}" ${sel.has(p.id) && p.id !== $('eProd').value ? 'checked' : ''} ${p.id === $('eProd').value ? 'disabled' : ''}>${esc(p.nombre)} — ${cop(p.precio)}</label>`).join('') || '<span class="sub">Primero crea un producto.</span>';
+}
+$('eProd').addEventListener('change', () => { ED.bump_ids = [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value); ED.bump_id = null; pintarBumps(); });
 function pintarUrl(){
   const s = $('eSlug').value.trim();
   $('eUrl').textContent = s ? `${SITIO}/p/${s}` : 'Define la dirección de la página';
@@ -480,11 +485,12 @@ function pintarSlots(){
   document.querySelectorAll('[data-quitar]').forEach((b) => b.onclick = () => { delete ED.imagenes[b.dataset.quitar]; pintarSlots(); });
 }
 $('eGuardar').onclick = async () => {
-  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, bump_id: $('eBump').value || null, imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
+  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, bump_ids: [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value), imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
   $('eMsg').className = 'msg';
   if (!/^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$/.test(fila.slug)) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Dirección inválida: usa minúsculas, números y guiones.'; return; }
   if (!fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Primero crea un producto.'; return; }
-  if (fila.bump_id === fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'La oferta adicional debe ser otro producto.'; return; }
+  fila.bump_ids = fila.bump_ids.filter((id) => id !== fila.producto_id);
+  fila.bump_id = fila.bump_ids[0] || null; // compatibilidad
   $('eGuardar').disabled = true;
   const q = ED.id ? sb.from('paginas').update(fila).eq('id', ED.id).select().single() : sb.from('paginas').insert(fila).select().single();
   const { data, error } = await q;
@@ -516,7 +522,7 @@ async function listarCursos(){
         <div class="u">${c.modulos.length} módulos · ${nl} lecciones</div>
         <div class="u">Acceso: ${prods.length ? prods.map(esc).join(', ') : '<b style="color:var(--err)">ningún producto</b>'}</div>
         <div><span class="badge ${c.publicado ? 'b-APPROVED' : 'b-PENDING'}">${c.publicado ? 'Publicado' : 'Borrador'}</span></div>
-        <div class="acts"><a class="btn sm" href="#curso/${c.id}">Editar</a></div></div></div>`;
+        <div class="acts"><a class="btn sm" href="#curso/${c.id}">Editar</a><a class="btn sm" target="_blank" rel="noopener" href="/miembros/#preview/${c.id}">Vista previa</a></div></div></div>`;
   }).join('');
 }
 $('bNuevoCurso').onclick = async () => {
@@ -535,6 +541,7 @@ async function abrirCurso(id){
   $('cTitulo').textContent = CU.titulo; $('cNom').value = CU.titulo; $('cDesc').value = CU.descripcion || ''; $('cOrden').value = CU.orden; $('cPub').checked = CU.publicado;
   const sel = new Set(CU.curso_productos.map((x) => x.producto_id));
   $('cProds').innerHTML = PRODUCTOS.map((p) => `<label><input type="checkbox" value="${p.id}" ${sel.has(p.id) ? 'checked' : ''}>${esc(p.nombre)}</label>`).join('') || '<span class="sub">Primero crea un producto.</span>';
+  $('cVer').href = '/miembros/#preview/' + CU.id;
   pintarBanner(); pintarTemario();
 }
 function pintarBanner(){
@@ -610,15 +617,31 @@ $('cNuevoMod').onclick = async () => {
   if (error) return toast(error.message);
   CU.modulos.push({ ...data, lecciones: [] }); pintarTemario();
 };
+// Miniatura que tiene el video en Vimeo (la misma que verá el alumno antes de dar play).
+async function miniaturaVimeo(v, el){
+  const s = String(v || '').trim();
+  const m = s.match(/player\.vimeo\.com\/video\/(\d+)(?:\?[^#]*?\bh=([0-9a-f]+))?/i) || s.match(/vimeo\.com\/(?:.*\/)?(\d{5,})(?:\/([0-9a-f]{6,}))?/i) || s.match(/^(\d{5,})$/);
+  if (!m) { el.innerHTML = ''; return; }
+  el.innerHTML = '<span class="sub">Cargando miniatura de Vimeo…</span>';
+  try {
+    const r = await fetch('https://vimeo.com/api/oembed.json?width=640&url=' + encodeURIComponent(`https://vimeo.com/${m[1]}${m[2] ? '/' + m[2] : ''}`));
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    el.innerHTML = `<img src="${esc(d.thumbnail_url)}" alt="" style="width:100%;max-width:320px;border-radius:8px;display:block"><div class="sub" style="margin-top:4px">Miniatura actual en Vimeo · ${esc(d.title)}</div>`;
+  } catch { el.innerHTML = '<span class="sub">No se pudo leer la miniatura (puede ser por la privacidad del video). Revísala con la vista previa del curso.</span>'; }
+}
 function editarLeccion(m, l){
   modal(`<h2>${l ? 'Editar lección' : 'Nueva lección'}</h2><div class="sub">Módulo: ${esc(m.titulo)}</div>
     <div style="margin-top:18px">
       <div class="field"><label class="f">Título</label><input class="in" id="lT" value="${esc(l?.titulo)}"></div>
       <div class="field"><label class="f">Video de Vimeo (enlace o número)</label><input class="in" id="lV" placeholder="https://vimeo.com/123456789" value="${esc(l?.vimeo)}">
-        <div class="sub" style="margin-top:6px">En Vimeo, en la configuración del video → Privacidad, permite insertarlo solo en <b>plataforma.retotributario.co</b>. Para videos no listados pega el enlace completo (incluye el código después del número).</div></div>
+        <div class="sub" style="margin-top:6px">En Vimeo, en la configuración del video → Privacidad, permite insertarlo solo en <b>plataforma.retotributario.co</b>. Para videos no listados pega el enlace completo (incluye el código después del número).</div>
+        <div id="lThumb" style="margin-top:10px"></div></div>
       <div class="field"><label class="f">Descripción / material de apoyo</label><textarea class="in" id="lD" rows="6" style="height:auto;padding:10px">${esc(l?.descripcion)}</textarea></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="lG">Guardar lección</button>${l ? '<button class="btn danger" id="lB">Eliminar</button>' : ''}</div>
       <div class="msg" id="lM"></div></div>`, () => {
+    let tt; const verMini = () => { clearTimeout(tt); tt = setTimeout(() => miniaturaVimeo($('lV').value, $('lThumb')), 400); };
+    $('lV').addEventListener('input', verMini); verMini();
     $('lG').onclick = async () => {
       const fila = { titulo: $('lT').value.trim(), vimeo: $('lV').value.trim() || null, descripcion: $('lD').value.trim() || null };
       if (!fila.titulo) { $('lM').className = 'msg err'; $('lM').textContent = 'Escribe el título.'; return; }
