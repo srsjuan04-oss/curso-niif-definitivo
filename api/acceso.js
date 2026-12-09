@@ -19,7 +19,14 @@ export default async function handler(req, res) {
   const r = await fetch(`${apiBase(PUB)}/transactions/${id}`);
   if (!r.ok) return res.status(404).json({ ok: false });
   const tx = (await r.json()).data;
-  if (!tx || tx.status !== "APPROVED") return res.status(200).json({ ok: false, estado: tx?.status });
+  if (!tx) return res.status(404).json({ ok: false });
+  if (tx.status !== "APPROVED") {
+    // Respaldo del webhook: deja la venta con su estado final (rechazada, error, anulada).
+    if (["DECLINED", "ERROR", "VOIDED"].includes(tx.status) && tx.reference) {
+      await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type }).catch((e) => console.error("[acceso] sync", e.message));
+    }
+    return res.status(200).json({ ok: false, estado: tx.status });
+  }
   if (Date.now() - new Date(tx.created_at).getTime() > 7 * 86400000) return res.status(200).json({ ok: false, vencido: true });
   const refValida = ref.length > 10 && ref.length === tx.reference.length &&
     crypto.timingSafeEqual(Buffer.from(ref), Buffer.from(tx.reference));

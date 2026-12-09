@@ -484,7 +484,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
       }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) { var er = new Error(j.error || 'No se pudo procesar el pago.'); er.registrada = !!j.registrada; throw er; } return j; }); });
     }).then(function(tx){
-      try { sessionStorage.setItem('ref_' + tx.id, tx.reference); sessionStorage.setItem('rst_ultima_ref', tx.reference); } catch (e) {}
+      try { sessionStorage.setItem('ref_' + tx.id, tx.reference); sessionStorage.setItem('rst_ultima_ref', tx.reference); sessionStorage.setItem('rst_checkout', location.pathname); } catch (e) {}
       seguir(tx.id);
     }).catch(function(err){
       busy(false); setStatus('error', err.message || 'No se pudo procesar el pago. Intenta de nuevo.');
