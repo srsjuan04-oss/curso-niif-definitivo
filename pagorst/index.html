@@ -273,7 +273,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 
 <script>
 (function(){
-  var P = 0, CUP = null, BUMPS = [];
+  var P = 0, CUP = null, BUMPS = [], PRODUCTO = null;
+  var IC_ID = 'ic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var cop = function(n){ return n.toLocaleString('es-CO') + ' COP'; };
@@ -304,6 +305,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     $('bumpWrap').style.display = BUMPS.length ? '' : 'none';
     refrescar();
     document.body.classList.remove('cargando');
+    PRODUCTO = cfg.producto;
+    if (window.fbq) fbq('track', 'InitiateCheckout', { value: P, currency: 'COP', content_ids: [cfg.producto.id], content_name: cfg.producto.nombre, content_type: 'product', num_items: 1 }, { eventID: IC_ID });
   }).catch(function(){
     document.body.classList.remove('cargando');
     document.querySelector('.wrap').innerHTML = '<div class="nopage"><h2>Esta página de pago no está disponible</h2><p>Revisa el enlace o escríbenos por WhatsApp.</p><a href="https://wa.me/573181779802">Escribir por WhatsApp</a></div>';
@@ -459,6 +462,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     if (!$('acepto').checked) { setStatus('error', 'Debes aceptar los términos y la autorización de datos.'); return; }
 
     busy(true);
+    if (window.fbq) fbq('track', 'AddPaymentInfo', { value: totalActual(), currency: 'COP', content_ids: [PRODUCTO && PRODUCTO.id].concat(elegidos().map(function(b){ return b.id; })), num_items: 1 + elegidos().length }, { eventID: 'api-' + IC_ID + '-' + Date.now() });
     ready.then(function(){
       if (metodo !== 'CARD') return null;
       busy(true, 'Verificando tarjeta…');
@@ -470,9 +474,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
       if (metodo === 'CARD') { m.token = tok.id; m.installments = cuotas; }
       if (metodo === 'NEQUI') m.phone_number = $('nequi').value;
       if (metodo === 'PSE') { m.financial_institution_code = $('banco').value; m.user_type = +$('ptipo').value; }
-      var icId = 'ic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      var icId = IC_ID;
       var ck = function(n){ var x = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return x ? decodeURIComponent(x[1]) : ''; };
-      if (window.fbq) fbq('track', 'InitiateCheckout', { value: totalActual(), currency: 'COP', num_items: 1 + elegidos().length }, { eventID: icId });
       busy(true, 'Procesando pago…');
       return fetch('/api/wompi-pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value, documento: $('documento').value,
