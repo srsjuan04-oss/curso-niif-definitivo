@@ -113,7 +113,8 @@ export default async function handler(req, res) {
   const total = items.reduce((s, it) => s + it.precio, 0) - descuento;
   const amount_in_cents = total * 100;
   const currency = "COP";
-  const reference = `RST-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  // La referencia empieza con la dirección de la página de pago (ej. PRUEBA-…, MASTER-RST-…) para identificar el producto.
+  const reference = `${slug.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40) || "RST"}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
   const signature = crypto.createHash("sha256").update(`${reference}${amount_in_cents}${currency}${INTEGRITY}`).digest("hex");
   const host = req.headers["x-forwarded-host"] || req.headers.host || "www.retotributario.co";
 

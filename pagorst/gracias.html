@@ -32,9 +32,9 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
 <div class="card">
   <h1 id="t">Verificando tu pago…</h1>
   <p id="m">Un momento por favor.</p>
-  <dl id="d"><dt>Referencia</dt><dd id="ref"></dd><dt>Transacción</dt><dd id="tid"></dd><dt>Valor</dt><dd id="val"></dd><dt>Medio</dt><dd id="med"></dd></dl>
+  <dl id="d"><dt id="prodT" style="display:none">Producto</dt><dd id="prod" style="display:none"></dd><dt>Referencia</dt><dd id="ref"></dd><dt>Transacción</dt><dd id="tid"></dd><dt>Valor</dt><dd id="val"></dd><dt>Medio</dt><dd id="med"></dd></dl>
   <div class="acc" id="acc"></div>
-  <a class="btn" id="btn" href="https://wa.me/573181779802?text=Hola%2C%20acabo%20de%20comprar%20el%20Master%20RST" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+  <a class="btn" id="btn" href="https://wa.me/573162708405?text=Hola%2C%20acabo%20de%20hacer%20un%20pago%20en%20Reto%20Tributario" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
 </div>
 <script>
 (function(){
@@ -75,7 +75,27 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
       }).catch(function(){ if (n < 4) setTimeout(function(){ intento(n + 1); }, 2500); });
     })(0);
   }
-  var sincronizado = false;
+  var sincronizado = false, WA = '573162708405';
+  // La referencia empieza con la dirección de la página de pago: PRUEBA-1796…-ab12 → "prueba".
+  function slugDe(ref){ var p = String(ref || '').split('-'); return p.length > 2 ? p.slice(0, -2).join('-').toLowerCase() : ''; }
+  function checkoutDe(ref){
+    var sl = slugDe(ref);
+    if (sl && sl !== 'rst') return sl === 'master-rst' ? '/pagorst' : '/p/' + sl;
+    try { return sessionStorage.getItem('rst_checkout') || '/pagorst'; } catch (e) { return '/pagorst'; }
+  }
+  var productoPintado = false;
+  function pintarProducto(tx){
+    if (productoPintado) return; productoPintado = true;
+    var sl = slugDe(tx.reference);
+    var wa = function(nom){ $('btn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola, acabo de hacer un pago en Reto Tributario' + (nom ? ' de ' + nom : '') + '. Referencia: ' + tx.reference); };
+    wa('');
+    if (!sl || sl === 'rst') return;
+    fetch('/api/pagina?slug=' + encodeURIComponent(sl)).then(function(r){ return r.ok ? r.json() : null; }).then(function(c){
+      if (!c || !c.producto) return;
+      $('prod').textContent = c.producto.nombre; $('prod').style.display = ''; $('prodT').style.display = '';
+      if ($('btn').href.indexOf('wa.me') > -1) wa(c.producto.nombre);
+    }).catch(function(){});
+  }
   // Motivo que da el banco / Wompi, en palabras claras.
   function motivo(tx){
     var m = String(tx.status_message || ''), med = tx.payment_method_type;
@@ -91,9 +111,10 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
       $('ref').textContent = tx.reference; $('tid').textContent = tx.id;
       $('val').textContent = '$' + (tx.amount_in_cents / 100).toLocaleString('es-CO') + ' ' + tx.currency;
       $('med').textContent = tx.payment_method_type || ''; $('d').style.display = 'grid';
+      pintarProducto(tx);
     }
     if (st === 'DECLINED' || st === 'ERROR' || st === 'VOIDED') {
-      var volver = '/pagorst'; try { volver = sessionStorage.getItem('rst_checkout') || volver; } catch (e) {}
+      var volver = tx ? checkoutDe(tx.reference) : '/pagorst';
       $('btn').textContent = 'Intentar de nuevo'; $('btn').href = volver; $('btn').removeAttribute('target');
       if (tx) {
         $('m').textContent = motivo(tx) + ' Puedes intentar de nuevo o usar otro medio de pago.';
