@@ -101,7 +101,7 @@ export default async function handler(req, res) {
 
   const slug = String(b.pagina || "master-rst").toLowerCase();
   let pagina;
-  try { pagina = await paginaPublica(slug); } catch (e) { console.error("[pagar] pagina", e.message); }
+  try { pagina = await paginaPublica(slug); if (pagina?.tipo === "evento") pagina = await paginaPublica(slug, { fresca: true }); } catch (e) { console.error("[pagar] pagina", e.message); }
   if (!pagina) return res.status(404).json({ error: "Esta página de pago no está disponible." });
   // Eventos presenciales: varias entradas por compra, con los datos de cada asistente y control de cupos.
   const esEvento = pagina.tipo === "evento";
@@ -164,6 +164,8 @@ export default async function handler(req, res) {
       cantidad, asistentes,
     });
   } catch (e) {
+    const ag = String(e.message || "").match(/CUPOS_AGOTADOS:(\d+)/);
+    if (ag) return res.status(409).json({ error: +ag[1] > 0 ? `Solo quedan ${ag[1]} cupos disponibles.` : "Lo sentimos, los cupos para este evento se agotaron.", disponibles: +ag[1] });
     console.error("[pagar] no se pudo registrar la venta", e.message);
     return res.status(503).json({ error: "No pudimos iniciar el pago. Intenta de nuevo en un momento." });
   }

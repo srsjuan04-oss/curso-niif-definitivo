@@ -19,9 +19,9 @@ export async function rpc(fn, args, token) {
 
 // Configuración pública de una página de pago, con caché en memoria (60 s) por instancia.
 const cache = new Map();
-export async function paginaPublica(slug) {
+export async function paginaPublica(slug, { fresca = false } = {}) {
   const hit = cache.get(slug);
-  if (hit && Date.now() - hit.t < 60_000) return hit.v;
+  if (!fresca && hit && Date.now() - hit.t < 60_000) return hit.v;
   const v = await rpc("pagina_publica", { p_slug: slug });
   cache.set(slug, { t: Date.now(), v });
   return v;
