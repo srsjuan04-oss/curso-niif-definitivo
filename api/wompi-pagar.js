@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     return c ? res.status(200).json(c) : res.status(404).json({ error: "Cupón no válido" });
   }
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
     return res.status(200).json({ publicKey: PUB, api: API, test: PUB.startsWith("pub_test_") });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
