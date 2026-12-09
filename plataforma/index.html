@@ -166,6 +166,7 @@ td .s{color:var(--muted);font-size:12px}
     <nav>
       <a href="#ventas" data-v="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Ventas</a>
       <a href="#problemas" data-v="problemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Pagos con problema<span id="nProb" style="margin-left:auto;background:var(--err,#C62828);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none"></span></a>
+      <a href="#devoluciones" data-v="devoluciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>Devoluciones<span id="nDev" style="margin-left:auto;background:var(--err,#C62828);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none"></span></a>
       <a href="#paginas" data-v="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Páginas de pago</a>
       <a href="#cursos" data-v="cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v6c3 2 9 2 12 0V9"/></svg>Área de miembros</a>
       <a href="#comerciales" data-v="comerciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg>Comerciales</a>
@@ -213,6 +214,14 @@ td .s{color:var(--muted);font-size:12px}
     </section>
 
     <!-- ---------- PAGOS CON PROBLEMA ---------- -->
+    <section id="sDevoluciones" class="hidden">
+      <div class="head"><div><h1>Solicitudes de devolución</h1><div class="sub">Las envían los clientes desde el área de miembros → Mis compras (garantía de 15 días en cursos). Abre la venta para hacer el reembolso.</div></div>
+        <div><select class="in" id="dvFiltro" style="width:auto"><option value="pendiente">Pendientes</option><option value="">Todas</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option></select></div></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th>Fecha</th><th>Cliente</th><th>Compra</th><th>Motivo</th><th>Estado</th><th style="text-align:right"></th></tr></thead>
+        <tbody id="tDev"></tbody>
+      </table></div></div>
+    </section>
     <section id="sProblemas" class="hidden">
       <div class="head"><div><h1>Pagos con problema</h1><div class="sub">Personas que intentaron pagar y no lo lograron (rechazados, errores, pendientes sin confirmar). Se ocultan solas cuando compran.</div></div>
         <button class="btn" id="bCsvProb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar CSV</button></div>
@@ -375,7 +384,7 @@ async function arrancar(){
   $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden');
   await cargarProductos();
   ruta();
-  contarProblemas();
+  contarProblemas(); contarDevoluciones();
 }
 $('fLogin').addEventListener('submit', async (e) => {
   e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
@@ -397,9 +406,10 @@ $('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field"
 function ruta(){
   const h = location.hash.replace('#','') || 'ventas';
   const [vista, arg] = h.split('/');
-  ['sVentas','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
+  ['sVentas','sDevoluciones','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
   document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ({ editor: 'paginas', curso: 'cursos' }[vista] || vista)));
   if (vista === 'comerciales') { $('sComerciales').classList.remove('hidden'); listarVendedores(); }
+  else if (vista === 'devoluciones') { $('sDevoluciones').classList.remove('hidden'); cargarDevoluciones(); }
   else if (vista === 'problemas') { $('sProblemas').classList.remove('hidden'); cargarProblemas(); }
   else if (vista === 'paginas') { $('sPaginas').classList.remove('hidden'); listarPaginas(); }
   else if (vista === 'editor') { $('sEditor').classList.remove('hidden'); abrirEditor(arg); }
@@ -909,6 +919,45 @@ function editarSeguimiento(p){
     };
   });
 }
+// ---------------- Solicitudes de devolución ----------------
+const EST_DEV = { pendiente: ['Pendiente', 'b-PENDING'], aprobada: ['Aprobada', 'b-APPROVED'], rechazada: ['Rechazada', 'b-DECLINED'] };
+async function cargarDevoluciones(){
+  $('tDev').innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
+  let q = sb.from('solicitudes_devolucion').select('*, venta:ventas(*)').order('creado', { ascending: false }).limit(300);
+  if ($('dvFiltro').value) q = q.eq('estado', $('dvFiltro').value);
+  const { data, error } = await q;
+  if (error) { $('tDev').innerHTML = `<tr><td colspan="6" class="empty">${esc(error.message)}</td></tr>`; return; }
+  const L = data || [];
+  $('tDev').innerHTML = L.length ? L.map((d, i) => {
+    const v = d.venta || {}, e = EST_DEV[d.estado] || [d.estado, ''];
+    const reemb = v.reembolso || ['VOIDED', 'REFUNDED'].includes(v.estado);
+    return `<tr><td>${fecha(d.creado)}</td>
+      <td><b>${esc(v.nombre || '—')}</b><div class="s">${esc(d.email)}</div><div class="s">${esc(v.telefono || '')}</div></td>
+      <td>${(v.items || []).map((x) => esc(x.nombre)).join(' + ')}<div class="s">${cop(v.total || 0)} · ${fecha(v.creado)}</div></td>
+      <td style="max-width:280px">${esc(d.motivo)}${d.nota ? `<div class="s">Nota: ${esc(d.nota)}</div>` : ''}</td>
+      <td><span class="badge ${e[1]}">${e[0]}</span>${reemb ? '<div class="s">Reembolso registrado</div>' : ''}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-dv="${i}">Abrir venta</button> ${d.estado === 'pendiente' ? `<button class="btn sm" data-dva="${i}">Marcar aprobada</button> <button class="btn sm" data-dvr="${i}">Rechazar</button>` : ''}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">No hay solicitudes.</td></tr>';
+  document.querySelectorAll('[data-dv]').forEach((b) => b.onclick = () => detalleVenta(L[+b.dataset.dv].venta));
+  document.querySelectorAll('[data-dva]').forEach((b) => b.onclick = () => resolverDev(L[+b.dataset.dva], 'aprobada'));
+  document.querySelectorAll('[data-dvr]').forEach((b) => b.onclick = () => resolverDev(L[+b.dataset.dvr], 'rechazada'));
+  contarDevoluciones();
+}
+async function resolverDev(d, estado){
+  const nota = estado === 'rechazada' ? prompt('Motivo del rechazo (queda como nota interna):') : null;
+  if (estado === 'rechazada' && nota === null) return;
+  const { data: { user } } = await sb.auth.getUser();
+  const { error } = await sb.from('solicitudes_devolucion').update({ estado, nota: nota || d.nota, atendido: new Date().toISOString(), por: user?.email || null }).eq('id', d.id);
+  if (error) return toast(error.message);
+  toast(estado === 'aprobada' ? 'Marcada como aprobada. Recuerda hacer el reembolso desde la venta.' : 'Solicitud rechazada');
+  cargarDevoluciones();
+}
+async function contarDevoluciones(){
+  const { count } = await sb.from('solicitudes_devolucion').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente');
+  $('nDev').textContent = count || ''; $('nDev').style.display = count ? '' : 'none';
+}
+$('dvFiltro').onchange = cargarDevoluciones;
+
 async function contarProblemas(){
   const { data } = await sb.rpc('pagos_con_problema', { p_dias: 30 });
   const n = (data || []).filter((p) => p.seguimiento === 'pendiente').length;

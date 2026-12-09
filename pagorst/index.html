@@ -173,6 +173,15 @@ button.buy:disabled{opacity:.7;cursor:wait}
 body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidden}
 .nopage{max-width:520px;margin:80px auto;background:#fff;border-radius:12px;padding:32px;text-align:center}
 .foot{background:#111;color:#E8E8E8;padding:22px 24px 40px;font-size:12.5px;line-height:1.5}
+.rt-top{background:#0A0A0A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px}
+.rt-logo{font-weight:900;font-size:19px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#fff;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif}
+.rt-logo span{color:#FFD100}
+.rt-seg{font-size:12px;color:#d9d9d9;display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:480px){.rt-logo{font-size:16px}.rt-seg{font-size:11px}}
+.garantia{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px dashed #C9A400;border-radius:10px;background:#FFFBEA}
+.garantia .sello{flex:none;width:46px;height:46px;border-radius:50%;background:#0A0A0A;color:#FFD100;display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1;text-align:center}
+.garantia .sello small{display:block;font-size:8px;letter-spacing:.04em}
+.garantia p{margin:0;font-size:12.5px;line-height:1.4}
 .foot p{margin:0 0 12px}
 .foot a{text-decoration:underline}
 .foot b{color:#fff}
@@ -183,6 +192,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 </script>
 </head>
 <body class="cargando">
+<div class="rt-top"><a class="rt-logo" href="https://www.retotributario.co" target="_blank" rel="noopener">Reto <span>Tributario</span></a><span class="rt-seg">🔒 Pago 100% seguro</span></div>
 <div class="wrap">
   <div class="banner"><img data-img="banner" alt="Master Régimen Simple de Tributación 2026" width="1024" height="511"></div>
   <a class="support" href="https://wa.me/573181779802?text=Hola%2C%20me%20interesa%20el%20entrenamiento%20Master%20RST" target="_blank" rel="noopener"><img data-img="soporte" alt="Si tienes alguna duda o problema con tu pago escríbenos — Soporte por WhatsApp" width="1024" height="124"></a>
@@ -280,6 +290,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         <label class="accept"><input type="checkbox" id="acepto"><span>Acepto los <a href="/terminos" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="/politica-datos" target="_blank" rel="noopener">política de tratamiento de datos</a> de Reto Tributario, y los <a id="lnkTerms" href="#" target="_blank" rel="noopener">términos</a> y la <a id="lnkData" href="#" target="_blank" rel="noopener">autorización de datos</a> de Wompi para procesar mi pago.</span></label>
 
         <button class="buy" id="pay" type="submit">Comprar ahora</button>
+        <div class="garantia" id="garantia"><div class="sello">15<small>DÍAS</small></div><p><b>Garantía de satisfacción de 15 días.</b> Compra con tranquilidad: estás respaldado por las condiciones de nuestra <a href="/terminos#garantia" target="_blank" rel="noopener">garantía</a>.</p></div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
         <div class="protected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Protegido por <b>Wompi</b></div>
         <div class="trust">
@@ -383,6 +394,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 
   // ---------- Evento presencial ----------
   function pintarEvento(ev){
+    var g = $('garantia'); if (g) g.remove();
     EV = ev;
     var fila = function(k, v){ return v ? '<div class="r"><b>' + k + '</b><span>' + esc(v) + '</span></div>' : ''; };
     var disp = ev.disponibles;

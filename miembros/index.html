@@ -58,6 +58,15 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 .bar{height:6px;background:#EEEDE8;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .cc .pct{font-size:12px;color:var(--muted);margin-top:6px}
+/* mis compras */
+.compra{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.compra h3{margin:0 0 4px;font-size:16px}.compra .s{color:var(--muted);font-size:13px}
+.lnk-dev{background:none;border:0;padding:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
+.etq{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#F1F0EC}
+.etq.ok{background:#E3F4EA;color:var(--ok)}.etq.pend{background:#FFF6CC;color:#7A5B00}.etq.no{background:#FBE7E7;color:var(--err)}
+.mod{position:fixed;inset:0;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.mod .box{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:24px}
+.mod textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid #D4D3CC;border-radius:8px;font:inherit;resize:vertical}
 .vacio{background:#fff;border:1px solid var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
 
 /* curso */
@@ -153,7 +162,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
     <a class="logo" href="#">Reto <span>Tributario</span></a>
     <span class="who" id="who"></span>
     <a class="btn hidden" id="bAdmin" href="/plataforma/">Panel admin</a>
-    <button class="btn" id="bCambiar">Cambiar contraseña</button>
+    <a class="btn" href="#cuenta">Mi cuenta</a>
     <button class="btn" id="bSalir">Salir</button>
   </div></header>
   <main class="wrap" id="main"></main>
@@ -232,7 +241,7 @@ $('fLogin').addEventListener('submit', async (e) => {
   arrancar();
 });
 $('bSalir').onclick = async () => { await sb.auth.signOut(); location.hash = ''; vista('vLogin'); };
-$('bCambiar').onclick = () => pedirClave(false);
+
 
 let obligatoria = false;
 function pedirClave(obl){
@@ -257,9 +266,59 @@ async function ruta(){
   const [v, id, lec] = location.hash.replace('#', '').split('/');
   if (v === 'preview' && ADMIN && id) return vistaPrevia(id, lec);
   if (v === 'curso' && CURSOS.some((c) => c.id === id)) return verCurso(id, lec);
+  if (v === 'cuenta' || v === 'compras') return misCompras();
   misCursos();
 }
 window.addEventListener('hashchange', () => { if (USER && !$('vApp').classList.contains('hidden')) ruta(); });
+
+// ---------- Mis compras y solicitud de devolución ----------
+const copf = (n) => '$' + Number(n || 0).toLocaleString('es-CO');
+const fechaC = (d) => new Date(d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+async function misCompras(){
+  $('main').innerHTML = `<div class="hola"><h1>Mi cuenta</h1><p>${esc(USER.email)}</p></div>
+    <div style="margin:0 0 26px"><button class="btn" id="bCambiar">Cambiar contraseña</button></div>
+    <h2 style="font-size:17px;margin:0 0 12px">Historial de compras</h2><div id="lstC">Cargando…</div>`;
+  $('bCambiar').onclick = () => pedirClave(false);
+  const { data, error } = await sb.rpc('mis_compras');
+  if (error) { $('lstC').innerHTML = `<div class="vacio">${esc(error.message)}</div>`; return; }
+  const L = data || [];
+  $('lstC').innerHTML = L.length ? L.map((c, i) => {
+    const sol = c.solicitud, vence = new Date(c.limite), vigente = vence > new Date();
+    let der;
+    if (c.reembolsada) der = '<span class="etq no">Reembolsada</span>';
+    else if (sol && sol.estado === 'pendiente') der = '<span class="etq pend">Devolución solicitada · en revisión</span>';
+    else if (sol && sol.estado === 'aprobada') der = '<span class="etq ok">Devolución aprobada</span>';
+    else if (!c.evento && vigente) der = `<span class="etq ok">Pagada</span><div style="margin-top:8px"><button class="lnk-dev" data-dev="${i}">Solicitar devolución</button></div>`;
+    else der = '<span class="etq ok">Pagada</span>';
+    if (sol && sol.estado === 'rechazada' && !c.reembolsada) der = '<span class="etq no">Solicitud no aprobada</span><div class="s" style="margin-top:6px">Escríbenos si tienes dudas.</div>';
+    return `<div class="compra"><div><h3>${esc(c.productos)}</h3><div class="s">${fechaC(c.creado)} · ${copf(c.total)} · Ref. ${esc(c.referencia)}</div></div><div style="text-align:right">${der}</div></div>`;
+  }).join('') : '<div class="vacio">No encontramos compras con este email.</div>';
+  document.querySelectorAll('[data-dev]').forEach((b) => b.onclick = () => pedirDevolucion(L[+b.dataset.dev]));
+  window.scrollTo(0, 0);
+}
+function pedirDevolucion(c){
+  const d = document.createElement('div'); d.className = 'mod';
+  d.innerHTML = `<div class="box"><h2 style="margin:0 0 6px;font-size:20px">Solicitar devolución</h2>
+    <p class="s" style="color:var(--muted);margin:0 0 14px">${esc(c.productos)} · ${copf(c.total)}</p>
+    <label class="f" for="dMot">¿Por qué quieres la devolución?</label>
+    <textarea id="dMot" placeholder="Cuéntanos qué no te gustó. Nos ayuda a mejorar."></textarea>
+    <p class="s" style="color:var(--muted);font-size:13px;margin:10px 0 0">Te devolvemos el 100% al mismo medio de pago. Al aprobarse, se retira el acceso al curso. Te responderemos por correo.</p>
+    <div class="msg err" id="dMsg"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" id="dNo">Cancelar</button><button class="btn pri" id="dSi">Enviar solicitud</button></div></div>`;
+  document.body.appendChild(d);
+  const cerrarM = () => d.remove();
+  d.onclick = (e) => { if (e.target === d) cerrarM(); };
+  $('dNo').onclick = cerrarM;
+  $('dSi').onclick = async () => {
+    const m = $('dMot').value.trim();
+    if (m.length < 3) { $('dMsg').textContent = 'Cuéntanos brevemente el motivo.'; return; }
+    $('dSi').disabled = true;
+    const { error } = await sb.rpc('solicitar_devolucion', { p_referencia: c.referencia, p_motivo: m });
+    $('dSi').disabled = false;
+    if (error) { $('dMsg').textContent = error.message; return; }
+    cerrarM(); toast('Solicitud enviada. Te responderemos por correo.'); misCompras();
+  };
+}
 
 function misCursos(){
   const nombre = (USER.user_metadata?.nombre || '').split(' ')[0];
