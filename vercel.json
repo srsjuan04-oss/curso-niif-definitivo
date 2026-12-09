@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/terminos",
+      "destination": "/legal/terminos.html"
+    },
+    {
+      "source": "/politica-datos",
+      "destination": "/legal/politica-datos.html"
+    },
+    {
       "source": "/p/:slug",
       "destination": "/pagorst/index.html"
     },
