@@ -168,6 +168,7 @@ td .s{color:var(--muted);font-size:12px}
       <a href="#problemas" data-v="problemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Pagos con problema<span id="nProb" style="margin-left:auto;background:var(--err,#C62828);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none"></span></a>
       <a href="#paginas" data-v="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Páginas de pago</a>
       <a href="#cursos" data-v="cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v6c3 2 9 2 12 0V9"/></svg>Área de miembros</a>
+      <a href="#comerciales" data-v="comerciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg>Comerciales</a>
       <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Productos</a>
     </nav>
     <div class="me"><a href="/miembros/" style="display:block;margin-bottom:10px;color:#FFD100">Ver área de miembros →</a><span id="meEmail"></span><button id="bPass">Cambiar contraseña</button><button id="bOut">Cerrar sesión</button></div>
@@ -190,6 +191,7 @@ td .s{color:var(--muted);font-size:12px}
           <div><label class="f" for="fDesde">Desde</label><input class="in" id="fDesde" type="date"></div>
           <div><label class="f" for="fHasta">Hasta</label><input class="in" id="fHasta" type="date"></div>
           <div><label class="f" for="fProd">Producto</label><select class="in" id="fProd"><option value="">Todos los productos</option></select></div>
+          <div><label class="f" for="fVend">Comercial</label><select class="in" id="fVend"><option value="">Todos</option></select></div>
           <button class="btn pri" id="bFiltrar">Filtrar</button>
         </div>
         <div class="chips" id="fEstados">
@@ -229,6 +231,19 @@ td .s{color:var(--muted);font-size:12px}
       </div>
     </section>
 
+    <!-- ---------- COMERCIALES ---------- -->
+    <section id="sComerciales" class="hidden">
+      <div class="head"><div><h1>Comerciales</h1><div class="sub">Cada comercial tiene su propio enlace en cada página de pago (…/p/pagina?v=codigo). Sus ventas quedan registradas a su nombre.</div></div>
+        <button class="btn yel" id="bNuevoVend">+ Nuevo comercial</button></div>
+      <div class="card" style="margin-bottom:14px"><div class="filters">
+        <div><label class="f" for="vdDesde">Desde</label><input class="in" id="vdDesde" type="date"></div>
+        <div><label class="f" for="vdHasta">Hasta</label><input class="in" id="vdHasta" type="date"></div>
+        <button class="btn pri" id="vdFiltrar">Ver resultados</button></div></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th>Comercial</th><th>Código</th><th style="text-align:right">Ventas aprobadas</th><th style="text-align:right">Facturado</th><th style="text-align:right">Pend. / Rech.</th><th></th></tr></thead>
+        <tbody id="tVend"></tbody></table></div></div>
+    </section>
+
     <!-- ---------- PÁGINAS ---------- -->
     <section id="sPaginas" class="hidden">
       <div class="head"><div><h1>Páginas de pago</h1><div class="sub">Plantilla de checkout: elige el producto y reemplaza las imágenes</div></div>
@@ -251,12 +266,26 @@ td .s{color:var(--muted);font-size:12px}
           <div class="card sec">
             <h3>Configuración</h3>
             <div class="field"><label class="f" for="eSlug">Dirección de la página</label><input class="in" id="eSlug" placeholder="master-rst"><div class="sub" style="margin-top:6px">Solo minúsculas, números y guiones.</div></div>
+            <div class="field"><label class="f" for="eTipo">Tipo de página</label><select class="in" id="eTipo"><option value="curso">Curso / producto digital (da acceso al área de miembros)</option><option value="evento">Evento presencial (envía entradas por correo)</option></select></div>
             <div class="field"><label class="f" for="eProd">Producto principal</label><select class="in" id="eProd"></select></div>
-            <div class="field"><label class="f">Productos adicionales ("Aprovecha y compra")</label><div class="checks" id="eBumps"></div><div class="sub" style="margin-top:6px">Marca los que quieras ofrecer junto al producto principal. Ninguno = no se muestra la sección.</div></div>
+            <div id="eEvento" class="hidden" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px">
+              <div style="font-weight:700;margin-bottom:10px">Datos del evento</div>
+              <div class="field"><label class="f" for="evFecha">Fecha</label><input class="in" id="evFecha" placeholder="Ej: Sábado 14 de marzo de 2027"></div>
+              <div class="field"><label class="f" for="evHora">Hora</label><input class="in" id="evHora" placeholder="Ej: 8:00 a.m. a 5:00 p.m."></div>
+              <div class="field"><label class="f" for="evLugar">Lugar</label><input class="in" id="evLugar" placeholder="Ej: Hotel Estelar, salón principal"></div>
+              <div class="field"><label class="f" for="evDir">Dirección</label><input class="in" id="evDir" placeholder="Ej: Calle 10 # 5-20"></div>
+              <div class="field"><label class="f" for="evCiudad">Ciudad</label><input class="in" id="evCiudad" placeholder="Ej: Pereira"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="field"><label class="f" for="evCupos">Cupos totales</label><input class="in" id="evCupos" type="number" min="1" placeholder="Sin límite"></div>
+                <div class="field"><label class="f" for="evMax">Máx. entradas por compra</label><input class="in" id="evMax" type="number" min="1" max="20" value="10"></div></div>
+              <div class="field" style="margin:0"><label class="f" for="evInfo">Información adicional (se muestra en el checkout y en el correo)</label><textarea class="in" id="evInfo" rows="3" style="height:auto;padding:10px" placeholder="Ej: Incluye refrigerio, almuerzo y certificado."></textarea></div>
+            </div>
+            <div id="eBumpsWrap"><div class="field"><label class="f">Productos adicionales ("Aprovecha y compra")</label><div class="checks" id="eBumps"></div><div class="sub" style="margin-top:6px">Marca los que quieras ofrecer junto al producto principal. Ninguno = no se muestra la sección.</div></div></div>
             <label class="switch"><input type="checkbox" id="ePub">Publicada en retotributario.co</label>
             <div class="url" style="margin-top:14px" id="eUrl"></div>
             <div class="msg" id="eMsg"></div>
           </div>
+          <div class="card sec"><h3>Enlaces por comercial</h3><div id="eVends" class="sub">Guarda la página para ver los enlaces.</div></div>
           <div class="card sec"><h3>Zona de peligro</h3><button class="btn danger" id="eBorrar">Eliminar página</button></div>
         </div>
       </div>
@@ -368,9 +397,10 @@ $('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field"
 function ruta(){
   const h = location.hash.replace('#','') || 'ventas';
   const [vista, arg] = h.split('/');
-  ['sVentas','sProblemas','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
+  ['sVentas','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
   document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ({ editor: 'paginas', curso: 'cursos' }[vista] || vista)));
-  if (vista === 'problemas') { $('sProblemas').classList.remove('hidden'); cargarProblemas(); }
+  if (vista === 'comerciales') { $('sComerciales').classList.remove('hidden'); listarVendedores(); }
+  else if (vista === 'problemas') { $('sProblemas').classList.remove('hidden'); cargarProblemas(); }
   else if (vista === 'paginas') { $('sPaginas').classList.remove('hidden'); listarPaginas(); }
   else if (vista === 'editor') { $('sEditor').classList.remove('hidden'); abrirEditor(arg); }
   else if (vista === 'cursos') { $('sCursos').classList.remove('hidden'); listarCursos(); }
@@ -393,6 +423,9 @@ async function cargarProductos(){
   PRODUCTOS = data || [];
   const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
   $('fProd').innerHTML = '<option value="">Todos los productos</option>' + opts;
+  const vs = await cargarVends(), sel = $('fVend').value;
+  $('fVend').innerHTML = '<option value="">Todos</option><option value="-">Sin comercial (venta directa)</option>' + vs.map((v) => `<option value="${esc(v.codigo)}">${esc(v.nombre)}</option>`).join('');
+  $('fVend').value = sel;
 }
 function listarProductos(){
   $('tProductos').innerHTML = PRODUCTOS.length ? PRODUCTOS.map((p) => `<tr>
@@ -452,9 +485,28 @@ async function listarPaginas(){
     <div class="body"><div class="t">${esc(p.producto?.nombre)}</div>
       <div class="u">${SITIO}/p/${esc(p.slug)}</div>
       <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${cop(p.producto?.precio)}${(p.bump_ids || []).map((id) => PRODUCTOS.find((x) => x.id === id)?.nombre).filter(Boolean).map((n) => ' · + ' + esc(n)).join('')}</span></div>
-      <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a>${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
+      ${p.tipo === 'evento' ? `<div class="u">🎟 Evento presencial${p.evento?.fecha ? ' · ' + esc(p.evento.fecha) : ''}${p.evento?.ciudad ? ' · ' + esc(p.evento.ciudad) : ''}</div>` : ''}
+      <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a>${p.tipo === 'evento' ? `<button class="btn sm" data-asis="${esc(p.slug)}">Asistentes</button>` : ''}${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
     </div></div>`).join('');
   document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Enlace copiado'); });
+  document.querySelectorAll('[data-asis]').forEach((b) => b.onclick = () => verAsistentes(b.dataset.asis));
+}
+async function verAsistentes(slug){
+  const { data, error } = await sb.from('ventas').select('referencia, creado, nombre, email, telefono, vendedor, asistentes').eq('pagina_slug', slug).eq('estado', 'APPROVED').order('creado');
+  if (error) return toast(error.message);
+  const filas = (data || []).flatMap((v) => (v.asistentes || []).map((a) => ({ ...a, comprador: v.nombre, compEmail: v.email, telefono: v.telefono, referencia: v.referencia, vendedor: v.vendedor, creado: v.creado })));
+  modal(`<h2>Asistentes</h2><div class="sub">${esc(slug)} · ${filas.length} entradas vendidas (pagos aprobados)</div>
+    <div style="margin:14px 0"><button class="btn sm" id="asCsv">Exportar CSV</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Asistente</th><th>Código</th><th>Comprador</th></tr></thead><tbody>
+    ${filas.map((a) => `<tr><td><b>${esc(a.nombre)}</b><div class="s">${esc(a.documento)} · ${esc(a.email)}</div></td><td style="font-family:monospace">${esc(a.codigo)}</td><td>${esc(a.comprador)}<div class="s">${esc(a.telefono || '')}${a.vendedor ? ' · comercial: ' + esc(a.vendedor) : ''}</div></td></tr>`).join('') || '<tr><td colspan="3" class="empty">Aún no hay entradas vendidas.</td></tr>'}
+    </tbody></table></div>`, () => {
+    $('asCsv').onclick = () => {
+      const cols = ['nombre','documento','email','codigo','comprador','compEmail','telefono','referencia','vendedor','creado'];
+      const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [cols.join(';'), ...filas.map((f) => cols.map((c) => q(f[c])).join(';'))].join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `asistentes-${slug}.csv`; a.click();
+    };
+  });
 }
 $('bNuevaPag').onclick = () => { location.hash = 'editor/nueva'; };
 
@@ -467,11 +519,28 @@ async function abrirEditor(id){
     if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = error.message; return; }
     ED = data; $('eTitulo').textContent = 'Editar página';
   } else {
-    ED = { id: null, slug: '', producto_id: PRODUCTOS[0]?.id, bump_ids: [], imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
+    ED = { id: null, slug: '', tipo: 'curso', evento: null, producto_id: PRODUCTOS[0]?.id, bump_ids: [], imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
   }
-  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; pintarBumps(); $('ePub').checked = ED.publicada;
+  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; pintarBumps();
+  $('eTipo').value = ED.tipo || 'curso'; const ev = ED.evento || {};
+  $('evFecha').value = ev.fecha || ''; $('evHora').value = ev.hora || ''; $('evLugar').value = ev.lugar || ''; $('evDir').value = ev.direccion || '';
+  $('evCiudad').value = ev.ciudad || ''; $('evCupos').value = ev.cupos || ''; $('evMax').value = ev.max_por_compra || 10; $('evInfo').value = ev.info || '';
+  pintarTipo(); pintarEnlacesVend(); $('ePub').checked = ED.publicada;
   $('eBorrar').classList.toggle('hidden', !ED.id);
   pintarUrl(); pintarSlots();
+}
+function pintarTipo(){ const e = $('eTipo').value === 'evento'; $('eEvento').classList.toggle('hidden', !e); $('eBumpsWrap').classList.toggle('hidden', e); }
+$('eTipo').addEventListener('change', pintarTipo);
+let VENDS = [];
+async function cargarVends(){ const { data } = await sb.from('vendedores').select('*').order('nombre'); VENDS = data || []; return VENDS; }
+async function pintarEnlacesVend(){
+  const s = ED?.slug;
+  if (!ED?.id || !s) { $('eVends').innerHTML = 'Guarda la página para ver los enlaces.'; return; }
+  await cargarVends();
+  const act = VENDS.filter((v) => v.activo);
+  $('eVends').innerHTML = act.length ? act.map((v) => { const u = `${SITIO}/p/${s}?v=${v.codigo}`; return `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span><b style="color:var(--ink)">${esc(v.nombre)}</b><br><span style="font-size:12px">${esc(u)}</span></span><button class="btn sm" data-cpv="${esc(u)}">Copiar</button></div>`; }).join('')
+    : 'Aún no hay comerciales. Créalos en la sección <a href="#comerciales">Comerciales</a>.';
+  document.querySelectorAll('[data-cpv]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.cpv); toast('Enlace copiado'); });
 }
 function pintarBumps(){
   const sel = new Set(ED.bump_ids?.length ? ED.bump_ids : (ED.bump_id ? [ED.bump_id] : []));
@@ -507,11 +576,18 @@ function pintarSlots(){
   document.querySelectorAll('[data-quitar]').forEach((b) => b.onclick = () => { delete ED.imagenes[b.dataset.quitar]; pintarSlots(); });
 }
 $('eGuardar').onclick = async () => {
-  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, bump_ids: [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value), imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
+  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, tipo: $('eTipo').value, bump_ids: [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value), imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
   $('eMsg').className = 'msg';
   if (!/^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$/.test(fila.slug)) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Dirección inválida: usa minúsculas, números y guiones.'; return; }
   if (!fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Primero crea un producto.'; return; }
   fila.bump_ids = fila.bump_ids.filter((id) => id !== fila.producto_id);
+  if (fila.tipo === 'evento') {
+    const cupos = parseInt($('evCupos').value, 10), max = parseInt($('evMax').value, 10);
+    fila.evento = { fecha: $('evFecha').value.trim(), hora: $('evHora').value.trim(), lugar: $('evLugar').value.trim(), direccion: $('evDir').value.trim(),
+      ciudad: $('evCiudad').value.trim(), info: $('evInfo').value.trim(), cupos: cupos > 0 ? cupos : null, max_por_compra: Math.min(20, max > 0 ? max : 10) };
+    if (!fila.evento.fecha || !fila.evento.lugar) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Para un evento escribe al menos la fecha y el lugar.'; return; }
+    fila.bump_ids = [];
+  }
   fila.bump_id = fila.bump_ids[0] || null; // compatibilidad
   $('eGuardar').disabled = true;
   const q = ED.id ? sb.from('paginas').update(fila).eq('id', ED.id).select().single() : sb.from('paginas').insert(fila).select().single();
@@ -521,7 +597,7 @@ $('eGuardar').onclick = async () => {
   ED = data; $('eMsg').className = 'msg ok';
   $('eMsg').textContent = ED.publicada ? 'Guardado y publicado. Los cambios se ven en la página en máximo 1 minuto.' : 'Guardado como borrador (no visible al público).';
   if (location.hash !== '#editor/' + ED.id) history.replaceState(null, '', '#editor/' + ED.id);
-  $('eTitulo').textContent = 'Editar página'; $('eBorrar').classList.remove('hidden'); pintarUrl();
+  $('eTitulo').textContent = 'Editar página'; $('eBorrar').classList.remove('hidden'); pintarUrl(); pintarEnlacesVend();
 };
 $('eBorrar').onclick = async () => {
   if (!confirm('¿Eliminar esta página de pago? El enlace dejará de funcionar. Las ventas registradas no se borran.')) return;
@@ -685,6 +761,51 @@ function editarLeccion(m, l){
   });
 }
 
+// ---------------- Comerciales ----------------
+const codigoDe = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+async function listarVendedores(){
+  $('tVend').innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
+  const d = $('vdDesde').value, h = $('vdHasta').value;
+  const { data, error } = await sb.rpc('resumen_vendedores', { p_desde: d ? new Date(d + 'T00:00:00-05:00').toISOString() : null, p_hasta: h ? new Date(new Date(h + 'T00:00:00-05:00').getTime() + 86400000).toISOString() : null });
+  if (error) { $('tVend').innerHTML = `<tr><td colspan="6" class="empty">${esc(error.message)}</td></tr>`; return; }
+  await cargarVends();
+  $('tVend').innerHTML = (data || []).length ? data.map((v) => `<tr>
+    <td><b>${esc(v.nombre)}</b>${v.activo ? '' : ' <span class="badge b-VOIDED">Inactivo</span>'}</td><td style="font-family:monospace">${esc(v.codigo)}</td>
+    <td class="num">${(+v.aprobadas).toLocaleString('es-CO')}</td><td class="num">${cop(v.facturado)}</td><td class="num">${v.pendientes} / ${v.rechazadas}</td>
+    <td style="text-align:right;white-space:nowrap"><a class="btn sm" href="#ventas" data-vver="${esc(v.codigo)}">Ver ventas</a> <button class="btn sm" data-ved="${esc(v.codigo)}">Editar</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">Aún no hay comerciales. Crea el primero.</td></tr>';
+  document.querySelectorAll('[data-ved]').forEach((b) => b.onclick = () => editarVendedor(VENDS.find((x) => x.codigo === b.dataset.ved)));
+  document.querySelectorAll('[data-vver]').forEach((b) => b.onclick = () => { setTimeout(() => { $('fVend').value = b.dataset.vver; cargarVentas(true); }, 50); });
+}
+$('vdFiltrar').onclick = listarVendedores;
+$('bNuevoVend').onclick = () => editarVendedor(null);
+function editarVendedor(v){
+  modal(`<h2>${v ? 'Editar comercial' : 'Nuevo comercial'}</h2>
+    <div style="margin-top:18px">
+      <div class="field"><label class="f">Nombre</label><input class="in" id="vnN" value="${esc(v?.nombre)}" placeholder="Ej: Carlos Pérez"></div>
+      <div class="field"><label class="f">Código (va en el enlace)</label><input class="in" id="vnC" value="${esc(v?.codigo)}" placeholder="carlos" ${v ? 'disabled' : ''}>
+        <div class="sub" style="margin-top:6px">${v ? 'El código no se puede cambiar porque ya está en los enlaces compartidos.' : 'Solo minúsculas, números y guiones. Ej: …/p/master-rst?v=carlos'}</div></div>
+      <div class="field"><label class="f">Teléfono (opcional)</label><input class="in" id="vnT" value="${esc(v?.telefono)}"></div>
+      <label class="switch" style="margin-bottom:16px"><input type="checkbox" id="vnA" ${!v || v.activo ? 'checked' : ''}>Activo (sus enlaces registran ventas)</label>
+      <button class="btn pri" id="vnG">Guardar</button><div class="msg" id="vnM"></div></div>`, () => {
+    if (!v) $('vnN').addEventListener('input', () => { if (!$('vnC').dataset.tocado) $('vnC').value = codigoDe($('vnN').value); });
+    $('vnC').addEventListener('input', (e) => { e.target.dataset.tocado = '1'; e.target.value = codigoDe(e.target.value); });
+    $('vnG').onclick = async () => {
+      const fila = { nombre: $('vnN').value.trim(), telefono: $('vnT').value.trim() || null, activo: $('vnA').checked };
+      if (!fila.nombre) { $('vnM').className = 'msg err'; $('vnM').textContent = 'Escribe el nombre.'; return; }
+      let r;
+      if (v) r = await sb.from('vendedores').update(fila).eq('id', v.id);
+      else {
+        const codigo = codigoDe($('vnC').value);
+        if (codigo.length < 2) { $('vnM').className = 'msg err'; $('vnM').textContent = 'El código debe tener al menos 2 caracteres.'; return; }
+        r = await sb.from('vendedores').insert({ ...fila, codigo });
+      }
+      if (r.error) { $('vnM').className = 'msg err'; $('vnM').textContent = /duplicate|unique/i.test(r.error.message) ? 'Ya existe un comercial con ese código.' : r.error.message; return; }
+      cerrar(); toast('Comercial guardado'); listarVendedores();
+    };
+  });
+}
+
 // ---------------- Pagos con problema ----------------
 const PROBLEMA = { DECLINED: 'Rechazado por el banco', ERROR: 'Error en el pago', VOIDED: 'Anulado', REVISAR: 'Revisar monto', PENDIENTE: 'Pendiente sin confirmar', SIN_COBRO: 'No se pudo cobrar' };
 const SEGUIM = { pendiente: ['Por contactar', 'b-PENDING'], contactado: ['Contactado', 'b-REFUNDED'], resuelto: ['Resuelto', 'b-APPROVED'], descartado: ['Descartado', 'b-VOIDED'] };
@@ -757,6 +878,7 @@ function leerFiltros(){
     hasta: h ? new Date(new Date(h + 'T00:00:00-05:00').getTime() + 86400000).toISOString() : null,
     estados: estados.length ? estados : null,
     producto: $('fProd').value || null,
+    vendedor: $('fVend').value || null,
   };
 }
 document.querySelectorAll('#fEstados .chip').forEach((c) => c.addEventListener('change', () => { c.classList.toggle('on', c.querySelector('input').checked); cargarVentas(true); }));
@@ -771,6 +893,7 @@ function consulta(f, sel = '*', conteo = false){
   if (f.hasta) q = q.lt('creado', f.hasta);
   if (f.estados) q = q.in('estado', f.estados);
   if (f.producto) q = q.contains('items', [{ id: f.producto }]);
+  if (f.vendedor) q = f.vendedor === '-' ? q.is('vendedor', null) : q.eq('vendedor', f.vendedor);
   if (f.q) q = q.or(`nombre.ilike.%${f.q}%,email.ilike.%${f.q}%,documento.ilike.%${f.q}%`);
   return q;
 }
@@ -780,7 +903,7 @@ async function cargarVentas(reset){
   $('tVentas').innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
   const [lista, res] = await Promise.all([
     consulta(f, '*', true).range(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA - 1),
-    sb.rpc('resumen_ventas', { p_desde: f.desde, p_hasta: f.hasta, p_estados: f.estados, p_producto: f.producto, p_q: f.q }),
+    sb.rpc('resumen_ventas', { p_desde: f.desde, p_hasta: f.hasta, p_estados: f.estados, p_producto: f.producto, p_q: f.q, p_vendedor: f.vendedor }),
   ]);
   if (lista.error) { $('tVentas').innerHTML = `<tr><td colspan="6" class="empty">${esc(lista.error.message)}</td></tr>`; return; }
   const r = res.data || {};
@@ -790,7 +913,7 @@ async function cargarVentas(reset){
   const filas = lista.data, total = lista.count || 0;
   $('tVentas').innerHTML = filas.length ? filas.map((v) => `<tr class="row" data-id="${v.id}">
     <td>${fecha(v.creado)}<div class="s">${esc(v.referencia)}</div></td>
-    <td><b>${esc(v.nombre)}</b><div class="s">${esc(v.email)}</div></td>
+    <td><b>${esc(v.nombre)}</b><div class="s">${esc(v.email)}</div>${v.vendedor ? `<div class="s">👤 ${esc(VENDS.find((x) => x.codigo === v.vendedor)?.nombre || v.vendedor)}</div>` : ''}</td>
     <td>${(v.items || []).map((i) => esc(i.nombre)).join('<br>')}${v.cupon ? `<div class="s">Cupón ${esc(v.cupon)}</div>` : ''}</td>
     <td>${METODO[v.metodo] || esc(v.metodo || '—')}${v.cuotas > 1 ? `<div class="s">${v.cuotas} cuotas</div>` : ''}</td>
     <td><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span></td>
@@ -850,6 +973,8 @@ function detalleVenta(v){
       <dt>Documento</dt><dd>${esc(v.tipo_doc)} ${esc(v.documento)}</dd>
       <dt>Teléfono</dt><dd>${esc(v.telefono)} ${v.telefono ? `<a href="https://wa.me/57${esc(v.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</dd>
       <dt>Página</dt><dd>${esc(v.pagina_slug)}</dd>
+      <dt>Comercial</dt><dd>${v.vendedor ? esc(VENDS.find((x) => x.codigo === v.vendedor)?.nombre || v.vendedor) : 'Venta directa'}</dd>
+      ${(v.asistentes || []).length ? `<dt>Entradas</dt><dd>${v.asistentes.map((a) => `${esc(a.nombre)} · <span style="font-family:monospace">${esc(a.codigo)}</span>`).join('<br>')}</dd>` : ''}
       <dt>Referencia</dt><dd>${esc(v.referencia)}</dd>
       <dt>ID Wompi</dt><dd>${esc(v.wompi_id || '—')}</dd>
     </dl>

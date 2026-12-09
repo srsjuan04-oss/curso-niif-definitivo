@@ -103,13 +103,33 @@ export default async function handler(req, res) {
   let pagina;
   try { pagina = await paginaPublica(slug); } catch (e) { console.error("[pagar] pagina", e.message); }
   if (!pagina) return res.status(404).json({ error: "Esta página de pago no está disponible." });
-  const items = [{ id: pagina.producto.id, nombre: pagina.producto.nombre, precio: pagina.producto.precio }];
+  // Eventos presenciales: varias entradas por compra, con los datos de cada asistente y control de cupos.
+  const esEvento = pagina.tipo === "evento";
+  let cantidad = 1, asistentes = null;
+  if (esEvento) {
+    const ev = pagina.evento || {};
+    const max = Math.min(20, Math.max(1, parseInt(ev.max_por_compra, 10) || 10));
+    cantidad = parseInt(b.cantidad, 10);
+    if (!(cantidad >= 1 && cantidad <= max)) return res.status(422).json({ error: `Puedes comprar entre 1 y ${max} entradas por compra.` });
+    if (ev.disponibles != null && cantidad > ev.disponibles) {
+      return res.status(409).json({ error: ev.disponibles > 0 ? `Solo quedan ${ev.disponibles} cupos disponibles.` : "Lo sentimos, los cupos para este evento están agotados." });
+    }
+    const lista = Array.isArray(b.asistentes) ? b.asistentes.slice(0, cantidad) : [];
+    if (lista.length !== cantidad) return res.status(422).json({ error: "Completa los datos de cada asistente." });
+    asistentes = [];
+    for (const [i, a] of lista.entries()) {
+      const an = String(a?.nombre || "").trim().slice(0, 120), ad = String(a?.documento || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 20), ae = String(a?.email || "").trim().toLowerCase().slice(0, 150);
+      if (an.split(/\s+/).length < 2 || ad.length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ae)) return res.status(422).json({ error: `Revisa los datos del asistente ${i + 1} (nombre completo, documento y email).` });
+      asistentes.push({ nombre: an, documento: ad, email: ae, codigo: "EV-" + crypto.randomBytes(5).toString("hex").toUpperCase().slice(0, 8) });
+    }
+  }
+  const items = [{ id: pagina.producto.id, nombre: pagina.producto.nombre, precio: pagina.producto.precio * cantidad, ...(esEvento ? { cantidad } : {}) }];
   // Adicionales: solo los configurados en esta página; el precio sale de la plataforma, nunca del navegador.
   const ofrecidos = pagina.bumps || (pagina.bump ? [pagina.bump] : []);
   const pedidos = new Set(Array.isArray(b.adicionales) ? b.adicionales.map(String) : (b.comunidad && ofrecidos[0] ? [ofrecidos[0].id] : []));
   for (const x of ofrecidos) if (pedidos.has(x.id)) items.push({ id: x.id, nombre: x.nombre, precio: x.precio, bump: true });
   const cup = cupon(b.cupon);
-  const descuento = cup ? Math.round((pagina.producto.precio * cup.pct) / 100) : 0;
+  const descuento = cup ? Math.round((pagina.producto.precio * cantidad * cup.pct) / 100) : 0;
   const total = items.reduce((s, it) => s + it.precio, 0) - descuento;
   const amount_in_cents = total * 100;
   const currency = "COP";
@@ -140,6 +160,8 @@ export default async function handler(req, res) {
       total, cupon: cup ? cup.codigo : "", items, pagina_slug: slug,
       email, nombre, tipo_doc: tipoDoc, documento, telefono,
       ip, meta: { ...nav, ic_event_id: icId },
+      vendedor: String(b.vendedor || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || null,
+      cantidad, asistentes,
     });
   } catch (e) {
     console.error("[pagar] no se pudo registrar la venta", e.message);
@@ -154,7 +176,7 @@ export default async function handler(req, res) {
   const j = await r.json().catch(() => ({}));
 
   console.log("[pagorst] orden", JSON.stringify({
-    reference, pagina: slug, items: items.map((i) => i.nombre), cupon: cup && cup.codigo, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
+    reference, pagina: slug, items: items.map((i) => i.nombre), cantidad, vendedor: b.vendedor || null, cupon: cup && cup.codigo, total, email, nombre, tipoDoc, documento, telefono, metodo: pm.type,
     wompi: r.ok ? { id: j.data?.id, status: j.data?.status } : j.error,
   }));
 

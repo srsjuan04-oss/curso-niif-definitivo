@@ -49,6 +49,15 @@ img{display:block;max-width:100%}
 .prod::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,209,0,.28),transparent)}
 .prod img{width:96px;height:96px;border-radius:8px;object-fit:cover;flex:0 0 96px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
 .prod>div{position:relative;z-index:1;min-width:0}
+/* evento presencial */
+.ev{border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:-12px 0 24px;background:#fff;display:grid;gap:6px;font-size:13.5px}
+.ev .r{display:flex;gap:10px;align-items:flex-start}.ev .r b{min-width:74px;color:var(--muted);font-weight:600}
+.ev .info{white-space:pre-line;color:var(--muted);border-top:1px solid var(--line-2);padding-top:8px;margin-top:4px}
+.ev .cupos{font-weight:700;color:var(--green-d)}.ev .cupos.ago{color:var(--err)}
+.qty{display:flex;align-items:center;gap:12px;margin-bottom:14px}.qty select{max-width:130px}
+.asis{border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#FCFBF9}
+.asis h3{margin:0 0 10px;font-size:14px}.asis .fld{margin-bottom:10px}
+.yo{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px;cursor:pointer}
 .prod .author{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#111;background:#FFD100;padding:2px 8px;border-radius:99px;margin-bottom:6px}
 .prod h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:19px;line-height:1.2;margin:0 0 8px;color:#fff}
 .prod .pricerow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -173,6 +182,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
             <div class="pricerow"><div class="price" id="headPrice">347.000 COP</div><div class="inst">o <b id="pCuota">12 cuotas de 28.916</b> con tarjeta</div></div>
           </div>
         </div>
+        <div class="ev" id="evBox" style="display:none"></div>
 
         <h2 style="margin-top:0">Datos personales</h2>
         <div class="fld"><label class="l" for="email">Tu email</label><input id="email" type="email" autocomplete="email" placeholder="Informa tu email para recibir la compra"><div class="err">Escribe un email válido.</div></div>
@@ -185,6 +195,12 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
           <div class="fld"><label class="l" for="telefono">Teléfono</label>
             <div class="join"><select disabled aria-label="Indicativo"><option>🇨🇴 +57</option></select><input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="321 1234567"></div>
             <div class="err">Escribe un teléfono válido.</div></div>
+        </div>
+
+        <div id="evAsis" style="display:none">
+          <h2>Entradas</h2>
+          <div class="qty"><label class="l" for="cant" style="margin:0">Cantidad de entradas</label><select id="cant"></select></div>
+          <div id="asis"></div>
         </div>
 
         <h2>Cupón de descuento</h2>
@@ -273,7 +289,9 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 
 <script>
 (function(){
-  var P = 0, CUP = null, BUMPS = [], PRODUCTO = null;
+  var P = 0, CUP = null, BUMPS = [], PRODUCTO = null, EV = null, CANT = 1;
+  var VEND = (new URLSearchParams(location.search).get('v') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  try { if (VEND) sessionStorage.setItem('vend_' + SLUG, VEND); else VEND = sessionStorage.getItem('vend_' + SLUG) || ''; } catch (e) {}
   var IC_ID = 'ic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
@@ -306,6 +324,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     refrescar();
     document.body.classList.remove('cargando');
     PRODUCTO = cfg.producto;
+    if (cfg.tipo === 'evento') pintarEvento(cfg.evento || {});
     if (window.fbq) fbq('track', 'InitiateCheckout', { value: P, currency: 'COP', content_ids: [cfg.producto.id], content_name: cfg.producto.nombre, content_type: 'product', num_items: 1 }, { eventID: IC_ID });
   }).catch(function(){
     document.body.classList.remove('cargando');
@@ -342,10 +361,53 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     }).catch(function(){ bancosCargados = false; $('banco').innerHTML = '<option value="">No se pudieron cargar los bancos</option>'; });
   }
 
+  // ---------- Evento presencial ----------
+  function pintarEvento(ev){
+    EV = ev;
+    var fila = function(k, v){ return v ? '<div class="r"><b>' + k + '</b><span>' + esc(v) + '</span></div>' : ''; };
+    var disp = ev.disponibles;
+    $('evBox').innerHTML = fila('Fecha', ev.fecha) + fila('Hora', ev.hora) + fila('Lugar', ev.lugar) + fila('Dirección', ev.direccion) + fila('Ciudad', ev.ciudad) +
+      (disp != null ? '<div class="r"><b>Cupos</b><span class="cupos' + (disp > 0 ? '' : ' ago') + '">' + (disp > 0 ? (disp <= 20 ? '¡Quedan ' + disp + '!' : 'Disponibles') : 'Agotados') + '</span></div>' : '') +
+      (ev.info ? '<div class="info">' + esc(ev.info) + '</div>' : '');
+    $('evBox').style.display = 'grid';
+    var max = Math.max(1, Math.min(parseInt(ev.max_por_compra, 10) || 10, 20, disp != null ? disp : 20));
+    var o = ''; for (var i = 1; i <= max; i++) o += '<option value="' + i + '">' + i + (i === 1 ? ' entrada' : ' entradas') + '</option>';
+    $('cant').innerHTML = o; $('evAsis').style.display = '';
+    if (disp === 0) { $('pay').disabled = true; $('pay').textContent = 'Cupos agotados'; }
+    pintarAsistentes();
+  }
+  function campo(id, lbl, ph, tipo){ return '<div class="fld"><label class="l" for="' + id + '">' + lbl + '</label><input id="' + id + '"' + (tipo ? ' type="' + tipo + '"' : '') + ' placeholder="' + ph + '"><div class="err">Completa este dato.</div></div>'; }
+  function pintarAsistentes(){
+    var prev = {}; [].forEach.call(document.querySelectorAll('#asis input'), function(i){ prev[i.id] = i.type === 'checkbox' ? i.checked : i.value; });
+    var h = '';
+    for (var i = 1; i <= CANT; i++) {
+      h += '<div class="asis"><h3>Asistente ' + i + '</h3>' +
+        (i === 1 ? '<label class="yo"><input type="checkbox" id="a1yo" checked> Soy yo (usar mis datos personales)</label>' : '') +
+        '<div id="a' + i + 'c"' + (i === 1 ? ' style="display:none"' : '') + '>' + campo('a' + i + 'n', 'Nombre completo', 'Nombre y apellido') +
+        '<div class="row">' + campo('a' + i + 'd', 'Documento', 'Número de documento') + campo('a' + i + 'e', 'Email', 'Email del asistente', 'email') + '</div></div></div>';
+    }
+    $('asis').innerHTML = h;
+    Object.keys(prev).forEach(function(k){ var el = $(k); if (el) { if (el.type === 'checkbox') el.checked = prev[k]; else el.value = prev[k]; } });
+    var yo = $('a1yo'); var t = function(){ $('a1c').style.display = yo.checked ? 'none' : ''; }; yo.onchange = t; t();
+  }
+  $('cant').addEventListener('change', function(){ CANT = +$('cant').value || 1; pintarAsistentes(); refrescar(); });
+  function leerAsistentes(){
+    var ok = true, lista = [];
+    for (var i = 1; i <= CANT; i++) {
+      if (i === 1 && $('a1yo').checked) { lista.push({ nombre: $('nombre').value.trim(), documento: $('documento').value, email: $('email').value.trim() }); continue; }
+      var n = $('a' + i + 'n'), d = $('a' + i + 'd'), e = $('a' + i + 'e');
+      ok = check(n.id, n.value.trim().split(/\s+/).length >= 2) && ok;
+      ok = check(d.id, d.value.replace(/[^0-9A-Za-z]/g, '').length >= 5) && ok;
+      ok = check(e.id, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value.trim())) && ok;
+      lista.push({ nombre: n.value.trim(), documento: d.value, email: e.value.trim() });
+    }
+    return ok ? lista : null;
+  }
+
   // ---------- Totales y cuotas ----------
-  function descuento(){ return CUP ? Math.round(P * CUP.pct / 100) : 0; }
+  function descuento(){ return CUP ? Math.round(P * CANT * CUP.pct / 100) : 0; }
   function elegidos(){ return [].map.call(document.querySelectorAll('[data-bump]:checked'), function(x){ return BUMPS[+x.dataset.bump]; }); }
-  function totalActual(){ return P + elegidos().reduce(function(s, b){ return s + b.precio; }, 0) - descuento(); }
+  function totalActual(){ return P * CANT + elegidos().reduce(function(s, b){ return s + b.precio; }, 0) - descuento(); }
   var VISIBLES = [1, 2, 3, 6, 12], cuotas = 1;
   function pintarCuotas(){
     var t = totalActual(), box = $('inst'), todo = box.dataset.all === '1';
@@ -368,7 +430,9 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     $('total').textContent = cop(totalActual());
     if (CUP) { $('lineaCup').style.display = 'flex'; $('cupCod').textContent = CUP.codigo; $('cupVal').textContent = '- ' + cop(descuento()); }
     else $('lineaCup').style.display = 'none';
-    $('headPrice').textContent = cop(P - descuento());
+    $('headPrice').textContent = cop(P * CANT - descuento());
+    $('dNombre').textContent = (PRODUCTO ? PRODUCTO.nombre : $('dNombre').textContent.replace(/ × \d+$/, '')).replace(/ × \d+$/, '') + (CANT > 1 ? ' × ' + CANT : '');
+    $('dPrecio').textContent = cop(P * CANT);
     pintarCuotas();
   }
   $('bumps').addEventListener('change', refrescar);
@@ -459,6 +523,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     if (metodo === 'NEQUI') ok = check('nequi', /^3\d{9}$/.test($('nequi').value)) && ok;
     if (metodo === 'PSE') ok = check('banco', !!$('banco').value) && ok;
     if (!ok) { setStatus('error', 'Revisa los campos marcados en rojo.'); var bad = document.querySelector('.invalid'); if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    var ASIS = null;
+    if (EV) { ASIS = leerAsistentes(); if (!ASIS) { setStatus('error', 'Completa los datos de cada asistente.'); var bad2 = document.querySelector('.invalid'); if (bad2) bad2.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
     if (!$('acepto').checked) { setStatus('error', 'Debes aceptar los términos y la autorización de datos.'); return; }
 
     busy(true);
@@ -480,6 +546,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
       return fetch('/api/wompi-pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         email: email, nombre: $('nombre').value.trim(), tipoDoc: $('tipoDoc').value, documento: $('documento').value,
         telefono: tel, pagina: SLUG, adicionales: elegidos().map(function(b){ return b.id; }), cupon: CUP ? CUP.codigo : '', metodo: m,
+        vendedor: VEND, cantidad: CANT, asistentes: ASIS,
         px: { event_id: icId, fbp: ck('_fbp'), fbc: ck('_fbc'), url: location.href },
         acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
       }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) { var er = new Error(j.error || 'No se pudo procesar el pago.'); er.registrada = !!j.registrada; throw er; } return j; }); });

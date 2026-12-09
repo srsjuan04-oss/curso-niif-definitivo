@@ -97,6 +97,33 @@ export function correoRecuperar({ nombre, enlace }) {
   };
 }
 
+// Confirmación de evento presencial con las entradas (código por asistente).
+export function correoEvento({ nombre, evento = {}, producto, asistentes = [], referencia }) {
+  const n = esc((nombre || "").split(" ")[0]);
+  const det = [
+    evento.fecha && `<b>Fecha:</b> ${esc(evento.fecha)}`, evento.hora && `<b>Hora:</b> ${esc(evento.hora)}`,
+    evento.lugar && `<b>Lugar:</b> ${esc(evento.lugar)}`, evento.direccion && `<b>Dirección:</b> ${esc(evento.direccion)}`,
+    evento.ciudad && `<b>Ciudad:</b> ${esc(evento.ciudad)}`,
+  ].filter(Boolean).join("<br>");
+  const entradas = asistentes.map((a, i) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #333;color:#fff;font-size:14px">${i + 1}. ${esc(a.nombre)}<br><span style="color:#aaa;font-size:12px">Doc. ${esc(a.documento)}</span></td>
+    <td style="padding:10px 12px;border-bottom:1px solid #333;text-align:right;font-family:Courier,monospace;font-size:17px;color:#FFD100;font-weight:bold">${esc(a.codigo)}</td></tr>`).join("");
+  const mapa = evento.direccion ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([evento.direccion, evento.ciudad].filter(Boolean).join(", "))}` : null;
+  return {
+    subject: `Tus entradas: ${producto}`,
+    html: plantilla({
+      titulo: `¡Te esperamos${n ? ", " + n : ""}!`,
+      cuerpo: `<p>Tu pago fue aprobado. Estas son tus entradas para <b>${esc(producto)}</b>.</p>
+${det ? `<p style="background:#F5F5F2;border-radius:10px;padding:14px 16px;line-height:1.8">${det}</p>` : ""}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#0A0A0A;border-radius:10px;margin:16px 0">${entradas}</table>
+<p style="font-size:14px">Presenta el código de cada asistente y su documento en la entrada. Referencia de compra: <b>${esc(referencia)}</b>.</p>
+${evento.info ? `<p style="font-size:14px;white-space:pre-line">${esc(evento.info)}</p>` : ""}`,
+      boton: mapa ? "Ver ubicación" : null, enlace: mapa,
+    }),
+    text: `Tus entradas para ${producto}\n${[evento.fecha, evento.hora, evento.lugar, evento.direccion, evento.ciudad].filter(Boolean).join(" · ")}\n` +
+      asistentes.map((a) => `${a.nombre} (${a.documento}): ${a.codigo}`).join("\n") + `\nReferencia: ${referencia}`,
+  };
+}
+
 // Tras un pago aprobado: crea la cuenta (si no existe) y envía UN solo correo por venta.
 export async function notificarCompra(referencia) {
   const a = await darAcceso(referencia);
@@ -108,6 +135,23 @@ export async function notificarCompra(referencia) {
     if (v) await eventoMeta({ nombre: "Purchase", eventId: referencia, valor: v.total, ip: v.ip, nav: v.meta || {}, comprador: v, items: v.items || [] });
   } catch (e) { console.error("[meta] purchase", e.message); }
   const productos = (a.items || []).map((i) => i.nombre).join(" + ");
+  if (a.evento) {
+    // Evento presencial: entradas al comprador y a cada asistente con otro email (solo sus entradas).
+    try {
+      const v = await ventaMeta(referencia);
+      const lista = v?.asistentes || [];
+      await enviarCorreo({ to: a.email, ...correoEvento({ nombre: a.nombre, evento: v?.evento || {}, producto: productos, asistentes: lista, referencia }) });
+      const otros = [...new Set(lista.map((x) => x.email).filter((e) => e && e !== a.email))];
+      for (const e of otros) {
+        const suyas = lista.filter((x) => x.email === e);
+        await enviarCorreo({ to: e, ...correoEvento({ nombre: suyas[0].nombre, evento: v?.evento || {}, producto: productos, asistentes: suyas, referencia }) }).catch((err) => console.error("[correo] asistente", err.message));
+      }
+    } catch (e) {
+      await marcarCorreo(referencia, false).catch(() => {});
+      console.error("[correo] evento", referencia, e.message);
+    }
+    return a;
+  }
   const c = a.password
     ? correoBienvenida({ nombre: a.nombre, email: a.email, password: a.password, productos })
     : correoCompraAgregada({ nombre: a.nombre, email: a.email, productos });

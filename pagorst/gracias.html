@@ -50,6 +50,14 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function pintarAcceso(c){
     var a = $('acc'), h;
+    if (c.evento) {
+      var l = c.asistentes || [];
+      a.innerHTML = '<h2>Tus entradas</h2><p>Te enviamos la confirmación con los datos del evento a <b>' + esc(c.email) + '</b> (revisa también spam). Presenta el código y el documento de cada asistente en la entrada.</p>' +
+        '<div class="cr">' + l.map(function(x){ return '<span>' + esc(x.nombre) + '</span><b style="font-family:monospace;letter-spacing:.05em">' + esc(x.codigo) + '</b><button data-c="' + esc(x.codigo) + '">Copiar</button>'; }).join('') + '</div>';
+      a.style.display = 'block';
+      [].forEach.call(a.querySelectorAll('[data-c]'), function(b){ b.onclick = function(){ navigator.clipboard.writeText(b.getAttribute('data-c')); b.textContent = '¡Copiado!'; }; });
+      return;
+    }
     if (c.nuevo) {
       h = '<h2>Tus datos de acceso</h2><p>Con estos datos entras al área de miembros, donde verás tus cursos.</p>' +
         '<div class="cr"><span>Usuario</span><b>' + esc(c.email) + '</b><button data-c="' + esc(c.email) + '">Copiar</button>' +
@@ -69,7 +77,7 @@ a.btn{display:inline-block;margin-top:22px;background:#FFD100;color:#0A0A0A;text
     if (g) return pintarAcceso(JSON.parse(g));
     (function intento(n){
       fetch('/api/acceso?id=' + encodeURIComponent(txid) + '&ref=' + encodeURIComponent(REF)).then(function(r){ return r.json(); }).then(function(c){
-        if (c && c.porCorreo) { var a = $('acc'); a.innerHTML = '<h2>Revisa tu correo</h2><p>Te enviamos tus datos de acceso al área de miembros al email de la compra (revisa también spam).</p><a class="btn" href="' + CURSOS + '">Ir a mis cursos →</a>'; a.style.display = 'block'; return; }
+        if (c && c.porCorreo) { var a = $('acc'); a.innerHTML = '<h2>Revisa tu correo</h2><p>Te enviamos la confirmación de tu compra al email que registraste (revisa también spam).</p>'; a.style.display = 'block'; return; }
         if (c && c.ok) { sessionStorage.setItem(k, JSON.stringify(c)); pintarAcceso(c); }
         else if (n < 4) setTimeout(function(){ intento(n + 1); }, 2500);
       }).catch(function(){ if (n < 4) setTimeout(function(){ intento(n + 1); }, 2500); });
