@@ -3,7 +3,7 @@
 // POST → valida comprador, calcula total en el servidor, firma y crea la transacción en Wompi.
 // Los datos de la tarjeta NUNCA pasan por aquí: llegan solo como token de Wompi.
 import crypto from "node:crypto";
-import { paginaPublica, crearVenta, actualizarVenta, intentosTarjeta } from "./_supabase.js";
+import { paginaPublica, crearVenta, actualizarVenta, intentosTarjeta, productosComprados } from "./_supabase.js";
 import { eventoMeta, datosNavegador, ipDe, leerCuerpo } from "./_meta.js";
 
 const MAX_INTENTOS_TARJETA = 5; // pagos con tarjeta no aprobados por IP / email / documento en 24 h
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
   const telefono = String(b.telefono || "").replace(/\D/g, "");
   const pm = b.metodo || {};
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || nombre.length < 3 || documento.length < 5 || telefono.length < 7) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || nombre.split(/\s+/).length < 2 || documento.length < 5 || telefono.length < 7 || telefono.length > 12) {
     return res.status(422).json({ error: "Revisa tus datos personales." });
   }
   if (!b.acceptance_token || !b.accept_personal_auth) {
@@ -128,6 +128,21 @@ export default async function handler(req, res) {
   const ofrecidos = pagina.bumps || (pagina.bump ? [pagina.bump] : []);
   const pedidos = new Set(Array.isArray(b.adicionales) ? b.adicionales.map(String) : (b.comunidad && ofrecidos[0] ? [ofrecidos[0].id] : []));
   for (const x of ofrecidos) if (pedidos.has(x.id)) items.push({ id: x.id, nombre: x.nombre, precio: x.precio, bump: true });
+  // Evita comprar dos veces el mismo curso con el mismo email (los eventos sí permiten comprar más entradas).
+  if (!esEvento) {
+    let ya = [];
+    try { ya = await productosComprados(email, items.map((i) => i.id)); } catch (e) { console.error("[pagar] duplicado", e.message); }
+    if (ya.length) {
+      const nombres = items.filter((i) => ya.includes(i.id)).map((i) => i.nombre);
+      const principal = ya.includes(pagina.producto.id);
+      return res.status(409).json({
+        codigo: "YA_COMPRADO", noRegistrar: true,
+        error: principal
+          ? `Ya compraste "${pagina.producto.nombre}" con el correo ${email}. Ingresa a tus cursos en plataforma.retotributario.co con ese correo; si olvidaste la contraseña, usa "¿Olvidaste tu contraseña?".`
+          : `Ya tienes ${nombres.map((n) => `"${n}"`).join(" y ")} con el correo ${email}. Quítalo de la compra para continuar.`,
+      });
+    }
+  }
   const cup = cupon(b.cupon);
   const descuento = cup ? Math.round((pagina.producto.precio * cantidad * cup.pct) / 100) : 0;
   const total = items.reduce((s, it) => s + it.precio, 0) - descuento;

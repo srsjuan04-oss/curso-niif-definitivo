@@ -87,6 +87,9 @@ input[type=checkbox],input[type=radio]{width:auto;height:auto;padding:0;border:0
 @media(min-width:560px){.row{grid-template-columns:1fr 1fr}}
 .join{display:flex}.join>:first-child{flex:0 0 90px;border-radius:6px 0 0 6px;border-right:0;font-size:12.5px}.join>:last-child{flex:1;min-width:0;border-radius:0 6px 6px 0}
 .err{display:none;color:var(--err);font-size:12px;margin-top:4px}
+.fld .l::after{content:" *";color:var(--err);font-weight:700}
+.fld .l.opc::after{content:""}
+.nota-ob{font-size:12px;color:var(--muted);margin:-6px 0 14px}.nota-ob b{color:var(--err)}
 .invalid input,.invalid select{border-color:var(--err)}.invalid .err{display:block}
 
 /* cupón */
@@ -190,15 +193,16 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         <div class="ev" id="evBox" style="display:none"></div>
 
         <h2 style="margin-top:0">Datos personales</h2>
-        <div class="fld"><label class="l" for="email">Tu email</label><input id="email" type="email" autocomplete="email" placeholder="Informa tu email para recibir la compra"><div class="err">Escribe un email válido.</div></div>
-        <div class="fld"><label class="l" for="email2">Confirma tu email</label><input id="email2" type="email" autocomplete="off" placeholder="Introduce nuevamente tu email"><div class="err">Los emails no coinciden.</div></div>
-        <div class="fld"><label class="l" for="nombre">Tu nombre completo</label><input id="nombre" autocomplete="name" placeholder="Introduce tu nombre completo"><div class="err">Escribe tu nombre completo.</div></div>
+        <p class="nota-ob">Los campos con <b>*</b> son obligatorios.</p>
+        <div class="fld"><label class="l" for="email">Tu email</label><input id="email" required aria-required="true" type="email" autocomplete="email" placeholder="Informa tu email para recibir la compra"><div class="err">Escribe un email válido.</div></div>
+        <div class="fld"><label class="l" for="email2">Confirma tu email</label><input id="email2" required aria-required="true" type="email" autocomplete="off" placeholder="Introduce nuevamente tu email"><div class="err">Los emails no coinciden.</div></div>
+        <div class="fld"><label class="l" for="nombre">Tu nombre completo</label><input id="nombre" required aria-required="true" autocomplete="name" placeholder="Introduce tu nombre completo"><div class="err">Escribe tu nombre completo.</div></div>
         <div class="row">
           <div class="fld"><label class="l" for="documento">Doc. de identidad</label>
-            <div class="join"><select id="tipoDoc" aria-label="Tipo de documento"><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="NIT">NIT</option><option value="PP">Pasaporte</option><option value="TI">Tarjeta de identidad</option></select><input id="documento" inputmode="numeric" placeholder="Documento de identidad"></div>
+            <div class="join"><select id="tipoDoc" aria-label="Tipo de documento"><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="NIT">NIT</option><option value="PP">Pasaporte</option><option value="TI">Tarjeta de identidad</option></select><input id="documento" required aria-required="true" inputmode="numeric" placeholder="Documento de identidad"></div>
             <div class="err">Escribe tu número de documento.</div></div>
           <div class="fld"><label class="l" for="telefono">Teléfono</label>
-            <div class="join"><select disabled aria-label="Indicativo"><option>🇨🇴 +57</option></select><input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="321 1234567"></div>
+            <div class="join"><select disabled aria-label="Indicativo"><option>🇨🇴 +57</option></select><input id="telefono" required aria-required="true" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="321 1234567"></div>
             <div class="err">Escribe un teléfono válido.</div></div>
         </div>
 
@@ -219,12 +223,12 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         <div class="pm on" data-m="CARD">
           <label class="pm-h"><input type="radio" name="pm" value="CARD" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/></svg>Débito / Crédito</label>
           <div class="pm-b">
-            <div class="fld"><label class="l" for="cnum">Número de la tarjeta</label><div class="cardin"><input id="cnum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23"><span class="brand" id="cbrand"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></div><div class="err">Número de tarjeta inválido.</div></div>
+            <div class="fld"><label class="l" for="cnum">Número de la tarjeta</label><div class="cardin"><input id="cnum" required aria-required="true" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23"><span class="brand" id="cbrand"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></div><div class="err">Número de tarjeta inválido.</div></div>
             <div class="row">
-              <div class="fld"><label class="l" for="cexp">Fecha de vencimiento</label><input id="cexp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"><div class="err">Fecha inválida.</div></div>
-              <div class="fld"><label class="l" for="ccvc">CVV</label><input id="ccvc" inputmode="numeric" autocomplete="cc-csc" placeholder="Cód. de 3 o 4 dígitos" maxlength="4"><div class="err">CVV inválido.</div></div>
+              <div class="fld"><label class="l" for="cexp">Fecha de vencimiento</label><input id="cexp" required aria-required="true" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"><div class="err">Fecha inválida.</div></div>
+              <div class="fld"><label class="l" for="ccvc">CVV</label><input id="ccvc" required aria-required="true" inputmode="numeric" autocomplete="cc-csc" placeholder="Cód. de 3 o 4 dígitos" maxlength="4"><div class="err">CVV inválido.</div></div>
             </div>
-            <div class="fld"><label class="l" for="cname">Nombre del titular</label><input id="cname" autocomplete="cc-name" placeholder="Introduce el nombre impreso en la tarjeta"><div class="err">Escribe el nombre de la tarjeta.</div></div>
+            <div class="fld"><label class="l" for="cname">Nombre del titular</label><input id="cname" required aria-required="true" autocomplete="cc-name" placeholder="Introduce el nombre impreso en la tarjeta"><div class="err">Escribe el nombre de la tarjeta.</div></div>
             <div class="inst-t">Opciones de pago en cuotas</div>
             <div class="inst" id="inst"></div>
             <p class="note">Las cuotas las difiere tu banco; puede aplicar intereses según tu tarjeta.</p>
@@ -233,7 +237,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         <div class="pm" data-m="NEQUI">
           <label class="pm-h"><input type="radio" name="pm" value="NEQUI"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h4.2l5.6 9V4H19v16h-4.2L9.2 11v9H5z"/></svg>Nequi</label>
           <div class="pm-b">
-            <div class="fld"><label class="l" for="nequi">Celular Nequi</label><input id="nequi" type="tel" inputmode="numeric" placeholder="3001234567" maxlength="10"><div class="err">10 dígitos, empieza en 3.</div></div>
+            <div class="fld"><label class="l" for="nequi">Celular Nequi</label><input id="nequi" required aria-required="true" type="tel" inputmode="numeric" placeholder="3001234567" maxlength="10"><div class="err">10 dígitos, empieza en 3.</div></div>
             <p class="hint">Te llegará una notificación en la app Nequi. Acéptala y esta página se actualizará sola.</p>
           </div>
         </div>
@@ -241,8 +245,8 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
           <label class="pm-h"><input type="radio" name="pm" value="PSE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l9-6 9 6M5.5 10v8M18.5 10v8M10 10v8M14 10v8M3 20.5h18"/></svg>PSE</label>
           <div class="pm-b">
             <div class="row">
-              <div class="fld"><label class="l" for="ptipo">Tipo de persona</label><select id="ptipo"><option value="0">Natural</option><option value="1">Jurídica</option></select></div>
-              <div class="fld"><label class="l" for="banco">Banco</label><select id="banco"><option value="">Cargando bancos…</option></select><div class="err">Selecciona tu banco.</div></div>
+              <div class="fld"><label class="l opc" for="ptipo">Tipo de persona</label><select id="ptipo"><option value="0">Natural</option><option value="1">Jurídica</option></select></div>
+              <div class="fld"><label class="l" for="banco">Banco</label><select id="banco" required aria-required="true"><option value="">Cargando bancos…</option></select><div class="err">Selecciona tu banco.</div></div>
             </div>
             <p class="hint">Te llevaremos a la página de tu banco para completar el pago.</p>
           </div>
@@ -520,6 +524,22 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     $(id).addEventListener('input', function(){ if (id !== 'documento' || $('tipoDoc').value !== 'PP') this.value = this.value.replace(/\D/g,''); });
   });
 
+  // Validación en vivo: marca en rojo al salir del campo y quita la marca al corregirlo.
+  var REGLAS = {
+    email: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+    email2: function(v){ return v.trim() !== '' && v.trim().toLowerCase() === $('email').value.trim().toLowerCase(); },
+    nombre: function(v){ return v.trim().split(/\s+/).length >= 2; },
+    documento: function(v){ return v.replace(/[^0-9A-Za-z]/g, '').length >= 5; },
+    telefono: function(v){ var d = v.replace(/\D/g, ''); return d.length >= 7 && d.length <= 12; },
+    nequi: function(v){ return /^3\d{9}$/.test(v); },
+    cname: function(v){ return v.trim().length >= 3; },
+    ccvc: function(v){ return /^\d{3,4}$/.test(v); }
+  };
+  Object.keys(REGLAS).forEach(function(id){
+    var el = $(id); if (!el) return;
+    el.addEventListener('blur', function(){ if (el.value !== '' || id === 'email2') check(id, REGLAS[id](el.value)); });
+    el.addEventListener('input', function(){ var f = el.closest('.fld'); if (f && f.classList.contains('invalid') && REGLAS[id](el.value)) f.classList.remove('invalid'); });
+  });
   function check(id, ok){ var f = $(id).closest('.fld'); if (f) f.classList.toggle('invalid', !ok); return ok; }
   function luhn(n){ var s = 0, alt = false; for (var i = n.length - 1; i >= 0; i--) { var d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return s % 10 === 0; }
   function setStatus(kind, html){ var s = $('status'); s.className = 'status ' + (kind || ''); s.innerHTML = html || ''; }
@@ -598,7 +618,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
         vendedor: VEND, cantidad: CANT, asistentes: ASIS,
         px: { event_id: icId, fbp: ck('_fbp'), fbc: ck('_fbc'), url: location.href },
         acceptance_token: ACC.a.acceptance_token, accept_personal_auth: ACC.p.acceptance_token
-      }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) { var er = new Error(j.error || 'No se pudo procesar el pago.'); er.registrada = !!j.registrada; throw er; } return j; }); });
+      }) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) { var er = new Error(j.error || 'No se pudo procesar el pago.'); er.registrada = !!(j.registrada || j.noRegistrar); throw er; } return j; }); });
     }).then(function(tx){
       try { sessionStorage.setItem('ref_' + tx.id, tx.reference); sessionStorage.setItem('rst_ultima_ref', tx.reference); sessionStorage.setItem('rst_checkout', location.pathname); } catch (e) {}
       seguir(tx.id);

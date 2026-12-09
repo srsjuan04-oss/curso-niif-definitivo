@@ -41,3 +41,5 @@ export const mostrarCredencial = (referencia) => rpc("srv_mostrar_credencial", {
 export const marcarCorreo = (referencia, enviado = true) => rpc("srv_marcar_correo", { p_secret: SECRET, p_referencia: referencia, p_enviado: enviado });
 export const crearRecuperacion = (email, tokenHash) => rpc("srv_crear_recuperacion", { p_secret: SECRET, p_email: email, p_token_hash: tokenHash });
 export const usarRecuperacion = (tokenHash, password) => rpc("srv_usar_recuperacion", { p_secret: SECRET, p_token_hash: tokenHash, p_password: password });
+
+export const productosComprados = (email, ids) => rpc("srv_productos_comprados", { p_secret: SECRET, p_email: email, p_productos: ids });
