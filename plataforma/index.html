@@ -276,7 +276,7 @@ td .s{color:var(--muted);font-size:12px}
               <div class="field"><label class="f" for="evDir">Dirección</label><input class="in" id="evDir" placeholder="Ej: Calle 10 # 5-20"></div>
               <div class="field"><label class="f" for="evCiudad">Ciudad</label><input class="in" id="evCiudad" placeholder="Ej: Pereira"></div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                <div class="field"><label class="f" for="evCupos">Cupos totales</label><input class="in" id="evCupos" type="number" min="1" placeholder="Sin límite"></div>
+                <div class="field"><label class="f" for="evCupos">Cupos de esta página</label><input class="in" id="evCupos" type="number" min="1" placeholder="Sin límite"><div class="sub" id="evCuposNota" style="margin-top:4px"></div></div>
                 <div class="field"><label class="f" for="evMax">Máx. entradas por compra</label><input class="in" id="evMax" type="number" min="1" max="20" value="10"></div></div>
               <div class="field" style="margin:0"><label class="f" for="evInfo">Información adicional (se muestra en el checkout y en el correo)</label><textarea class="in" id="evInfo" rows="3" style="height:auto;padding:10px" placeholder="Ej: Incluye refrigerio, almuerzo y certificado."></textarea></div>
             </div>
@@ -430,7 +430,7 @@ async function cargarProductos(){
 function listarProductos(){
   $('tProductos').innerHTML = PRODUCTOS.length ? PRODUCTOS.map((p) => `<tr>
     <td style="width:56px">${p.imagen ? `<img src="${esc(p.imagen)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">` : ''}</td>
-    <td><b>${esc(p.nombre)}</b></td><td class="num">${cop(p.precio)}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
+    <td><b>${esc(p.nombre)}</b>${p.presencial ? `<div class="sub">🎟 Presencial · ${p.entradas ? p.entradas + ' entradas' : 'sin límite de entradas'}</div>` : ''}</td><td class="num">${cop(p.precio)}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
     <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-links="${p.id}">🔗 Enlaces de pago</button> <button class="btn sm" data-edit="${p.id}">Editar</button></td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Aún no hay productos.</td></tr>';
   document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => editarProducto(PRODUCTOS.find((p) => p.id === b.dataset.edit)));
@@ -476,12 +476,22 @@ function editarProducto(p){
     <div class="field"><label class="f">Nombre</label><input class="in" id="pNom" value="${esc(p?.nombre)}"></div>
     <div class="two"><div class="field"><label class="f">Precio (COP)</label><input class="in" id="pPre" inputmode="numeric" value="${p?.precio ?? ''}"></div>
     <div class="field"><label class="f">Precio antes (opcional, tachado)</label><input class="in" id="pAnt" inputmode="numeric" value="${p?.precio_antes ?? ''}"></div></div>
+    <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pPres" ${p?.presencial ? 'checked' : ''}> Producto presencial (evento con entradas)</label></div>
+    <div id="pPresBox" style="${p?.presencial ? '' : 'display:none'}">
+      <div class="field"><label class="f">Número de entradas disponibles</label><input class="in" id="pEnt" inputmode="numeric" placeholder="Ej: 176" value="${p?.entradas ?? ''}">
+        <div class="sub" style="margin-top:4px">Es el cupo total del producto: se descuenta de todas sus páginas y enlaces de comerciales. Al agotarse, el checkout no deja pagar.</div>
+        <div class="sub" id="pEntUso" style="margin-top:6px"></div></div>
+    </div>
     <div class="field"><label class="f">Imagen (cuadrada, 600 × 600)</label>
       <div class="slot"><div class="pv" id="pPv" style="${p?.imagen ? `background-image:url('${esc(p.imagen)}')` : ''}">${p?.imagen ? '' : 'Sin imagen'}</div>
       <div class="acts"><label class="btn sm">Subir imagen<input type="file" id="pFile" accept="image/png,image/jpeg,image/webp" hidden></label></div></div></div>
     <button class="btn pri" id="pGuardar">Guardar producto</button><div class="msg" id="pMsg"></div></div>
     ${p ? `<h3 style="font-size:15px;margin:28px 0 10px">🔗 Enlaces de pago</h3><div id="lkBox"><span class="spin"></span></div>` : ''}`, () => {
     if (p) htmlEnlaces(p).then((h) => { if ($('lkBox')) { $('lkBox').innerHTML = h; activarCopias(); } });
+    $('pPres').onchange = () => { $('pPresBox').style.display = $('pPres').checked ? '' : 'none'; };
+    if (p?.presencial) sb.rpc('entradas_producto', { p_producto: p.id }).then(({ data: u }) => {
+      if (u && $('pEntUso')) $('pEntUso').innerHTML = `Vendidas: <b>${u.vendidas}</b>${u.total ? ` · Disponibles: <b>${Math.max(0, u.total - u.ocupadas)}</b>` : ''}${u.ocupadas > u.vendidas ? ` · En proceso de pago: ${u.ocupadas - u.vendidas}` : ''}`;
+    });
     let imagen = p?.imagen || null;
     $('pFile').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -490,7 +500,9 @@ function editarProducto(p){
       catch (err) { $('pPv').textContent = 'Error: ' + err.message; }
     };
     $('pGuardar').onclick = async () => {
-      const fila = { nombre: $('pNom').value.trim(), precio: parseInt($('pPre').value.replace(/\D/g,''), 10), precio_antes: parseInt($('pAnt').value.replace(/\D/g,''), 10) || null, imagen };
+      const presencial = $('pPres').checked, entradas = presencial ? (parseInt($('pEnt').value.replace(/\D/g,''), 10) || null) : null;
+      if (presencial && !entradas) { $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Indica el número de entradas del producto presencial.'; return; }
+      const fila = { nombre: $('pNom').value.trim(), precio: parseInt($('pPre').value.replace(/\D/g,''), 10), precio_antes: parseInt($('pAnt').value.replace(/\D/g,''), 10) || null, imagen, presencial, entradas };
       if (fila.nombre.length < 2 || !(fila.precio >= 1500)) { $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Nombre y precio (mínimo $1.500) son obligatorios.'; return; }
       const q = p ? sb.from('productos').update(fila).eq('id', p.id) : sb.from('productos').insert(fila);
       const { error } = await q;
@@ -565,7 +577,13 @@ async function abrirEditor(id){
   $('eBorrar').classList.toggle('hidden', !ED.id);
   pintarUrl(); pintarSlots();
 }
-function pintarTipo(){ const e = $('eTipo').value === 'evento'; $('eEvento').classList.toggle('hidden', !e); $('eBumpsWrap').classList.toggle('hidden', e); }
+function pintarTipo(){
+  const e = $('eTipo').value === 'evento'; $('eEvento').classList.toggle('hidden', !e); $('eBumpsWrap').classList.toggle('hidden', e);
+  const pr = PRODUCTOS.find((x) => x.id === $('eProd').value);
+  const usaProd = !!(pr?.presencial && pr.entradas);
+  $('evCupos').disabled = usaProd;
+  $('evCuposNota').textContent = usaProd ? `Se usan las ${pr.entradas} entradas del producto (compartidas entre todas sus páginas).` : '';
+}
 $('eTipo').addEventListener('change', pintarTipo);
 let VENDS = [];
 async function cargarVends(){ const { data } = await sb.from('vendedores').select('*').order('nombre'); VENDS = data || []; return VENDS; }
@@ -582,6 +600,7 @@ function pintarBumps(){
   const sel = new Set(ED.bump_ids?.length ? ED.bump_ids : (ED.bump_id ? [ED.bump_id] : []));
   $('eBumps').innerHTML = PRODUCTOS.map((p) => `<label${p.id === $('eProd').value ? ' style="opacity:.45"' : ''}><input type="checkbox" value="${p.id}" ${sel.has(p.id) && p.id !== $('eProd').value ? 'checked' : ''} ${p.id === $('eProd').value ? 'disabled' : ''}>${esc(p.nombre)} — ${cop(p.precio)}</label>`).join('') || '<span class="sub">Primero crea un producto.</span>';
 }
+$('eProd').addEventListener('change', () => { const pr = PRODUCTOS.find((x) => x.id === $('eProd').value); if (pr?.presencial) $('eTipo').value = 'evento'; pintarTipo(); });
 $('eProd').addEventListener('change', () => { ED.bump_ids = [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value); ED.bump_id = null; pintarBumps(); });
 function pintarUrl(){
   const s = $('eSlug').value.trim();
