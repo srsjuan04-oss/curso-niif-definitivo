@@ -137,7 +137,7 @@ td .s{color:var(--muted);font-size:12px}
 .lrow .lt{flex:1;min-width:0}
 .lrow .lt small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ico{width:30px;height:30px;padding:0;justify-content:center}
-.bnr{aspect-ratio:3/1;border-radius:10px;background:#EFEEE9 center/cover no-repeat;display:grid;place-items:center;color:#A3A29B;font-size:12px;margin-bottom:8px}
+.bnr{aspect-ratio:2/1;border-radius:10px;background:#EFEEE9 center/cover no-repeat;display:grid;place-items:center;color:#A3A29B;font-size:12px;margin-bottom:8px}
 .checks{display:flex;flex-direction:column;gap:8px}
 .checks label{display:flex;gap:8px;align-items:center;font-size:13px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
@@ -277,7 +277,7 @@ td .s{color:var(--muted);font-size:12px}
           <div class="card sec">
             <h3>Banner del curso</h3>
             <div class="bnr" id="cBnr">Sin banner</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm">Subir banner (1600 × 530)<input type="file" id="cFile" accept="image/png,image/jpeg,image/webp" hidden></label><button class="btn sm" id="cBnrUrl">Pegar URL</button><button class="btn sm danger" id="cBnrQuitar">Quitar</button></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm">Subir banner (1600 × 800)<input type="file" id="cFile" accept="image/png,image/jpeg,image/webp" hidden></label><button class="btn sm" id="cBnrUrl">Pegar URL</button><button class="btn sm danger" id="cBnrQuitar">Quitar</button></div>
           </div>
           <div class="card sec">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Temario: módulos y lecciones</h3><button class="btn sm yel" id="cNuevoMod">+ Módulo</button></div>
@@ -605,7 +605,7 @@ function pintarTemario(){
     <div class="mh"><input class="in" value="${esc(m.titulo)}" data-mt="${m.id}" style="height:34px">
       <button class="btn sm ico" data-mmov="${m.id}" data-d="-1" ${mi === 0 ? 'disabled' : ''}>↑</button><button class="btn sm ico" data-mmov="${m.id}" data-d="1" ${mi === CU.modulos.length - 1 ? 'disabled' : ''}>↓</button>
       <button class="btn sm danger ico" data-mdel="${m.id}" title="Eliminar módulo">✕</button></div>
-    ${m.lecciones.map((l, li) => `<div class="lrow"><div class="lt"><b>${li + 1}. ${esc(l.titulo)}</b><small>${l.vimeo ? '▶ ' + esc(l.vimeo) : 'Sin video'}</small></div>
+    ${m.lecciones.map((l, li) => `<div class="lrow"><div class="lt"><b>${li + 1}. ${esc(l.titulo)}</b><small>${l.vimeo ? '▶ ' + esc(l.vimeo) : 'Sin video'}${l.material ? ' · 📁 Material' : ''}</small></div>
       <button class="btn sm ico" data-lmov="${l.id}" data-m="${m.id}" data-d="-1" ${li === 0 ? 'disabled' : ''}>${flecha(-1)}</button><button class="btn sm ico" data-lmov="${l.id}" data-m="${m.id}" data-d="1" ${li === m.lecciones.length - 1 ? 'disabled' : ''}>${flecha(1)}</button>
       <button class="btn sm" data-led="${l.id}" data-m="${m.id}">Editar</button></div>`).join('')}
     <div class="lrow"><button class="btn sm" data-lnew="${m.id}">+ Lección</button></div></div>`).join('');
@@ -659,13 +659,16 @@ function editarLeccion(m, l){
       <div class="field"><label class="f">Video de Vimeo (enlace o número)</label><input class="in" id="lV" placeholder="https://vimeo.com/123456789" value="${esc(l?.vimeo)}">
         <div class="sub" style="margin-top:6px">En Vimeo, en la configuración del video → Privacidad, permite insertarlo solo en <b>plataforma.retotributario.co</b>. Para videos no listados pega el enlace completo (incluye el código después del número).</div>
         <div id="lThumb" style="margin-top:10px"></div></div>
-      <div class="field"><label class="f">Descripción / material de apoyo</label><textarea class="in" id="lD" rows="6" style="height:auto;padding:10px">${esc(l?.descripcion)}</textarea></div>
+      <div class="field"><label class="f">Material de apoyo (enlace de Google Drive u otro)</label><input class="in" id="lMat" placeholder="https://drive.google.com/…" value="${esc(l?.material)}">
+        <div class="sub" style="margin-top:6px">Aparece como botón debajo del video. En Drive, comparte la carpeta como <b>"Cualquier persona con el enlace: lector"</b>.</div></div>
+      <div class="field"><label class="f">Descripción</label><textarea class="in" id="lD" rows="6" style="height:auto;padding:10px">${esc(l?.descripcion)}</textarea></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="lG">Guardar lección</button>${l ? '<button class="btn danger" id="lB">Eliminar</button>' : ''}</div>
       <div class="msg" id="lM"></div></div>`, () => {
     let tt; const verMini = () => { clearTimeout(tt); tt = setTimeout(() => miniaturaVimeo($('lV').value, $('lThumb')), 400); };
     $('lV').addEventListener('input', verMini); verMini();
     $('lG').onclick = async () => {
-      const fila = { titulo: $('lT').value.trim(), vimeo: $('lV').value.trim() || null, descripcion: $('lD').value.trim() || null };
+      const fila = { titulo: $('lT').value.trim(), vimeo: $('lV').value.trim() || null, material: $('lMat').value.trim() || null, descripcion: $('lD').value.trim() || null };
+      if (fila.material && !/^https:\/\/\S+$/.test(fila.material)) { $('lM').className = 'msg err'; $('lM').textContent = 'El enlace del material debe empezar por https://'; return; }
       if (!fila.titulo) { $('lM').className = 'msg err'; $('lM').textContent = 'Escribe el título.'; return; }
       if (fila.vimeo && !/vimeo\.com\/|^\d{5,}$/.test(fila.vimeo)) { $('lM').className = 'msg err'; $('lM').textContent = 'Pega un enlace de Vimeo o el número del video.'; return; }
       const q = l ? sb.from('lecciones').update(fila).eq('id', l.id).select().single() : sb.from('lecciones').insert({ ...fila, modulo_id: m.id, orden: m.lecciones.length + 1 }).select().single();
@@ -796,6 +799,44 @@ async function cargarVentas(reset){
   $('pPrev').disabled = pagina === 0; $('pNext').disabled = (pagina + 1) * POR_PAGINA >= total;
   document.querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => detalleVenta(filas.find((v) => v.id === tr.dataset.id)));
 }
+// ---------- Reembolsos ----------
+const reembolsado = (v) => (v.reembolso?.historial || []).filter((r) => ['APPROVED', 'PENDING', 'MANUAL'].includes(r.estado)).reduce((s, r) => s + (+r.monto || 0), 0);
+const reembolsable = (v) => Math.max(0, (v.total || 0) - reembolsado(v));
+const REEMB = { APPROVED: ['Reembolsado por Wompi', 'b-APPROVED'], PENDING: ['En proceso en Wompi', 'b-PENDING'], MANUAL: ['Devuelto manualmente', 'b-REFUNDED'] };
+function historialReembolsos(v){
+  const h = v.reembolso?.historial || [];
+  if (!h.length) return '';
+  return `<h3 style="font-size:14px;margin:24px 0 10px">Reembolsos</h3>` + h.map((r) => {
+    const e = REEMB[r.estado] || ['Falló: ' + (r.error || r.estado), 'b-DECLINED'];
+    return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px">
+      <span><span class="badge ${e[1]}">${esc(e[0])}</span> ${esc(r.motivo || '')}<div class="sub">${r.fecha ? fecha(r.fecha) : ''} · ${esc(r.por || '')}</div></span><b>${cop(r.monto)}</b></div>`;
+  }).join('');
+}
+function formReembolso(v){
+  const max = reembolsable(v), tarjeta = v.metodo === 'CARD';
+  $('vReembForm').innerHTML = `<div class="card sec" style="margin-top:18px;border-color:var(--err)">
+    <h3 style="margin-top:0">Reembolsar a ${esc(v.nombre)}</h3>
+    <div class="field"><label class="f">Monto a devolver (COP)</label><input class="in" id="rmMonto" type="number" min="1" max="${max}" value="${max}"><div class="sub" style="margin-top:4px">Máximo ${cop(max)}${reembolsado(v) ? ` (ya se devolvieron ${cop(reembolsado(v))})` : ''}.</div></div>
+    <div class="field"><label class="f">Motivo</label><input class="in" id="rmMotivo" value="Solicitud de devolución del cliente" maxlength="200"></div>
+    <div class="field"><label class="f">¿Cómo se devuelve el dinero?</label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:6px"><input type="radio" name="rmModo" value="wompi" checked> <span><b>Automático con Wompi</b><br><span class="sub">Wompi devuelve el dinero al medio de pago${tarjeta ? '' : ` (${esc(METODO[v.metodo] || v.metodo)}: si Wompi no lo permite para este medio, te avisamos y puedes hacerlo manual)`}.</span></span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="radio" name="rmModo" value="manual"> <span><b>Ya lo devolví por fuera</b><br><span class="sub">Transferencia o panel de Wompi. Solo queda registrado aquí.</span></span></label></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="rmQuitar" checked> Quitar el acceso a los cursos de esta compra</label>
+    <button class="btn danger" id="rmGo">Confirmar reembolso</button><div class="msg" id="rmMsg"></div></div>`;
+  $('rmGo').onclick = async () => {
+    const monto = Math.round(+$('rmMonto').value), manual = document.querySelector('[name=rmModo]:checked').value === 'manual', quitar = $('rmQuitar').checked;
+    if (!(monto >= 1 && monto <= max)) { $('rmMsg').className = 'msg err'; $('rmMsg').textContent = `El monto debe estar entre 1 y ${cop(max)}.`; return; }
+    if (!confirm(`${manual ? 'Registrar devolución manual' : 'Devolver con Wompi'} de ${cop(monto)} a ${v.nombre}?${quitar ? '\nPerderá el acceso a los cursos de esta compra.' : ''}\n\nEsta acción no se puede deshacer.`)) return;
+    $('rmGo').disabled = true; $('rmMsg').className = 'msg'; $('rmMsg').innerHTML = '<span class="spin"></span> Procesando…';
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/reembolsar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ venta_id: v.id, monto, motivo: $('rmMotivo').value.trim(), quitar_acceso: quitar, manual }) }).then((x) => x.json()).catch(() => ({ error: 'Sin respuesta del servidor.' }));
+    $('rmGo').disabled = false;
+    if (!r.ok) { $('rmMsg').className = 'msg err'; $('rmMsg').textContent = (r.error || 'No se pudo reembolsar.') + (manual ? '' : ' Puedes devolverlo por fuera y elegir "Ya lo devolví por fuera".'); return; }
+    cerrar(); toast(r.estado === 'PENDING' ? 'Reembolso en proceso en Wompi' : r.estado === 'MANUAL' ? 'Devolución registrada' : 'Reembolso aprobado por Wompi'); cargarVentas();
+  };
+  $('vReembForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function detalleVenta(v){
   modal(`<h2>${esc(v.nombre)}</h2><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span>
     <dl class="dl">
@@ -815,11 +856,12 @@ function detalleVenta(v){
     <h3 style="font-size:14px;margin:24px 0 10px">Acceso al área de miembros</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="vClave">Enviar nueva contraseña por email</button>
-      ${v.estado === 'APPROVED' ? '<button class="btn danger" id="vReemb">Marcar como reembolsada</button>' : ''}
+      ${['APPROVED', 'REFUNDED'].includes(v.estado) && v.wompi_id && reembolsable(v) > 0 ? '<button class="btn danger" id="vReemb">Reembolsar pago</button>' : ''}
       ${v.estado === 'REFUNDED' ? '<button class="btn" id="vReact">Reactivar (aprobada)</button>' : ''}
     </div>
     <div class="msg" id="vMsg"></div>
-    <p class="sub" style="margin-top:14px">Marcar como reembolsada quita el acceso a los cursos de esta compra. El dinero se devuelve desde el panel de Wompi (anulación) o por transferencia.</p>`, () => {
+    ${historialReembolsos(v)}
+    <div id="vReembForm"></div>`, () => {
     $('vClave').onclick = async () => {
       if (!confirm(`¿Generar una nueva contraseña temporal para ${v.email} y enviársela por email? La anterior dejará de funcionar.`)) return;
       $('vClave').disabled = true;
@@ -835,7 +877,7 @@ function detalleVenta(v){
       if (error) { $('vMsg').className = 'msg err'; $('vMsg').textContent = error.message; return; }
       cerrar(); toast(estado === 'REFUNDED' ? 'Venta reembolsada: acceso retirado' : 'Venta reactivada'); cargarVentas();
     };
-    if ($('vReemb')) $('vReemb').onclick = () => cambiar('REFUNDED', `¿Marcar como reembolsada la compra de ${v.nombre}? Perderá el acceso a los cursos de esta compra.`);
+    if ($('vReemb')) $('vReemb').onclick = () => formReembolso(v);
     if ($('vReact')) $('vReact').onclick = () => cambiar('APPROVED', '¿Reactivar esta compra? El alumno recupera el acceso.');
   });
 }

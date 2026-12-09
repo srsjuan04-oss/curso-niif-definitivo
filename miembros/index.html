@@ -48,7 +48,11 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .cc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .cc:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(0,0,0,.35)}
-.cc .im{aspect-ratio:2/1;background:#1a1a1a center/cover no-repeat}
+.cc .im{aspect-ratio:2/1;background:#1a1a1a center/cover no-repeat;border-bottom:1px solid var(--line)}
+.mat{display:flex;align-items:center;gap:12px;background:#FFF8D6;border:1px solid #F1DE7A;border-radius:12px;padding:12px 16px;margin-top:14px;text-decoration:none}
+.mat b{display:block;font-size:14.5px}.mat span{font-size:12.5px;color:var(--muted)}
+.mat .ic{font-size:22px}.mat .go{margin-left:auto;font-weight:700;font-size:13px;white-space:nowrap}
+.mat:hover{background:#FFF2B3}
 .cc .bd{padding:16px}
 .cc h3{margin:0 0 10px;font-size:16px}
 .bar{height:6px;background:#EEEDE8;border-radius:99px;overflow:hidden}
@@ -58,7 +62,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 
 /* curso */
 .banner{border-radius:14px;overflow:hidden;background:#1a1a1a;margin-bottom:20px}
-.banner img{display:block;width:100%;max-height:340px;object-fit:cover}
+.banner img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;background:#1a1a1a}
 .banner .tt{padding:16px 20px;color:#fff}
 .banner .tt h1{margin:0;font-size:22px}
 .banner .tt p{margin:6px 0 0;color:#BDBDB6;font-size:14px}
@@ -211,7 +215,7 @@ async function arrancar(){
 }
 async function cargar(){
   const [c, p] = await Promise.all([
-    sb.from('cursos').select('id, titulo, descripcion, banner, orden, modulos(id, titulo, orden, lecciones(id, titulo, vimeo, descripcion, orden))').eq('publicado', true).order('orden').order('creado'),
+    sb.from('cursos').select('id, titulo, descripcion, banner, orden, modulos(id, titulo, orden, lecciones(id, titulo, vimeo, material, descripcion, orden))').eq('publicado', true).order('orden').order('creado'),
     sb.from('progreso').select('leccion_id'),
   ]);
   CURSOS = (c.data || []).map((x) => ({ ...x, modulos: (x.modulos || []).sort((a, b) => a.orden - b.orden).map((m) => ({ ...m, lecciones: (m.lecciones || []).sort((a, b) => a.orden - b.orden) })) }));
@@ -271,7 +275,7 @@ function misCursos(){
 async function vistaPrevia(id, lecId){
   if (!PREV || PREV.id !== id) {
     $('main').innerHTML = '<div class="vacio"><span class="spin"></span></div>';
-    const { data, error } = await sb.from('cursos').select('id, titulo, descripcion, banner, publicado, modulos(id, titulo, orden, lecciones(id, titulo, vimeo, descripcion, orden))').eq('id', id).single();
+    const { data, error } = await sb.from('cursos').select('id, titulo, descripcion, banner, publicado, modulos(id, titulo, orden, lecciones(id, titulo, vimeo, material, descripcion, orden))').eq('id', id).single();
     if (error || !data) { $('main').innerHTML = `<div class="vacio">No se pudo cargar la vista previa${error ? ': ' + esc(error.message) : ''}.</div>`; return; }
     data.modulos = (data.modulos || []).sort((a, b) => a.orden - b.orden).map((m) => ({ ...m, lecciones: (m.lecciones || []).sort((a, b) => a.orden - b.orden) }));
     PREV = data;
@@ -290,6 +294,7 @@ function verCurso(id, lecId, prev){
     <div class="curso">
       <div>${lec ? `
         <div class="player">${src ? `<iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen title="${esc(lec.titulo)}"></iframe>` : '<div class="nov">Esta lección no tiene video</div>'}</div>
+        ${/^https:\/\//.test(lec.material || '') ? `<a class="mat" href="${esc(lec.material)}" target="_blank" rel="noopener noreferrer"><span class="ic">📁</span><span><b>Material de apoyo</b><span>Documentos y recursos de esta lección</span></span><span class="go">Abrir →</span></a>` : ''}
         <div class="lec"><h2>${esc(lec.titulo)}</h2>${lec.descripcion ? `<div class="desc">${esc(lec.descripcion)}</div>` : ''}
           <div class="acts">
             ${ant ? `<a class="btn" href="#${base}/${c.id}/${ant.id}">← Anterior</a>` : ''}
