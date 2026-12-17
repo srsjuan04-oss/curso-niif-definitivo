@@ -64,9 +64,9 @@ label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 .lnk-dev{background:none;border:0;padding:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
 .etq{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#F1F0EC}
 .etq.ok{background:#E3F4EA;color:var(--ok)}.etq.pend{background:#FFF6CC;color:#7A5B00}.etq.no{background:#FBE7E7;color:var(--err)}
-.mod{position:fixed;inset:0;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:20px;z-index:50}
-.mod .box{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:24px}
-.mod textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid #D4D3CC;border-radius:8px;font:inherit;resize:vertical}
+.ventana{position:fixed;inset:0;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.ventana .box{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:24px}
+.ventana textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid #D4D3CC;border-radius:8px;font:inherit;resize:vertical}
 .vacio{background:#fff;border:1px solid var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
 
 /* curso */
@@ -297,7 +297,7 @@ async function misCompras(){
   window.scrollTo(0, 0);
 }
 function pedirDevolucion(c){
-  const d = document.createElement('div'); d.className = 'mod';
+  const d = document.createElement('div'); d.className = 'ventana';
   d.innerHTML = `<div class="box"><h2 style="margin:0 0 6px;font-size:20px">Solicitar devolución</h2>
     <p class="s" style="color:var(--muted);margin:0 0 14px">${esc(c.productos)} · ${copf(c.total)}</p>
     <label class="f" for="dMot">¿Por qué quieres la devolución?</label>
