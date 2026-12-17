@@ -2,7 +2,7 @@
 // POST { accion, ... }  Authorization: Bearer <sesión del admin en Supabase>
 //   conectar  { email, token, pais } → valida las credenciales con GET /company y las guarda (el token no vuelve al navegador)
 //   probar                         → vuelve a consultar la empresa con las credenciales guardadas
-//   catalogo                       → ítems y numeraciones de Alegra para asociar productos
+//   catalogo                       → ítems, numeraciones e impuestos de Alegra
 //   facturar  { referencia }       → crea (o reintenta) el borrador de factura de una venta aprobada
 import { rpc } from "./_supabase.js";
 import { leerCuerpo } from "./_meta.js";
@@ -70,7 +70,13 @@ export default async function handler(req, res) {
           .filter((x) => x.status !== "inactive")
           .map((x) => ({ id: String(x.id), nombre: x.name || x.prefix || `Numeración ${x.id}`, prefijo: x.prefix || "", electronica: !!x.isElectronic }));
       } catch (e) { console.error("[alegra] numeraciones", e.message); }
-      return res.status(200).json({ ok: true, items, numeraciones });
+      let impuestos = [];
+      try {
+        const t = await alegra(cred, "/taxes?limit=30");
+        impuestos = (Array.isArray(t) ? t : []).filter((x) => x.status !== "inactive")
+          .map((x) => ({ id: String(x.id), nombre: `${x.name || x.type || "Impuesto"} ${x.percentage ?? ""}%`.trim() }));
+      } catch (e) { console.error("[alegra] impuestos", e.message); }
+      return res.status(200).json({ ok: true, items, numeraciones, impuestos });
     }
 
     if (b.accion === "facturar") {

@@ -370,8 +370,8 @@ td .s{color:var(--muted);font-size:12px}
           </div>
 
           <div class="card sec" id="alProdsBox">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">Productos ↔ ítems de Alegra</h3><button class="btn sm" id="alRecargar">Recargar ítems de Alegra</button></div>
-            <div class="sub" style="margin-bottom:12px">Cada producto de la plataforma se factura con el ítem de Alegra que elijas (de él se toman los impuestos y la cuenta contable). El precio de la factura se ajusta para que el total sea igual a lo que pagó el cliente.</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">Productos ↔ ítems de Alegra <span class="sub" style="font-weight:500">(automático)</span></h3><button class="btn sm" id="alRecargar">Recargar ítems de Alegra</button></div>
+            <div class="sub" style="margin-bottom:12px">No tienes que hacer nada aquí: con la primera venta de cada producto se usa el ítem de Alegra con el mismo nombre o, si no existe, se crea como servicio con el impuesto elegido a la derecha, y queda asociado. Solo cámbialo si quieres usar otro ítem. El precio del borrador se ajusta para que el total sea igual a lo que pagó el cliente.</div>
             <div class="tablewrap"><table><thead><tr><th>Producto en la plataforma</th><th>Ítem en Alegra</th></tr></thead><tbody id="alProds"><tr><td colspan="2" class="empty">Conecta Alegra para ver tus ítems.</td></tr></tbody></table></div>
           </div>
 
@@ -384,6 +384,8 @@ td .s{color:var(--muted);font-size:12px}
           <div class="card sec">
             <h3>Facturación automática</h3>
             <label class="switch" style="margin-bottom:14px"><input type="checkbox" id="alActivo">Crear borrador al aprobarse cada pago</label>
+            <div class="field"><label class="f" for="alImp">Impuesto de los ítems que se creen solos</label><select class="in" id="alImp"><option value="">Sin impuesto</option></select>
+              <div class="sub" style="margin-top:4px">Solo aplica a ítems nuevos. Los que ya existen en Alegra conservan su impuesto.</div></div>
             <div class="field"><label class="f" for="alNum">Numeración de la factura</label><select class="in" id="alNum"><option value="">La predeterminada de Alegra</option></select></div>
             <div class="field"><label class="f">Páginas de pago que se facturan</label><div class="checks" id="alPags"></div><div class="sub" style="margin-top:6px">Ninguna marcada = todas las páginas.</div></div>
             <div style="font-weight:700;margin:18px 0 10px">Datos para clientes nuevos</div>
@@ -1229,6 +1231,8 @@ async function cargarCatalogo(){
   const num = AL.config?.numeracion || '';
   $('alNum').innerHTML = '<option value="">La predeterminada de Alegra</option>' + r.numeraciones.map((n) => `<option value="${esc(n.id)}">${esc(n.nombre)}${n.prefijo ? ' (' + esc(n.prefijo) + ')' : ''}${n.electronica ? ' · electrónica' : ''}</option>`).join('');
   $('alNum').value = num;
+  $('alImp').innerHTML = '<option value="">Sin impuesto</option>' + (r.impuestos || []).map((t) => `<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join('');
+  $('alImp').value = AL.config?.impuesto || '';
   pintarMapeo();
 }
 function pintarMapeo(){
@@ -1237,9 +1241,8 @@ function pintarMapeo(){
   const mapa = AL.config?.items || {};
   const opts = AL_ITEMS.map((i) => `<option value="${esc(i.id)}">${esc(i.nombre)}${i.referencia ? ' [' + esc(i.referencia) + ']' : ''} · ${esc(i.impuesto)}</option>`).join('');
   $('alProds').innerHTML = PRODUCTOS.map((p) => `<tr><td><b>${esc(p.nombre)}</b><div class="s">${cop(p.precio)}${p.presencial ? ' · 🎟 Presencial' : ''}</div></td>
-    <td><select class="in" data-alp="${p.id}"><option value="">— Sin asociar (no se factura) —</option>${opts}</select></td></tr>`).join('') || '<tr><td colspan="2" class="empty">No hay productos.</td></tr>';
+    <td><select class="in" data-alp="${p.id}"><option value="">Automático (mismo nombre o se crea)</option>${opts}</select></td></tr>`).join('') || '<tr><td colspan="2" class="empty">No hay productos.</td></tr>';
   document.querySelectorAll('[data-alp]').forEach((s) => { s.value = mapa[s.dataset.alp] || ''; });
-  if (!AL_ITEMS.length) $('alProds').insertAdjacentHTML('beforeend', '<tr><td colspan="2" class="sub">Tu cuenta de Alegra no tiene ítems activos. Crea en Alegra un ítem de servicio por producto (con su impuesto) y pulsa "Recargar".</td></tr>');
 }
 async function historialAlegra(){
   const { data } = await sb.from('ventas').select('*').not('factura', 'is', null).order('actualizado', { ascending: false }).limit(15);
@@ -1275,11 +1278,10 @@ $('alRecargar').onclick = () => { if (AL?.conectado) cargarCatalogo(); };
 $('alGuardar').onclick = async () => {
   const items = { ...(AL?.config?.items || {}) };
   document.querySelectorAll('[data-alp]').forEach((s) => { if (s.value) items[s.dataset.alp] = s.value; else delete items[s.dataset.alp]; });
-  const config = { ...(AL?.config || {}), items, numeracion: $('alNum').value || null,
+  const config = { ...(AL?.config || {}), items, numeracion: $('alNum').value || null, impuesto: AL_ITEMS ? ($('alImp').value || null) : (AL?.config?.impuesto || null),
     paginas: [...$('alPags').querySelectorAll('input:checked')].map((i) => i.value),
     ciudad: $('alCiudad').value.trim() || null, departamento: $('alDepto').value.trim() || null, direccion: $('alDir').value.trim() || null, metodo_pago: $('alMetodo').value.trim() || null };
   const activo = $('alActivo').checked;
-  if (activo && AL_ITEMS && !Object.keys(items).length) { $('alCfgMsg').className = 'msg err'; $('alCfgMsg').textContent = 'Asocia al menos un producto con un ítem de Alegra.'; return; }
   const { error } = await sb.rpc('admin_alegra_config', { p_activo: activo, p_config: config });
   $('alCfgMsg').className = 'msg ' + (error ? 'err' : 'ok');
   $('alCfgMsg').textContent = error ? error.message : (activo ? 'Guardado. Cada pago aprobado creará un borrador en Alegra.' : 'Guardado. La facturación automática está pausada.');

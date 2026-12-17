@@ -102,25 +102,65 @@ async function clienteAlegra(cred, v) {
 }
 
 const redondear = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
+const mapear = (producto, item) => rpc("srv_alegra_mapear", { p_secret: SECRET(), p_producto: String(producto), p_item: String(item) });
+const normNombre = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+
+// Ítem de Alegra para un producto de la plataforma. Orden: asociación guardada → ítem con el mismo nombre → ítem nuevo (servicio).
+// Lo que encuentra o crea queda asociado para las siguientes ventas.
+async function itemPara(cred, it, unitario) {
+  const mapa = cred.config?.items || {};
+  if (mapa[it.id]) return String(mapa[it.id]);
+  const nombre = String(it.nombre || "Producto").slice(0, 150);
+
+  const lista = await alegra(cred, `/items?name=${encodeURIComponent(nombre)}&limit=30`).catch(() => []);
+  const ya = (Array.isArray(lista) ? lista : []).find((x) => normNombre(x.name) === normNombre(nombre) && x.status !== "inactive");
+  let id = ya?.id;
+
+  if (!id) {
+    const impId = cred.config?.impuesto || null;
+    let pct = 0;
+    if (impId) {
+      const imp = await alegra(cred, `/taxes/${encodeURIComponent(impId)}`).catch(() => null);
+      pct = parseFloat(imp?.percentage) || 0;
+    }
+    const cuerpo = {
+      name: nombre, type: "service",
+      price: redondear(unitario / (1 + pct / 100), 2),
+      reference: ("RT-" + String(it.id).replace(/-/g, "").slice(0, 12)).toUpperCase(),
+      description: "Creado automáticamente por plataforma.retotributario.co",
+      ...(impId ? { tax: [{ id: String(impId) }] } : {}),
+    };
+    let nuevo;
+    try { nuevo = await alegra(cred, "/items", { method: "POST", body: cuerpo }); }
+    catch (e) {
+      if (e.status !== 400) throw e;
+      const { type, reference, ...sinTipo } = cuerpo; // algunas cuentas no aceptan "type" o la referencia
+      nuevo = await alegra(cred, "/items", { method: "POST", body: sinTipo });
+    }
+    id = nuevo.id;
+    console.log("[alegra] ítem creado", JSON.stringify({ producto: it.nombre, id }));
+  }
+  await mapear(it.id, id).catch((e) => console.error("[alegra] mapear", e.message));
+  mapa[it.id] = String(id);
+  return String(id);
+}
 // Fecha en Colombia (yyyy-mm-dd).
 const hoyCO = (d = new Date()) => new Date(new Date(d).getTime() - 5 * 3600_000).toISOString().slice(0, 10);
 
 // Construye las líneas de la factura: el precio que se envía es la base sin impuestos del ítem de Alegra,
 // para que el total del borrador coincida con lo que pagó el cliente.
 async function lineas(cred, v) {
-  const mapa = cred.config?.items || {};
   const items = v.items || [];
   const bruto = items.reduce((s, i) => s + (+i.precio || 0), 0);
   const descuento = Math.max(0, bruto - (+v.total || 0));
   const out = [];
   for (const [k, it] of items.entries()) {
-    const idAlegra = mapa[it.id];
-    if (!idAlegra) throw new Error(`El producto "${it.nombre}" no está asociado a un ítem de Alegra. Asócialo en Integraciones → Alegra.`);
+    const cantidad = Math.max(1, +it.cantidad || 1);
+    const unitario = (+it.precio || 0) / cantidad;
+    const idAlegra = await itemPara(cred, it, unitario);
     const item = await alegra(cred, `/items/${encodeURIComponent(idAlegra)}`);
     const impuestos = (item.tax || []).filter((t) => t && t.id != null);
     const pct = impuestos.reduce((s, t) => s + (parseFloat(t.percentage) || 0), 0);
-    const cantidad = Math.max(1, +it.cantidad || 1);
-    const unitario = (+it.precio || 0) / cantidad;
     const linea = { id: idAlegra, price: redondear(unitario / (1 + pct / 100), 4), quantity: cantidad, description: it.nombre };
     if (impuestos.length) linea.tax = impuestos.map((t) => ({ id: t.id }));
     if (k === 0 && descuento > 0 && it.precio > 0) linea.discount = redondear((descuento / it.precio) * 100, 4);
