@@ -171,6 +171,7 @@ td .s{color:var(--muted);font-size:12px}
       <a href="#cursos" data-v="cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v6c3 2 9 2 12 0V9"/></svg>Área de miembros</a>
       <a href="#comerciales" data-v="comerciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg>Comerciales</a>
       <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Productos</a>
+      <a href="#integraciones" data-v="integraciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0z"/><path d="M12 16v5"/></svg>Integraciones</a>
     </nav>
     <div class="me"><a href="/miembros/" style="display:block;margin-bottom:10px;color:#FFD100">Ver área de miembros →</a><span id="meEmail"></span><button id="bPass">Cambiar contraseña</button><button id="bOut">Cerrar sesión</button></div>
   </aside>
@@ -347,6 +348,56 @@ td .s{color:var(--muted);font-size:12px}
         <tbody id="tProductos"></tbody>
       </table></div></div>
     </section>
+    <!-- ---------- INTEGRACIONES ---------- -->
+    <section id="sIntegraciones" class="hidden">
+      <div class="head"><div><h1>Integraciones</h1><div class="sub">Conecta la plataforma con otros sistemas</div></div></div>
+      <div class="editor">
+        <div>
+          <div class="card sec">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
+              <h3 style="margin:0">Alegra · Facturación</h3><span class="badge b-PENDING" id="alEstado">No conectado</span></div>
+            <div class="sub" style="margin-bottom:16px">Cuando un pago queda aprobado en Wompi, se crea automáticamente un <b>borrador de factura de venta</b> en Alegra con los datos del comprador. Tú lo revisas y lo emites desde Alegra.</div>
+            <div id="alEmpresa" class="url hidden" style="margin-bottom:14px"></div>
+            <div class="two">
+              <div class="field"><label class="f" for="alPais">País de tu cuenta de Alegra</label><select class="in" id="alPais">
+                <option value="colombia">Colombia</option><option value="mexico">México</option><option value="peru">Perú</option><option value="argentina">Argentina</option><option value="chile">Chile</option><option value="costa rica">Costa Rica</option><option value="republica dominicana">República Dominicana</option><option value="panama">Panamá</option><option value="espana">España</option></select></div>
+              <div class="field"><label class="f" for="alEmail">Correo de tu usuario en Alegra</label><input class="in" id="alEmail" type="email" autocomplete="off" placeholder="facturacion@retotributario.co"></div>
+            </div>
+            <div class="field"><label class="f" for="alToken">Token de la API de Alegra</label><input class="in" id="alToken" type="password" autocomplete="new-password" placeholder="Pega aquí el token">
+              <div class="sub" style="margin-top:6px">En Alegra: <b>Configuración → Integraciones → API – Integraciones con otros sistemas</b>. Copia el correo y el token que aparecen ahí. El token se guarda cifrado en el servidor y no se vuelve a mostrar.</div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="alConectar">Conectar y verificar</button><button class="btn hidden" id="alProbar">Probar conexión</button><button class="btn danger hidden" id="alDesc">Desconectar</button></div>
+            <div class="msg" id="alMsg"></div>
+          </div>
+
+          <div class="card sec" id="alProdsBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">Productos ↔ ítems de Alegra</h3><button class="btn sm" id="alRecargar">Recargar ítems de Alegra</button></div>
+            <div class="sub" style="margin-bottom:12px">Cada producto de la plataforma se factura con el ítem de Alegra que elijas (de él se toman los impuestos y la cuenta contable). El precio de la factura se ajusta para que el total sea igual a lo que pagó el cliente.</div>
+            <div class="tablewrap"><table><thead><tr><th>Producto en la plataforma</th><th>Ítem en Alegra</th></tr></thead><tbody id="alProds"><tr><td colspan="2" class="empty">Conecta Alegra para ver tus ítems.</td></tr></tbody></table></div>
+          </div>
+
+          <div class="card sec">
+            <h3>Últimos borradores</h3>
+            <div class="tablewrap"><table><thead><tr><th>Venta</th><th>Comprador</th><th>Estado</th><th style="text-align:right"></th></tr></thead><tbody id="alHist"></tbody></table></div>
+          </div>
+        </div>
+        <div>
+          <div class="card sec">
+            <h3>Facturación automática</h3>
+            <label class="switch" style="margin-bottom:14px"><input type="checkbox" id="alActivo">Crear borrador al aprobarse cada pago</label>
+            <div class="field"><label class="f" for="alNum">Numeración de la factura</label><select class="in" id="alNum"><option value="">La predeterminada de Alegra</option></select></div>
+            <div class="field"><label class="f">Páginas de pago que se facturan</label><div class="checks" id="alPags"></div><div class="sub" style="margin-top:6px">Ninguna marcada = todas las páginas.</div></div>
+            <div style="font-weight:700;margin:18px 0 10px">Datos para clientes nuevos</div>
+            <div class="sub" style="margin-bottom:10px">El checkout no pide dirección; estos datos se usan al crear el cliente en Alegra (puedes corregirlos en el borrador).</div>
+            <div class="field"><label class="f" for="alCiudad">Ciudad</label><input class="in" id="alCiudad" placeholder="Ej: Pereira"></div>
+            <div class="field"><label class="f" for="alDepto">Departamento</label><input class="in" id="alDepto" placeholder="Ej: Risaralda"></div>
+            <div class="field"><label class="f" for="alDir">Dirección</label><input class="in" id="alDir" placeholder="Ej: No informada"></div>
+            <div class="field"><label class="f" for="alMetodo">Medio de pago (opcional)</label><input class="in" id="alMetodo" placeholder="Vacío = lo eliges al emitir"></div>
+            <button class="btn pri" id="alGuardar" style="width:100%;justify-content:center">Guardar configuración</button>
+            <div class="msg" id="alCfgMsg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -406,7 +457,7 @@ $('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field"
 function ruta(){
   const h = location.hash.replace('#','') || 'ventas';
   const [vista, arg] = h.split('/');
-  ['sVentas','sDevoluciones','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso'].forEach((s) => $(s).classList.add('hidden'));
+  ['sVentas','sDevoluciones','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso','sIntegraciones'].forEach((s) => $(s).classList.add('hidden'));
   document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ({ editor: 'paginas', curso: 'cursos' }[vista] || vista)));
   if (vista === 'comerciales') { $('sComerciales').classList.remove('hidden'); listarVendedores(); }
   else if (vista === 'devoluciones') { $('sDevoluciones').classList.remove('hidden'); cargarDevoluciones(); }
@@ -415,6 +466,7 @@ function ruta(){
   else if (vista === 'editor') { $('sEditor').classList.remove('hidden'); abrirEditor(arg); }
   else if (vista === 'cursos') { $('sCursos').classList.remove('hidden'); listarCursos(); }
   else if (vista === 'curso') { $('sCurso').classList.remove('hidden'); abrirCurso(arg); }
+  else if (vista === 'integraciones') { $('sIntegraciones').classList.remove('hidden'); abrirIntegraciones(); }
   else if (vista === 'productos') { $('sProductos').classList.remove('hidden'); listarProductos(); }
   else { $('sVentas').classList.remove('hidden'); cargarVentas(true); }
 }
@@ -1089,6 +1141,8 @@ function detalleVenta(v){
       ${v.estado === 'REFUNDED' ? '<button class="btn" id="vReact">Reactivar (aprobada)</button>' : ''}
     </div>
     <div class="msg" id="vMsg"></div>
+    ${v.estado === 'APPROVED' ? `<h3 style="font-size:14px;margin:24px 0 10px">Factura en Alegra</h3><div id="vFact">${htmlFactura(v.factura)}</div>
+      ${v.factura?.estado !== 'borrador' ? `<button class="btn sm" id="vFacturar" style="margin-top:8px">${v.factura?.estado === 'error' ? 'Reintentar borrador' : 'Crear borrador en Alegra'}</button>` : ''}<div class="msg" id="vFactMsg"></div>` : ''}
     ${historialReembolsos(v)}
     <div id="vReembForm"></div>`, () => {
     $('vClave').onclick = async () => {
@@ -1107,6 +1161,13 @@ function detalleVenta(v){
       cerrar(); toast(estado === 'REFUNDED' ? 'Venta reembolsada: acceso retirado' : 'Venta reactivada'); cargarVentas();
     };
     if ($('vReemb')) $('vReemb').onclick = () => formReembolso(v);
+    if ($('vFacturar')) $('vFacturar').onclick = async () => {
+      $('vFacturar').disabled = true; $('vFactMsg').className = 'msg'; $('vFactMsg').innerHTML = '<span class="spin"></span> Creando borrador…';
+      const r = await apiAlegra({ accion: 'facturar', referencia: v.referencia });
+      $('vFacturar').disabled = false;
+      if (!r.ok) { $('vFactMsg').className = 'msg err'; $('vFactMsg').textContent = r.error || 'No se pudo crear.'; return; }
+      v.factura = r.factura; $('vFact').innerHTML = htmlFactura(r.factura); $('vFacturar').remove(); $('vFactMsg').className = 'msg ok'; $('vFactMsg').textContent = 'Borrador creado en Alegra.';
+    };
     if ($('vReact')) $('vReact').onclick = () => cambiar('APPROVED', '¿Reactivar esta compra? El alumno recupera el acceso.');
   });
 }
@@ -1123,6 +1184,106 @@ $('bCsv').onclick = async () => {
   const csv = [cols.join(';')].concat(filas.map((v) => cols.map((c) => `"${String(val(v, c) ?? '').replace(/"/g,'""')}"`).join(';'))).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `ventas-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+};
+
+// ---------------- Integraciones: Alegra ----------------
+const ALEGRA_WEB = 'https://app.alegra.com/invoice/view/id/';
+function htmlFactura(f){
+  if (!f) return '<span class="sub">Sin borrador.</span>';
+  if (f.estado === 'borrador') return `<span class="badge b-APPROVED">Borrador creado</span> <a class="sub" href="${ALEGRA_WEB}${esc(f.id)}" target="_blank" rel="noopener">Abrir en Alegra (ID ${esc(f.id)}) →</a>${f.total != null ? `<div class="sub">Total del borrador: ${cop(f.total)}</div>` : ''}`;
+  if (f.estado === 'procesando') return '<span class="badge b-PENDING">Creándose…</span>';
+  return `<span class="badge b-DECLINED">Error</span><div class="sub" style="margin-top:4px">${esc(f.error)}</div>`;
+}
+async function apiAlegra(body){
+  const { data: { session } } = await sb.auth.getSession();
+  return fetch('/api/alegra', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) })
+    .then((x) => x.json()).catch(() => ({ ok: false, error: 'Sin respuesta del servidor.' }));
+}
+let AL = null, AL_ITEMS = null;
+async function abrirIntegraciones(){
+  $('alMsg').textContent = ''; $('alCfgMsg').textContent = '';
+  const { data, error } = await sb.rpc('admin_alegra_estado');
+  if (error) { $('alMsg').className = 'msg err'; $('alMsg').textContent = error.message; return; }
+  AL = data; const c = AL.config || {};
+  $('alEstado').textContent = AL.conectado ? (AL.activo ? 'Conectado · Activo' : 'Conectado · Pausado') : 'No conectado';
+  $('alEstado').className = 'badge ' + (AL.conectado ? (AL.activo ? 'b-APPROVED' : 'b-PENDING') : 'b-VOIDED');
+  $('alPais').value = AL.pais || 'colombia'; $('alEmail').value = AL.email || '';
+  $('alToken').value = ''; $('alToken').placeholder = AL.conectado ? `Token guardado (termina en ${AL.token_fin}). Escribe uno nuevo para cambiarlo` : 'Pega aquí el token';
+  $('alEmpresa').classList.toggle('hidden', !AL.empresa?.nombre);
+  if (AL.empresa?.nombre) $('alEmpresa').innerHTML = `🏢 <b>${esc(AL.empresa.nombre)}</b>${AL.empresa.nit ? ' · NIT ' + esc(AL.empresa.nit) : ''}${AL.conectado_en ? ' · conectada el ' + fecha(AL.conectado_en) : ''}`;
+  $('alProbar').classList.toggle('hidden', !AL.conectado); $('alDesc').classList.toggle('hidden', !AL.conectado);
+  $('alConectar').textContent = AL.conectado ? 'Guardar y verificar' : 'Conectar y verificar';
+  $('alActivo').checked = !!AL.activo; $('alActivo').disabled = !AL.conectado;
+  $('alCiudad').value = c.ciudad || ''; $('alDepto').value = c.departamento || ''; $('alDir').value = c.direccion || ''; $('alMetodo').value = c.metodo_pago || '';
+  const { data: pags } = await sb.from('paginas').select('slug, tipo').order('creado', { ascending: false });
+  const selP = new Set(c.paginas || []);
+  $('alPags').innerHTML = (pags || []).map((g) => `<label><input type="checkbox" value="${esc(g.slug)}" ${selP.has(g.slug) ? 'checked' : ''}>${esc(g.slug)}${g.tipo === 'evento' ? ' · 🎟' : ''}</label>`).join('') || '<span class="sub">No hay páginas.</span>';
+  pintarMapeo(); historialAlegra();
+  if (AL.conectado && !AL_ITEMS) cargarCatalogo();
+}
+async function cargarCatalogo(){
+  $('alProds').innerHTML = '<tr><td colspan="2" class="empty"><span class="spin"></span> Leyendo ítems de Alegra…</td></tr>';
+  const r = await apiAlegra({ accion: 'catalogo' });
+  if (!r.ok) { $('alProds').innerHTML = `<tr><td colspan="2" class="empty">${esc(r.error)}</td></tr>`; return; }
+  AL_ITEMS = r.items;
+  const num = AL.config?.numeracion || '';
+  $('alNum').innerHTML = '<option value="">La predeterminada de Alegra</option>' + r.numeraciones.map((n) => `<option value="${esc(n.id)}">${esc(n.nombre)}${n.prefijo ? ' (' + esc(n.prefijo) + ')' : ''}${n.electronica ? ' · electrónica' : ''}</option>`).join('');
+  $('alNum').value = num;
+  pintarMapeo();
+}
+function pintarMapeo(){
+  if (!AL?.conectado) { $('alProds').innerHTML = '<tr><td colspan="2" class="empty">Conecta Alegra para ver tus ítems.</td></tr>'; return; }
+  if (!AL_ITEMS) return;
+  const mapa = AL.config?.items || {};
+  const opts = AL_ITEMS.map((i) => `<option value="${esc(i.id)}">${esc(i.nombre)}${i.referencia ? ' [' + esc(i.referencia) + ']' : ''} · ${esc(i.impuesto)}</option>`).join('');
+  $('alProds').innerHTML = PRODUCTOS.map((p) => `<tr><td><b>${esc(p.nombre)}</b><div class="s">${cop(p.precio)}${p.presencial ? ' · 🎟 Presencial' : ''}</div></td>
+    <td><select class="in" data-alp="${p.id}"><option value="">— Sin asociar (no se factura) —</option>${opts}</select></td></tr>`).join('') || '<tr><td colspan="2" class="empty">No hay productos.</td></tr>';
+  document.querySelectorAll('[data-alp]').forEach((s) => { s.value = mapa[s.dataset.alp] || ''; });
+  if (!AL_ITEMS.length) $('alProds').insertAdjacentHTML('beforeend', '<tr><td colspan="2" class="sub">Tu cuenta de Alegra no tiene ítems activos. Crea en Alegra un ítem de servicio por producto (con su impuesto) y pulsa "Recargar".</td></tr>');
+}
+async function historialAlegra(){
+  const { data } = await sb.from('ventas').select('*').not('factura', 'is', null).order('actualizado', { ascending: false }).limit(15);
+  const L = data || [];
+  $('alHist').innerHTML = L.length ? L.map((v, i) => `<tr><td>${fecha(v.creado)}<div class="s">${esc(v.referencia)}</div></td><td><b>${esc(v.nombre)}</b><div class="s">${cop(v.total)}</div></td>
+    <td>${htmlFactura(v.factura)}</td><td style="text-align:right"><button class="btn sm" data-alv="${i}">Ver venta</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Aún no hay borradores.</td></tr>';
+  document.querySelectorAll('[data-alv]').forEach((b) => b.onclick = () => detalleVenta(L[+b.dataset.alv]));
+}
+$('alConectar').onclick = async () => {
+  const email = $('alEmail').value.trim(), token = $('alToken').value.trim(), pais = $('alPais').value;
+  $('alMsg').className = 'msg';
+  if (!token && AL?.conectado) { $('alMsg').className = 'msg err'; $('alMsg').textContent = 'Para cambiar el correo o el país, pega también el token.'; return; }
+  if (!email || !token) { $('alMsg').className = 'msg err'; $('alMsg').textContent = 'Escribe el correo y el token de Alegra.'; return; }
+  $('alConectar').disabled = true; $('alMsg').innerHTML = '<span class="spin"></span> Verificando con Alegra…';
+  const r = await apiAlegra({ accion: 'conectar', email, token, pais });
+  $('alConectar').disabled = false;
+  if (!r.ok) { $('alMsg').className = 'msg err'; $('alMsg').textContent = r.error; return; }
+  toast('Alegra conectado: ' + (r.empresa?.nombre || '')); AL_ITEMS = null; abrirIntegraciones();
+};
+$('alProbar').onclick = async () => {
+  $('alMsg').className = 'msg'; $('alMsg').innerHTML = '<span class="spin"></span>';
+  const r = await apiAlegra({ accion: 'probar' });
+  $('alMsg').className = 'msg ' + (r.ok ? 'ok' : 'err'); $('alMsg').textContent = r.ok ? `Conexión correcta con ${r.empresa?.nombre || 'Alegra'}.` : r.error;
+};
+$('alDesc').onclick = async () => {
+  if (!confirm('¿Desconectar Alegra? Se borra el token guardado y se dejan de crear borradores.')) return;
+  const { error } = await sb.rpc('admin_alegra_desconectar');
+  if (error) return toast(error.message);
+  AL_ITEMS = null; toast('Alegra desconectado'); abrirIntegraciones();
+};
+$('alRecargar').onclick = () => { if (AL?.conectado) cargarCatalogo(); };
+$('alGuardar').onclick = async () => {
+  const items = { ...(AL?.config?.items || {}) };
+  document.querySelectorAll('[data-alp]').forEach((s) => { if (s.value) items[s.dataset.alp] = s.value; else delete items[s.dataset.alp]; });
+  const config = { ...(AL?.config || {}), items, numeracion: $('alNum').value || null,
+    paginas: [...$('alPags').querySelectorAll('input:checked')].map((i) => i.value),
+    ciudad: $('alCiudad').value.trim() || null, departamento: $('alDepto').value.trim() || null, direccion: $('alDir').value.trim() || null, metodo_pago: $('alMetodo').value.trim() || null };
+  const activo = $('alActivo').checked;
+  if (activo && AL_ITEMS && !Object.keys(items).length) { $('alCfgMsg').className = 'msg err'; $('alCfgMsg').textContent = 'Asocia al menos un producto con un ítem de Alegra.'; return; }
+  const { error } = await sb.rpc('admin_alegra_config', { p_activo: activo, p_config: config });
+  $('alCfgMsg').className = 'msg ' + (error ? 'err' : 'ok');
+  $('alCfgMsg').textContent = error ? error.message : (activo ? 'Guardado. Cada pago aprobado creará un borrador en Alegra.' : 'Guardado. La facturación automática está pausada.');
+  if (!error) { AL.config = config; AL.activo = activo && AL.conectado; $('alEstado').textContent = AL.conectado ? (AL.activo ? 'Conectado · Activo' : 'Conectado · Pausado') : 'No conectado'; $('alEstado').className = 'badge ' + (AL.activo ? 'b-APPROVED' : AL.conectado ? 'b-PENDING' : 'b-VOIDED'); }
 };
 
 arrancar();

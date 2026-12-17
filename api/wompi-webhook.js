@@ -4,6 +4,7 @@
 import crypto from "node:crypto";
 import { actualizarVenta } from "./_supabase.js";
 import { notificarCompra } from "./_correo.js";
+import { facturarAlegra } from "./_alegra.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).send("Method not allowed");
@@ -38,6 +39,13 @@ export default async function handler(req, res) {
     } catch (e) {
       console.error("[pagorst] webhook: no se pudo actualizar la venta", e.message);
       return res.status(500).send("retry"); // Wompi reintenta el evento
+    }
+    // Borrador de factura en Alegra. Un fallo aquí no hace reintentar a Wompi: queda en la venta para reintentarlo desde el panel.
+    if (tx.status === "APPROVED") {
+      try {
+        const f = await facturarAlegra(tx.reference);
+        if (f.omitida) console.log("[alegra] omitida", tx.reference, f.omitida);
+      } catch (e) { console.error("[alegra] webhook", tx.reference, e.message); }
     }
   }
 
