@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Tributario · Pruebe 7 días gratis</title>
+<meta name="description" content="Radar Tributario: la norma tributaria colombiana con su vigencia y una IA que responde citando cada fuente. Pruébelo 7 días gratis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='14' fill='%23FFD200'/%3E%3Cpath d='M15 15 L24.5 7' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#FFD200; --y2:#FFE45C; --ink:#0A0A0A; --ink2:#141414; --ink3:#1E1E1E;
+  --w:#FFFFFF; --g1:#F5F5F3; --g2:#E7E7E4; --mut:#5C5C5C; --mut2:#A3A3A3;
+  --ok:#1F9D55; --no:#D93A2F;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--w);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.col{max-width:820px;margin:0 auto}
+.center{text-align:center}
+section{padding:96px 0}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:42px;font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:0 0 14px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
+.dark .eyebrow{color:var(--y)}
+.hl{background:var(--y);color:var(--ink);padding:0 .18em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lead{font-size:20px;color:var(--mut)}
+.dark{background:var(--ink);color:var(--w)}
+.dark .lead{color:var(--mut2)}
+.soft{background:var(--g1)}
+
+/* barra superior */
+.topbar{background:var(--ink);color:#EDEDED;font-size:14px;text-align:center;padding:9px 16px}
+.topbar b{color:var(--y)}
+
+/* header */
+header.nav{background:var(--w);border-bottom:1px solid var(--g2)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.04em}
+.nav-cta{font-size:15px;font-weight:700;text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:8px 18px}
+.nav-cta:hover{background:var(--ink);color:var(--y)}
+
+/* hero */
+.hero{padding:64px 0 40px;text-align:center}
+.hero h1{font-size:54px;font-weight:800;max-width:980px;margin:0 auto 22px}
+.hero .sub{font-size:20px;color:var(--mut);max-width:760px;margin:0 auto 10px}
+.hero .sub b{color:var(--ink)}
+.offer-lines{max-width:760px;margin:22px auto 0;font-size:16px;color:var(--mut)}
+.offer-lines p{margin:4px 0}
+.offer-lines b{color:var(--ink)}
+
+/* VSL */
+.vsl-box{position:relative;max-width:900px;margin:34px auto 0;border-radius:16px;overflow:hidden;background:var(--ink);aspect-ratio:16/9;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);cursor:pointer}
+.vsl-box video{width:100%;height:100%;object-fit:cover;display:block}
+.vsl-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#2a2a2a 0%,#0a0a0a 70%)}
+.vsl-ph .ring{width:92px;height:92px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(255,210,0,.15)}
+.vsl-ph .ring svg{width:34px;height:34px;margin-left:5px}
+.vsl-ph small{color:var(--mut2);font-size:14px}
+.vsl-started{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(10,10,10,.72);color:#fff;text-align:center;padding:20px}
+.vsl-started[hidden]{display:none}
+.vsl-started h4{font-size:28px;font-weight:800}
+.vsl-started .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.vbtn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;border:2px solid var(--y);background:var(--y);color:var(--ink);cursor:pointer;font-family:inherit}
+.vbtn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.vsl-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.15)}
+.vsl-bar i{display:block;height:100%;width:0;background:var(--y)}
+
+/* botones */
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--y);color:var(--ink);font-weight:800;font-size:19px;text-decoration:none;border-radius:12px;padding:18px 34px;box-shadow:0 8px 0 #C9A600;transition:transform .08s ease,box-shadow .08s ease}
+.cta:hover{transform:translateY(2px);box-shadow:0 6px 0 #C9A600}
+.cta svg{width:20px;height:20px}
+.cta-note{font-size:14px;color:var(--mut);margin-top:16px}
+.dark .cta-note{color:var(--mut2)}
+
+/* franja de autoridad */
+.authority{background:var(--ink);color:#fff;padding:34px 0}
+.authority .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;text-align:center}
+.authority b{display:block;font-size:34px;font-weight:800;color:var(--y);letter-spacing:-.02em}
+.authority span{font-size:14px;color:var(--mut2)}
+
+/* para quién */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:44px}
+.fit-card{border-radius:16px;padding:30px 32px;border:1px solid var(--g2);background:#fff}
+.fit-card h3{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.fit-card ul{list-style:none;margin:0;padding:0}
+.fit-card li{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--g1);font-size:17px}
+.fit-card li:first-child{border-top:0}
+.dot{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:3px}
+.yes .dot{background:var(--y);color:var(--ink)}
+.no .dot{background:var(--ink);color:#fff}
+
+/* dolor */
+.pains{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:14px}
+.pains li{background:var(--ink2);border:1px solid #2a2a2a;border-radius:14px;padding:20px 24px;font-size:19px}
+.pains li b{color:var(--y)}
+.pain-close{margin-top:28px;font-size:20px;color:#EDEDED}
+
+/* tres riesgos */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.card{background:#fff;border:1px solid var(--g2);border-radius:16px;padding:30px}
+.card .ico{width:48px;height:48px;border-radius:12px;background:var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.card .ico svg{width:24px;height:24px}
+.card h3{margin-bottom:10px}
+.card p{color:var(--mut);font-size:16.5px;margin:0}
+
+/* stat grande */
+.bigstat{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.bigstat .num{font-size:120px;font-weight:800;line-height:1;letter-spacing:-.05em;color:var(--y)}
+.bigstat .num small{font-size:40px;color:#fff;letter-spacing:-.02em}
+.stat-list{display:grid;gap:12px;margin-top:8px}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid #2a2a2a;padding:12px 0}
+.stat-row b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+.stat-row span{color:var(--mut2);font-size:15.5px}
+.src{font-size:13px;color:var(--mut2);margin-top:18px}
+
+/* 7 días */
+.change{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;counter-reset:c}
+.change .card{position:relative;padding-top:58px}
+.change .card::before{counter-increment:c;content:counter(c);position:absolute;top:22px;left:30px;width:28px;height:28px;border-radius:50%;background:var(--y);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:48px;border:1px solid var(--g2);border-radius:18px;overflow:hidden;background:#fff}
+.step{padding:34px 30px;border-left:1px solid var(--g2)}
+.step:first-child{border-left:0}
+.step .n{font-size:14px;font-weight:800;color:var(--mut);letter-spacing:.1em}
+.step h3{margin:10px 0 10px}
+.step p{color:var(--mut);font-size:16.5px;margin:0}
+.step .chip{display:inline-block;margin-top:14px;background:var(--g1);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600}
+
+/* funciones */
+.features{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:20px}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.flist li{display:grid;grid-template-columns:44px 1fr;gap:16px}
+.flist .fi{width:44px;height:44px;border-radius:12px;background:var(--y);display:flex;align-items:center;justify-content:center}
+.flist .fi svg{width:22px;height:22px}
+.flist h4{font-size:19px;margin-bottom:4px}
+.flist p{color:var(--mut);font-size:16px;margin:0}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--ink);color:var(--y);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+
+/* mockup del chat */
+.mock{background:var(--ink);border-radius:20px;padding:22px;box-shadow:0 40px 90px -40px rgba(0,0,0,.6)}
+.mock-top{display:flex;gap:7px;margin-bottom:16px}
+.mock-top i{width:11px;height:11px;border-radius:50%;background:#3a3a3a}
+.mock-title{color:#fff;font-weight:700;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.mock-title svg{width:20px;height:20px}
+.bubble{border-radius:14px;padding:14px 16px;font-size:15px;margin-bottom:12px}
+.bubble.q{background:var(--y);color:var(--ink);margin-left:40px;font-weight:600}
+.bubble.a{background:var(--ink3);color:#EDEDED}
+.a-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #2c2c2c;font-size:14px}
+.a-row:first-of-type{border-top:0}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag.v{background:rgba(31,157,85,.18);color:#5BD08F}
+.tag.x{background:rgba(217,58,47,.18);color:#FF8A80}
+.tag.s{background:rgba(255,210,0,.16);color:var(--y)}
+.mock-note{color:var(--mut2);font-size:12.5px;margin-top:6px}
+
+/* lo que está en juego */
+.stake{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+.stake .card{border-left:6px solid var(--y)}
+.stake .card b.big{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+
+/* jorge */
+.founder{display:grid;grid-template-columns:340px 1fr;gap:56px;align-items:center}
+.founder .ph{aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#1c1c1c,#0a0a0a);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative;border:1px solid #2a2a2a}
+.founder .ph span{position:absolute;inset:auto 0 0 0;padding:16px;color:var(--mut2);font-size:13px;text-align:center}
+.founder blockquote{margin:22px 0 0;padding:20px 24px;border-left:5px solid var(--y);background:var(--ink2);border-radius:0 12px 12px 0;font-size:19px;color:#EDEDED}
+.creds{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.creds span{border:1px solid #333;border-radius:999px;padding:7px 14px;font-size:14px;color:#DDD}
+
+/* testimonios */
+.testi{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.tcard{border:2px dashed var(--g2);border-radius:16px;padding:28px;color:var(--mut);font-size:15px;background:#fff}
+.tcard b{color:var(--ink)}
+
+/* garantía */
+.guarantee{display:grid;grid-template-columns:180px 1fr;gap:40px;align-items:center;max-width:920px;margin:0 auto}
+.seal{width:180px;height:180px;border-radius:50%;background:var(--y);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 10px #fff,0 0 0 12px var(--y)}
+.seal b{font-size:52px;font-weight:800;line-height:1}
+.seal span{font-size:13px;font-weight:800;letter-spacing:.1em}
+
+/* faq */
+.faq{max-width:860px;margin:40px auto 0}
+.faq details{border-bottom:1px solid var(--g2);padding:6px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;font-size:19px;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:500;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mut);font-size:17px;padding:0 0 16px;margin:0}
+
+/* oferta final */
+.offer{max-width:640px;margin:44px auto 0;background:#fff;color:var(--ink);border-radius:22px;padding:40px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5);text-align:left}
+.offer .ribbon{display:inline-block;background:var(--ink);color:var(--y);font-weight:800;font-size:12.5px;letter-spacing:.12em;border-radius:6px;padding:5px 10px;margin-bottom:16px}
+.offer h3{font-size:30px;margin-bottom:6px}
+.offer .price{display:flex;align-items:baseline;gap:10px;margin:18px 0 4px}
+.offer .price b{font-size:54px;font-weight:800;letter-spacing:-.03em}
+.offer .price span{color:var(--mut);font-size:17px}
+.offer .then{color:var(--mut);font-size:16px;margin-bottom:22px}
+.offer ul{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+.offer li{display:flex;gap:12px;font-size:16.5px}
+.offer li::before{content:"✓";flex:0 0 22px;height:22px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-top:2px}
+.offer .cta{width:100%}
+.trust{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;margin-top:18px;font-size:13.5px;color:var(--mut)}
+
+/* pie */
+footer{background:var(--ink);color:var(--mut2);font-size:13.5px;padding:44px 0 30px}
+footer .wrap{display:grid;gap:14px}
+footer a{color:#DDD}
+
+/* barra fija */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,10,10,.96);backdrop-filter:blur(8px);border-top:1px solid #222}
+.sticky .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:74px}
+.sticky p{margin:0;color:#EEE;font-size:15px}
+.sticky p b{color:var(--y)}
+.sticky .cta{padding:12px 24px;font-size:16px;box-shadow:0 5px 0 #C9A600}
+
+.pending{outline:2px dashed #FF6B00;outline-offset:4px}
+
+@media (max-width:900px){
+  body{font-size:17px}
+  section{padding:68px 0}
+  .wrap{padding:0 20px}
+  h2{font-size:31px}
+  .hero h1{font-size:35px}
+  .hero .sub{font-size:18px}
+  .authority .wrap{grid-template-columns:1fr 1fr}
+  .fit,.grid3,.change,.steps,.features,.stake,.founder,.testi,.bigstat,.guarantee{grid-template-columns:1fr}
+  .step{border-left:0;border-top:1px solid var(--g2)}
+  .step:first-child{border-top:0}
+  .bigstat .num{font-size:88px}
+  .founder .ph{max-width:320px}
+  .guarantee{text-align:center;justify-items:center}
+  .nav-cta{display:none}
+  .logo{font-size:16px}
+  .sticky p{display:none}
+  .sticky .wrap{justify-content:center}
+  .sticky .cta{width:100%}
+  .offer{padding:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- Un solo enlace para todos los botones -->
+<script>window.SIGNUP_URL = "https://radartributario.io/";</script>
+
+<div class="topbar"><b>7 días gratis</b> de Radar Premium · Después 97.000 COP al mes · Sin permanencia</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#FFD200"/><path d="M15 15 L24.5 7" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Radar Tributario<small>por Reto Tributario</small></span>
+    </a>
+    <a class="nav-cta signup" href="#oferta">Iniciar prueba de 7 días gratis</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Para contadores en Colombia</span>
+    <h1>Responda cada consulta tributaria con <span class="hl">la norma vigente</span> y la prueba en la mano.</h1>
+    <p class="sub">De 16.269 conceptos y oficios de la DIAN, <b>9.151 interpretan una norma que hoy está derogada.</b></p>
+    <p class="sub">Radar Tributario reúne el Estatuto, el DUR 1625, la doctrina y la jurisprudencia, le dice qué sigue vigente y le responde con el párrafo exacto y el enlace a la fuente oficial.</p>
+
+    <div class="vsl-box" id="vslbox" aria-label="Video de presentación de Radar Tributario">
+      <!-- Cuando el VSL esté grabado: reemplazar este bloque por
+           <video id="vsl" src="vsl-radar.mp4" poster="img/vsl-poster.jpg" muted autoplay playsinline preload="metadata"></video> -->
+      <div class="vsl-ph pending" id="vslph">
+        <div class="ring"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0A0A0A"/></svg></div>
+        <b>Mire este video antes de continuar</b>
+        <small>[PENDIENTE: VSL de Jorge Buitrago]</small>
+      </div>
+      <div class="vsl-started" id="vslStarted" hidden>
+        <h4>Este video ya empezó</h4>
+        <div class="row">
+          <button class="vbtn" id="vslCont" type="button">▶ Continuar viendo</button>
+          <button class="vbtn ghost" id="vslRestart" type="button">↺ Ver desde el inicio</button>
+        </div>
+      </div>
+      <div class="vsl-bar"><i id="vslBar"></i></div>
+    </div>
+
+    <div class="offer-lines">
+      <p><b>Prueba gratis de 7 días</b> de Radar Premium. No se cobra nada durante la prueba.</p>
+      <p>Después, si quiere continuar: <b>97.000 COP al mes</b>, sin permanencia.</p>
+    </div>
+    <p style="margin-top:28px"><a class="cta signup" href="#oferta">Iniciar prueba de 7 días gratis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+  </div>
+</section>
+
+<!-- AUTORIDAD -->
+<div class="authority">
+  <div class="wrap">
+    <div><b>35.939</b><span>documentos tributarios</span></div>
+    <div><b>211.651</b><span>relaciones entre normas</span></div>
+    <div><b>+20.000</b><span>personas formadas con Reto Tributario</span></div>
+    <div><b>20+ años</b><span>de experiencia de Jorge Buitrago</span></div>
+  </div>
+</div>
+
+<!-- PARA QUIÉN -->
+<section>
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Antes de seguir</span>
+      <h2>Mire primero si esto es para usted.</h2>
+    </div>
+    <div class="fit">
+      <div class="fit-card yes">
+        <h3>Es para usted si…</h3>
+        <ul>
+          <li><span class="dot">✓</span>Es contador, revisor fiscal o trabaja en el área tributaria.</li>
+          <li><span class="dot">✓</span>Le llegan consultas de clientes que tiene que responder con soporte.</li>
+          <li><span class="dot">✓</span>Pierde horas buscando entre el Normograma, PDFs y Google.</li>
+          <li><span class="dot">✓</span>Le preocupa citar un concepto que ya no está vigente.</li>
+        </ul>
+      </div>
+      <div class="fit-card no">
+        <h3>No es para usted si…</h3>
+        <ul>
+          <li><span class="dot">✕</span>No trabaja con temas tributarios.</li>
+          <li><span class="dot">✕</span>Busca que alguien le haga la declaración: Radar no declara por usted.</li>
+          <li><span class="dot">✕</span>Quiere una respuesta sin revisar la fuente. Radar le da la prueba para que usted decida.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOLOR -->
+<section class="dark">
+  <div class="wrap col">
+    <span class="eyebrow">Su día a día</span>
+    <h2>Cuando el cliente le pregunta y usted no tiene la certeza…</h2>
+    <ul class="pains">
+      <li>…el cliente le escribe por WhatsApp «¿esto es deducible?» y se le va <b>una tarde entera</b> buscando.</li>
+      <li>…encuentra un concepto de la DIAN, pero <b>no sabe si lo revocaron</b> o si salió antes de la última reforma.</li>
+      <li>…ChatGPT le responde con mucha seguridad, pero le cita <b>un artículo que no puede comprobar</b>.</li>
+      <li>…al final responde con un <b>"creo que sí"</b>, y se queda con la duda toda la noche.</li>
+    </ul>
+    <p class="pain-close">No es falta de estudio. La norma tributaria cambia más rápido de lo que cualquier persona puede leer.</p>
+  </div>
+</section>
+
+<!-- TRES RIESGOS -->
+<section class="soft">
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Dónde se escapa la certeza</span>
+      <h2>Estudiar más no resuelve una norma que cambia.</h2>
+      <p class="lead" style="margin-top:14px">El riesgo casi siempre viene de uno de estos tres lugares.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13l6 6M15 13l-6 6"/></svg></div>
+        <h3>El concepto revocado</h3>
+        <p>La DIAN cambió de posición y usted sigue citando la anterior.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M9 8l6 5M15 8l-6 5"/></svg></div>
+        <h3>La norma derogada</h3>
+        <p>El concepto que encontró explica un artículo que ya no dice lo mismo.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7a4 4 0 0 0 6 0zM17 7l-3 7a4 4 0 0 0 6 0z"/></svg></div>
+        <h3>La sentencia que lo contradice</h3>
+        <p>El Consejo de Estado dijo otra cosa, y una sentencia pesa más que un concepto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRUEBA: CIFRAS -->
+<section class="dark">
+  <div class="wrap bigstat">
+    <div>
+      <span class="eyebrow">Lo que encontramos en la doctrina DIAN</span>
+      <div class="num">56%</div>
+      <h2 style="margin-top:14px">de los conceptos y oficios de la DIAN interpreta una norma que hoy está derogada.</h2>
+      <p class="src">9.151 de 16.269 documentos de doctrina en la base de Radar. Corte: 14 de diciembre de 2026. Fuente: Normograma DIAN, sección Tributario.</p>
+    </div>
+    <div class="stat-list">
+      <div class="stat-row"><span>Anteriores a una reforma de la norma que interpretan</span><b>12.538</b></div>
+      <div class="stat-row"><span>Interpretan una norma derogada</span><b>9.151</b></div>
+      <div class="stat-row"><span>Interpretan una norma declarada inexequible</span><b>872</b></div>
+      <div class="stat-row"><span>Conceptos revocados por la misma DIAN</span><b>171</b></div>
+      <div class="stat-row"><span>Doctrina anulada por el Consejo de Estado</span><b>83</b></div>
+      <p class="src">Cada uno es una respuesta que alguien pudo haber dado mal sin saberlo. Radar le avisa antes de que usted la cite.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LO QUE ESTÁ EN JUEGO -->
+<section>
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Lo que está en juego</span>
+      <h2>Una respuesta mal sustentada le puede costar caro a su cliente.</h2>
+      <p class="lead" style="margin-top:14px">Y para usted está en juego su nombre, su firma y la confianza de ese cliente.</p>
+    </div>
+    <div class="stake">
+      <div class="card">
+        <b class="big">100 %</b>
+        <h3>de la diferencia</h3>
+        <p>Es la sanción por inexactitud que fija el <b>artículo 648 del Estatuto Tributario</b>, y en algunos casos es mayor.</p>
+      </div>
+      <div class="card">
+        <b class="big">5 %</b>
+        <h3>por cada mes de retardo</h3>
+        <p>Es la sanción por extemporaneidad del <b>artículo 641</b>, hasta el 100 % del impuesto.</p>
+      </div>
+    </div>
+    <p class="center lead" style="margin-top:30px">Una respuesta bien sustentada puede ser la diferencia entre una declaración tranquila y un requerimiento.</p>
+  </div>
+</section>
+
+<!-- QUÉ CAMBIA EN 7 DÍAS -->
+<section class="soft">
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Qué cambia en 7 días</span>
+      <h2>De buscar con miedo a responder con soporte.</h2>
+    </div>
+    <div class="change">
+      <div class="card"><h3>Encuentra en minutos lo que hoy le toma una tarde.</h3><p>Pregunta como le preguntaría a un colega y Radar investiga la norma, la doctrina y las sentencias al mismo tiempo.</p></div>
+      <div class="card"><h3>Sabe qué sigue vigente antes de citarlo.</h3><p>Cada norma y concepto trae su estado: vigente, modificado, derogado, inexequible o revocado.</p></div>
+      <div class="card"><h3>Responde con seguridad y lo reconocen por eso.</h3><p>Su cliente recibe una respuesta con el artículo, el párrafo y la fuente oficial. Usted queda como el que sabe.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section>
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Cómo empezar</span>
+      <h2>Empezar le toma un minuto.</h2>
+      <p class="lead" style="margin-top:14px">No instala nada. Funciona desde el navegador.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="n">PASO 01</span><h3>Inicie la prueba gratis</h3><p>Entre a radartributario.io y dé clic en «Iniciar prueba de 7 días gratis».</p><span class="chip">radartributario.io</span></div>
+      <div class="step"><span class="n">PASO 02</span><h3>Cree su cuenta</h3><p>Nombre, correo, celular, contraseña y los datos de su tarjeta. No se cobra nada durante los 7 días.</p><span class="chip">Pago seguro con Wompi</span></div>
+      <div class="step"><span class="n">PASO 03</span><h3>Hágale su primera pregunta</h3><p>Entre a «Pregúntele a Radar» y escriba la última duda que le hizo un cliente.</p><span class="chip">Respuesta en minutos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONES -->
+<section class="soft">
+  <div class="wrap">
+    <div class="col center" style="margin-bottom:44px">
+      <span class="eyebrow">Qué incluye Radar Premium</span>
+      <h2>Todo lo que necesita para responder con soporte.</h2>
+    </div>
+    <div class="features">
+      <ul class="flist">
+        <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div><h4>Pregúntele a Radar <span class="badge">IA</span></h4><p>La IA busca en la base, lee los documentos, revisa la vigencia y le responde citando cada fuente. Solo usa lo que encuentra en Radar.</p></div></li>
+        <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><div><h4>Vigencia de cada norma</h4><p>Le avisa si un concepto fue revocado, si es anterior a la última reforma o si interpreta una norma derogada o inexequible.</p></div></li>
+        <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div><h4>Verificación de citas</h4><p>Pegue un texto y Radar le dice qué citas existen y cuáles siguen vigentes.</p></div></li>
+        <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><h4>Calendario tributario por NIT</h4><p>Los vencimientos de cada empresa que atiende, con la regla y el artículo del DUR 1625 que los fija.</p></div></li>
+        <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg></span><div><h4>Liquidador de sanciones e intereses</h4><p>Calcule la sanción y los intereses sin hacer la cuenta a mano.</p></div></li>
+      </ul>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-top"><i></i><i></i><i></i></div>
+        <div class="mock-title"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#FFD200"/><path d="M15 15 L24.5 7" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>Pregúntele a Radar</div>
+        <div class="bubble q">¿Cuál es la tarifa de retención en la fuente por honorarios para personas naturales?</div>
+        <div class="bubble a">
+          <div class="a-row"><span class="tag s">Respuesta corta</span>Primero la respuesta, en una o dos frases.</div>
+          <div class="a-row"><span class="tag v">Vigente</span>Cada norma citada con su estado y su último cambio.</div>
+          <div class="a-row"><span class="tag x">Alerta</span>Doctrina revocada o anterior a la última reforma.</div>
+          <div class="a-row"><span class="tag s">Fuentes</span>Documento, párrafo [§] y enlace oficial.</div>
+        </div>
+        <p class="mock-note">Ilustración de cómo se organiza una respuesta. La respuesta real depende de la base al momento de la consulta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JORGE -->
+<section class="dark">
+  <div class="wrap founder">
+    <div class="ph pending"><span>[PENDIENTE: foto de Jorge Buitrago]</span></div>
+    <div>
+      <span class="eyebrow">Quién está detrás</span>
+      <h2>Lo hicimos contadores, para contadores.</h2>
+      <p class="lead" style="margin-top:16px">Jorge Buitrago es contador público, experto en contabilidad financiera y tributaria, CEO de una firma de contadores y creador de Reto Tributario, una comunidad que ha ayudado a más de 20.000 personas a mejorar sus habilidades contables y tributarias. Es docente y conferencista tributario en universidades de Colombia.</p>
+      <blockquote>"Sé el miedo que se siente no saber cómo actuar ante una situación tributaria. Por eso creamos una herramienta que le dice qué hacer, y le muestra por qué."</blockquote>
+      <div class="creds"><span>Contador público</span><span>20+ años de experiencia</span><span>CEO de firma contable</span><span>Docente universitario</span><span>+20.000 personas formadas</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section>
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Lo que dicen los contadores</span>
+      <h2>Contadores que ya responden con soporte.</h2>
+    </div>
+    <div class="testi">
+      <div class="tcard pending"><b>[PENDIENTE: testimonio real 1]</b><br>Nombre, ciudad, a qué se dedica y qué cambió al usar Radar. Con permiso por escrito.</div>
+      <div class="tcard pending"><b>[PENDIENTE: testimonio real 2]</b><br>Ideal en video corto (como en la página de Emilia).</div>
+      <div class="tcard pending"><b>[PENDIENTE: testimonio real 3]</b><br>Si aún no hay testimonios, ocultar esta sección.</div>
+    </div>
+  </div>
+</section>
+
+<!-- GARANTÍA -->
+<section class="soft">
+  <div class="wrap">
+    <div class="guarantee">
+      <div class="seal"><b>7</b><span>DÍAS GRATIS</span></div>
+      <div>
+        <h2>Pruébelo sin arriesgar nada.</h2>
+        <p class="lead" style="margin-top:14px">Durante los 7 días no se le cobra ni un peso. Un día antes de que termine la prueba le avisamos. Si Radar no le sirve, lo cancela con un clic y no paga nada.</p>
+        <p class="lead">Si decide seguir, son 97.000 COP al mes, sin permanencia. Cancela cuando quiera.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="wrap">
+    <div class="col center">
+      <span class="eyebrow">Antes de decidir</span>
+      <h2>Las preguntas difíciles, respondidas de frente.</h2>
+    </div>
+    <div class="faq">
+      <details><summary>¿En qué se diferencia de ChatGPT?</summary><p>Radar responde solo con documentos que existen en su base, tomada del Normograma de la DIAN. Cada afirmación trae el documento, el párrafo y el enlace a la fuente oficial, y le dice si la norma sigue vigente. Así usted puede comprobar todo.</p></details>
+      <details><summary>¿Radar me evita sanciones de la DIAN?</summary><p>Ninguna herramienta puede garantizar eso. Radar es una herramienta de investigación y apoyo: le da respuestas con soporte vigente para que usted decida mejor. La decisión y la revisión final siempre son del contador.</p></details>
+      <details><summary>¿De dónde sale la información?</summary><p>Del Normograma de la DIAN (Compilación Jurídica, sección Tributario): Estatuto Tributario, DUR 1625, leyes, decretos, resoluciones, conceptos y oficios, y sentencias del Consejo de Estado y la Corte Constitucional. La base tiene fecha de corte y se actualiza periódicamente.</p></details>
+      <details><summary>¿Se cobra algo durante la prueba?</summary><p>No. Registra su tarjeta para que el acceso continúe si decide seguir, pero durante los 7 días no se cobra nada. Un día antes de terminar le avisamos.</p></details>
+      <details><summary>¿Cómo aparece el cobro en mi extracto?</summary><p>El pago lo procesa Wompi (Bancolombia) y en su extracto aparece a nombre de Charlia. Radar no guarda los datos de su tarjeta.</p></details>
+      <details><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí. No hay permanencia mínima. Cancela con un clic, durante la prueba o en cualquier mes.</p></details>
+      <details><summary>¿Guardan mis preguntas?</summary><p>No guardamos el texto de sus preguntas: el historial de conversaciones queda solo en su navegador.</p></details>
+      <details><summary>¿Necesito saber de inteligencia artificial?</summary><p>No. Escribe su duda como se la escribiría a un colega y Radar hace el resto.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- OFERTA FINAL -->
+<section class="dark" id="oferta">
+  <div class="wrap center">
+    <span class="eyebrow">Ahora es su turno</span>
+    <h2>Su próxima respuesta puede llevar la prueba en la mano.</h2>
+    <p class="lead" style="margin-top:14px;max-width:680px;margin-left:auto;margin-right:auto">Usted ya sabe de tributaria. Radar le da la certeza de que lo que va a citar sigue vigente.</p>
+    <div class="offer">
+      <span class="ribbon">RADAR PREMIUM</span>
+      <h3>Prueba gratis de 7 días</h3>
+      <div class="price"><b>$0</b><span>durante 7 días</span></div>
+      <p class="then">Después, 97.000 COP al mes. Sin permanencia: cancela cuando quiera.</p>
+      <ul>
+        <li>«Pregúntele a Radar»: la IA que responde citando cada fuente</li>
+        <li>Vigencia de cada norma y concepto, con alertas</li>
+        <li>Verificación de citas de sus textos</li>
+        <li>Calendario tributario por NIT</li>
+        <li>Liquidador de sanciones e intereses</li>
+        <li>Toda la biblioteca: Estatuto, DUR 1625, leyes, doctrina y sentencias</li>
+      </ul>
+      <a class="cta signup" href="#oferta">Iniciar prueba de 7 días gratis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="trust"><span>🔒 Pago seguro con Wompi (Bancolombia)</span><span>No se cobra en la prueba</span><span>Cancela con un clic</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="color:#fff">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#FFD200"/><path d="M15 15 L24.5 7" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Radar Tributario<small style="color:#888">por Reto Tributario</small></span>
+    </div>
+    <p>Radar Tributario es una herramienta de investigación y apoyo; no constituye asesoría tributaria ni garantiza resultados frente a la DIAN. Las respuestas de la IA pueden contener errores: verifique cada cita en la fuente oficial antes de usarla.</p>
+    <p>Cifras de la base de Radar con corte al 14 de diciembre de 2026. Fuente: Normograma DIAN, sección Tributario. El cobro aparece en su extracto a nombre de Charlia.</p>
+    <p><a href="https://radartributario.io/terminos.html">Términos</a> · <a href="https://radartributario.io/privacidad.html">Privacidad</a> · Este sitio no es parte de Facebook ni de Meta Platforms, Inc.</p>
+  </div>
+</footer>
+
+<div class="sticky">
+  <div class="wrap">
+    <p><b>7 días gratis</b> · Después 97.000 COP al mes · Sin permanencia</p>
+    <a class="cta signup" href="#oferta">Iniciar prueba de 7 días gratis</a>
+  </div>
+</div>
+
+<script>
+/* Todos los botones van al registro */
+document.querySelectorAll('.signup').forEach(function(a){
+  if(window.SIGNUP_URL){ a.href = window.SIGNUP_URL; a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function(){ if(window.fbq) fbq('track','InitiateCheckout'); }); }
+});
+
+/* Reproductor del VSL (se activa cuando exista <video id="vsl">):
+   autoplay en silencio, aviso para escuchar, barra de progreso, pausa y "este video ya empezó". */
+(function(){
+  var v=document.getElementById('vsl'); if(!v) return;
+  var box=document.getElementById('vslbox'), bar=document.getElementById('vslBar'),
+      st=document.getElementById('vslStarted'), KEY='radar_vsl_pos', live=false;
+  var ph=document.getElementById('vslph'); if(ph) ph.remove();
+  function fake(p){ return p<=0?0:Math.min(1,1-Math.pow(1-p,2.2)); }
+  function goLive(from){ live=true; v.muted=false; v.loop=false; v.currentTime=from||0; st.hidden=true; v.play(); }
+  var saved=0; try{ saved=parseInt(localStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+  v.loop=true; v.muted=true; v.play().catch(function(){});
+  box.addEventListener('click',function(e){
+    if(e.target.closest('#vslCont')){ goLive(saved); return; }
+    if(e.target.closest('#vslRestart')){ goLive(0); return; }
+    if(!live){ if(saved>10){ st.hidden=false; } else { goLive(0); } return; }
+    if(v.paused) v.play(); else v.pause();
+  });
+  v.addEventListener('timeupdate',function(){
+    if(!live||!v.duration) return;
+    bar.style.width=(fake(v.currentTime/v.duration)*100).toFixed(2)+'%';
+    var t=v.currentTime; if(t>5&&t<v.duration-5){ try{ localStorage.setItem(KEY,String(Math.floor(t))); }catch(e){} }
+  });
+  v.addEventListener('ended',function(){ try{ localStorage.removeItem(KEY); }catch(e){} });
+  document.addEventListener('visibilitychange',function(){ if(live){ if(document.hidden) v.pause(); else v.play(); } });
+})();
+</script>
+</body>
+</html>

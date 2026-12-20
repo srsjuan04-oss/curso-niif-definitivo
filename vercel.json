@@ -29,6 +29,10 @@
       "destination": "/captacion-natural/index.html"
     },
     {
+      "source": "/ventas",
+      "destination": "/ventas/index.html"
+    },
+    {
       "source": "/impacto-tributario",
       "destination": "https://impacto-tributario.vercel.app/impacto-tributario"
     },
