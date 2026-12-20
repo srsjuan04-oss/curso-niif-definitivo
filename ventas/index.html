@@ -170,7 +170,8 @@ header.nav .wrap{display:flex;align-items:center;justify-content:space-between;h
 
 /* jorge */
 .founder{display:grid;grid-template-columns:340px 1fr;gap:56px;align-items:center}
-.founder .ph{aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#1c1c1c,#0a0a0a);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative;border:1px solid #2a2a2a}
+.founder .ph{aspect-ratio:4/5;border-radius:20px;background:radial-gradient(70% 55% at 50% 62%,rgba(255,210,0,.55) 0%,rgba(255,210,0,.12) 55%,transparent 75%),linear-gradient(160deg,#1c1c1c,#0a0a0a);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative;border:1px solid #2a2a2a}
+.founder .ph img{width:88%;height:auto;margin-top:auto}
 .founder .ph span{position:absolute;inset:auto 0 0 0;padding:16px;color:var(--mut2);font-size:13px;text-align:center}
 .founder blockquote{margin:22px 0 0;padding:20px 24px;border-left:5px solid var(--y);background:var(--ink2);border-radius:0 12px 12px 0;font-size:19px;color:#EDEDED}
 .creds{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
@@ -489,7 +490,7 @@ footer a{color:#DDD}
 <!-- JORGE -->
 <section class="dark">
   <div class="wrap founder">
-    <div class="ph pending"><span>[PENDIENTE: foto de Jorge Buitrago]</span></div>
+    <div class="ph"><img src="/ventas/img/jorge-buitrago.webp" alt="Jorge Buitrago, contador público y creador de Reto Tributario" width="608" height="1080" loading="lazy" decoding="async"></div>
     <div>
       <span class="eyebrow">Quién está detrás</span>
       <h2>Lo hicimos contadores, para contadores.</h2>
@@ -501,7 +502,7 @@ footer a{color:#DDD}
 </section>
 
 <!-- TESTIMONIOS -->
-<section>
+<section hidden><!-- Mostrar cuando lleguen los testimonios reales: quitar "hidden" -->
   <div class="wrap">
     <div class="col center">
       <span class="eyebrow">Lo que dicen los contadores</span>
