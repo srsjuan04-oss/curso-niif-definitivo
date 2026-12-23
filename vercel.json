@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/pagar.js": {
+      "includeFiles": "pagorst/index.html"
+    }
+  },
   "rewrites": [
     {
       "source": "/terminos",
@@ -10,7 +15,7 @@
     },
     {
       "source": "/p/:slug",
-      "destination": "/pagorst/index.html"
+      "destination": "/api/pagar?slug=:slug"
     },
     {
       "source": "/pagorst",

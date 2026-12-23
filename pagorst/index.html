@@ -195,7 +195,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
 <div class="rt-top"><a class="rt-logo" href="https://www.retotributario.co" target="_blank" rel="noopener">Reto <span>Tributario</span></a><span class="rt-seg">🔒 Pago 100% seguro</span></div>
 <div class="wrap">
   <div class="banner"><img data-img="banner" alt="Master Régimen Simple de Tributación 2026" width="1024" height="511"></div>
-  <a class="support" href="https://wa.me/573181779802?text=Hola%2C%20me%20interesa%20el%20entrenamiento%20Master%20RST" target="_blank" rel="noopener"><img data-img="soporte" alt="Si tienes alguna duda o problema con tu pago escríbenos — Soporte por WhatsApp" width="1024" height="124"></a>
+  <a class="support" id="waSoporte" href="https://wa.me/573181779802?text=Hola%2C%20necesito%20ayuda%20con%20mi%20compra%20en%20Reto%20Tributario" target="_blank" rel="noopener"><img data-img="soporte" alt="Si tienes alguna duda o problema con tu pago escríbenos — Soporte por WhatsApp" width="1024" height="124"></a>
 
   <div class="cols">
     <!-- ================= CHECKOUT ================= -->
@@ -302,7 +302,7 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
       </form>
 
       <footer class="foot">
-        <p><a href="https://wa.me/573181779802?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Master%20RST" target="_blank" rel="noopener">¿Tienes dudas sobre el producto? Ponte en contacto</a></p>
+        <p><a id="waDuda" href="https://wa.me/573181779802?text=Hola%2C%20tengo%20una%20duda%20sobre%20un%20producto%20de%20Reto%20Tributario" target="_blank" rel="noopener">¿Tienes dudas sobre el producto? Ponte en contacto</a></p>
         <p>Al hacer clic en "Comprar ahora" declaras que compras a <b>RETO TRIBUTARIO SAS</b>, que tu pago es procesado de forma segura por Wompi (Bancolombia), que eres mayor de edad o estás autorizado por un tutor legal, y que aceptas los <a href="/terminos" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="/politica-datos" target="_blank" rel="noopener">política de tratamiento de datos</a> de Reto Tributario SAS.</p>
         <p>Además, autorizas el inicio inmediato de la ejecución del producto y reconoces que su consumo puede implicar la pérdida del derecho de retracto, conforme a la legislación aplicable.</p>
         <p style="margin:0">Reto Tributario SAS © 2026 — Todos los derechos reservados</p>
@@ -339,6 +339,9 @@ body.cargando .cols,body.cargando .banner,body.cargando .support{visibility:hidd
     if (img.fondo) document.body.style.backgroundImage = 'url("' + img.fondo + '")';
     P = cfg.producto.precio;
     document.title = cfg.producto.nombre;
+    var wa = function(t){ return 'https://wa.me/573181779802?text=' + encodeURIComponent(t + cfg.producto.nombre); };
+    $('waSoporte').href = wa('Hola, me interesa: '); $('waDuda').href = wa('Hola, tengo una duda sobre: ');
+    var ban = document.querySelector('[data-img="banner"]'); if (ban) ban.alt = cfg.producto.nombre;
     $('pNombre').textContent = cfg.producto.nombre; $('dNombre').textContent = cfg.producto.nombre;
     $('dPrecio').textContent = cop(P);
     $('pCuota').textContent = '12 cuotas de ' + Math.floor(P / 12).toLocaleString('es-CO');
