@@ -123,11 +123,12 @@ export default async function handler(req, res) {
       asistentes.push({ nombre: an, documento: ad, email: ae, codigo: "EV-" + crypto.randomBytes(5).toString("hex").toUpperCase().slice(0, 8) });
     }
   }
-  const items = [{ id: pagina.producto.id, nombre: pagina.producto.nombre, precio: pagina.producto.precio * cantidad, ...(esEvento ? { cantidad } : {}) }];
+  const { codigo, precio_id } = pagina.producto; // precio_id: precio adicional que cobra esta página (si no usa el principal)
+  const items = [{ id: pagina.producto.id, ...(codigo ? { codigo } : {}), nombre: pagina.producto.nombre, precio: pagina.producto.precio * cantidad, ...(precio_id ? { precio_id } : {}), ...(esEvento ? { cantidad } : {}) }];
   // Adicionales: solo los configurados en esta página; el precio sale de la plataforma, nunca del navegador.
   const ofrecidos = pagina.bumps || (pagina.bump ? [pagina.bump] : []);
   const pedidos = new Set(Array.isArray(b.adicionales) ? b.adicionales.map(String) : (b.comunidad && ofrecidos[0] ? [ofrecidos[0].id] : []));
-  for (const x of ofrecidos) if (pedidos.has(x.id)) items.push({ id: x.id, nombre: x.nombre, precio: x.precio, bump: true });
+  for (const x of ofrecidos) if (pedidos.has(x.id)) items.push({ id: x.id, ...(x.codigo ? { codigo: x.codigo } : {}), nombre: x.nombre, precio: x.precio, bump: true });
   // Evita comprar dos veces el mismo curso con el mismo email (los eventos sí permiten comprar más entradas).
   if (!esEvento) {
     let ya = [];

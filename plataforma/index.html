@@ -278,6 +278,7 @@ td .s{color:var(--muted);font-size:12px}
             <div class="field"><label class="f" for="eSlug">Dirección de la página</label><input class="in" id="eSlug" placeholder="master-rst"><div class="sub" style="margin-top:6px">Solo minúsculas, números y guiones.</div></div>
             <div class="field"><label class="f" for="eTipo">Tipo de página</label><select class="in" id="eTipo"><option value="curso">Curso / producto digital (da acceso al área de miembros)</option><option value="evento">Evento presencial (envía entradas por correo)</option></select></div>
             <div class="field"><label class="f" for="eProd">Producto principal</label><select class="in" id="eProd"></select></div>
+            <div class="field"><label class="f" for="ePrecio">Precio que cobra esta página</label><select class="in" id="ePrecio"></select><div class="sub" style="margin-top:6px">Los precios adicionales se crean en Productos → Editar.</div></div>
             <div id="eEvento" class="hidden" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px">
               <div style="font-weight:700;margin-bottom:10px">Datos del evento</div>
               <div class="field"><label class="f" for="evFecha">Fecha</label><input class="in" id="evFecha" placeholder="Ej: Sábado 14 de marzo de 2027"></div>
@@ -341,10 +342,10 @@ td .s{color:var(--muted);font-size:12px}
 
     <!-- ---------- PRODUCTOS ---------- -->
     <section id="sProductos" class="hidden">
-      <div class="head"><div><h1>Productos</h1><div class="sub">Nombre, precio e imagen que aparecen en las páginas de pago</div></div>
+      <div class="head"><div><h1>Productos</h1><div class="sub">Código, nombre, precios e imagen que aparecen en las páginas de pago</div></div>
         <button class="btn yel" id="bNuevoProd">+ Nuevo producto</button></div>
       <div class="card"><div class="tablewrap"><table>
-        <thead><tr><th></th><th>Producto</th><th style="text-align:right">Precio</th><th style="text-align:right">Precio antes</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Código</th><th>Producto</th><th style="text-align:right">Precio</th><th style="text-align:right">Precio antes</th><th></th></tr></thead>
         <tbody id="tProductos"></tbody>
       </table></div></div>
     </section>
@@ -482,28 +483,39 @@ function modal(html, after){
 function cerrar(){ $('overlay').innerHTML = ''; }
 
 // ---------------- Productos ----------------
+// Cada producto tiene un precio principal (productos.precio) y, si se quiere, precios adicionales con nombre (producto_precios).
 async function cargarProductos(){
-  const { data } = await sb.from('productos').select('*').order('creado');
-  PRODUCTOS = data || [];
-  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+  const [{ data }, { data: precios }] = await Promise.all([
+    sb.from('productos').select('*').order('creado'),
+    sb.from('producto_precios').select('*').order('creado'),
+  ]);
+  PRODUCTOS = (data || []).map((p) => ({ ...p, precios: (precios || []).filter((x) => x.producto_id === p.id) }));
+  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
   $('fProd').innerHTML = '<option value="">Todos los productos</option>' + opts;
   const vs = await cargarVends(), sel = $('fVend').value;
   $('fVend').innerHTML = '<option value="">Todos</option><option value="-">Sin comercial (venta directa)</option>' + vs.map((v) => `<option value="${esc(v.codigo)}">${esc(v.nombre)}</option>`).join('');
   $('fVend').value = sel;
 }
+// Precio que cobra una página: el adicional elegido o, si no tiene, el principal del producto.
+function precioPagina(g){
+  const pr = PRODUCTOS.find((x) => x.id === g.producto_id), ad = pr?.precios.find((x) => x.id === g.precio_id);
+  return ad ? { nombre: ad.nombre, precio: ad.precio } : { nombre: '', precio: pr?.precio };
+}
+const txtPrecio = (g) => { const x = precioPagina(g); return cop(x.precio) + (x.nombre ? ` (${esc(x.nombre)})` : ''); };
 function listarProductos(){
   $('tProductos').innerHTML = PRODUCTOS.length ? PRODUCTOS.map((p) => `<tr>
     <td style="width:56px">${p.imagen ? `<img src="${esc(p.imagen)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">` : ''}</td>
-    <td><b>${esc(p.nombre)}</b>${p.presencial ? `<div class="sub">🎟 Presencial · ${p.entradas ? p.entradas + ' entradas' : 'sin límite de entradas'}</div>` : ''}</td><td class="num">${cop(p.precio)}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
+    <td style="font-family:monospace;white-space:nowrap">${esc(p.codigo)}</td>
+    <td><b>${esc(p.nombre)}</b>${p.presencial ? `<div class="sub">🎟 Presencial · ${p.entradas ? p.entradas + ' entradas' : 'sin límite de entradas'}</div>` : ''}</td><td class="num">${cop(p.precio)}${p.precios.map((x) => `<div class="sub">${esc(x.nombre)}: ${cop(x.precio)}</div>`).join('')}</td><td class="num">${p.precio_antes ? cop(p.precio_antes) : '—'}</td>
     <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-links="${p.id}">🔗 Enlaces de pago</button> <button class="btn sm" data-edit="${p.id}">Editar</button></td></tr>`).join('')
-    : '<tr><td colspan="5" class="empty">Aún no hay productos.</td></tr>';
+    : '<tr><td colspan="6" class="empty">Aún no hay productos.</td></tr>';
   document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => editarProducto(PRODUCTOS.find((p) => p.id === b.dataset.edit)));
   document.querySelectorAll('[data-links]').forEach((b) => b.onclick = () => enlacesProducto(PRODUCTOS.find((p) => p.id === b.dataset.links)));
 }
 // Enlaces de pago de un producto: sus páginas personalizadas y el enlace de cada comercial.
 async function htmlEnlaces(prod){
   const [{ data: pags }, vends] = await Promise.all([
-    sb.from('paginas').select('id, slug, tipo, publicada, producto_id, bump_ids').or(`producto_id.eq.${prod.id},bump_ids.cs.{${prod.id}}`).order('creado'),
+    sb.from('paginas').select('id, slug, tipo, publicada, producto_id, precio_id, bump_ids').or(`producto_id.eq.${prod.id},bump_ids.cs.{${prod.id}}`).order('creado'),
     cargarVends(),
   ]);
   const propias = (pags || []).filter((g) => g.producto_id === prod.id), comoAdic = (pags || []).filter((g) => g.producto_id !== prod.id);
@@ -515,7 +527,7 @@ async function htmlEnlaces(prod){
     const url = `${SITIO}/p/${g.slug}`;
     const estado = g.publicada ? '' : ' <span class="badge b-PENDING">Borrador: no abre al público</span>';
     return `<div class="card" style="padding:12px 14px;margin-bottom:12px">
-      ${fila(`Página: ${esc(g.slug)}${g.tipo === 'evento' ? ' · 🎟 Evento' : ''}${estado}`, url)}
+      ${fila(`Página: ${esc(g.slug)}${g.tipo === 'evento' ? ' · 🎟 Evento' : ''} · ${txtPrecio(g)}${estado}`, url)}
       ${act.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:600">Enlaces por comercial (${act.length})</summary>
         ${act.map((v) => fila(esc(v.nombre), `${url}?v=${v.codigo}`)).join('')}</details>` : ''}
       <div style="margin-top:8px"><a class="sub" href="#editor/${g.id}" data-close>Editar esta página →</a></div></div>`;
@@ -529,7 +541,7 @@ function activarCopias(){
   document.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => cerrar()));
 }
 async function enlacesProducto(prod){
-  modal(`<h2>Enlaces de pago</h2><div class="sub">${esc(prod.nombre)} · ${cop(prod.precio)}</div><div id="lkBox" style="margin-top:16px"><span class="spin"></span></div>`, async () => {
+  modal(`<h2>Enlaces de pago</h2><div class="sub">${esc(prod.codigo)} · ${esc(prod.nombre)}</div><div id="lkBox" style="margin-top:16px"><span class="spin"></span></div>`, async () => {
     $('lkBox').innerHTML = await htmlEnlaces(prod); activarCopias();
   });
 }
@@ -537,9 +549,14 @@ $('bNuevoProd').onclick = () => editarProducto(null);
 function editarProducto(p){
   modal(`<h2>${p ? 'Editar producto' : 'Nuevo producto'}</h2>
     <div style="margin-top:18px">
-    <div class="field"><label class="f">Nombre</label><input class="in" id="pNom" value="${esc(p?.nombre)}"></div>
-    <div class="two"><div class="field"><label class="f">Precio (COP)</label><input class="in" id="pPre" inputmode="numeric" value="${p?.precio ?? ''}"></div>
+    <div class="field"><label class="f" for="pNom">Nombre</label><input class="in" id="pNom" value="${esc(p?.nombre)}"></div>
+    <div class="field"><label class="f" for="pCod">Código</label><input class="in" id="pCod" maxlength="30" placeholder="Automático (ej: RT-0006)" value="${esc(p?.codigo)}" style="font-family:monospace">
+      <div class="sub" style="margin-top:4px">Único por producto. Letras, números y guiones.${p ? '' : ' Déjalo vacío para asignarlo automáticamente.'}</div></div>
+    <div class="two"><div class="field"><label class="f">Precio principal (COP)</label><input class="in" id="pPre" inputmode="numeric" value="${p?.precio ?? ''}"></div>
     <div class="field"><label class="f">Precio antes (opcional, tachado)</label><input class="in" id="pAnt" inputmode="numeric" value="${p?.precio_antes ?? ''}"></div></div>
+    <div class="field"><label class="f">Precios adicionales</label><div id="pPrecios"></div>
+      <button class="btn sm" type="button" id="pMasPrecio">+ Agregar precio</button>
+      <div class="sub" style="margin-top:6px">Ej: Preventa, Egresados. Cada página de pago cobra el precio que elijas en su editor.</div></div>
     <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pPres" ${p?.presencial ? 'checked' : ''}> Producto presencial (evento con entradas)</label></div>
     <div id="pPresBox" style="${p?.presencial ? '' : 'display:none'}">
       <div class="field"><label class="f">Número de entradas disponibles</label><input class="in" id="pEnt" inputmode="numeric" placeholder="Ej: 176" value="${p?.entradas ?? ''}">
@@ -557,6 +574,20 @@ function editarProducto(p){
       if (u && $('pEntUso')) $('pEntUso').innerHTML = `Vendidas: <b>${u.vendidas}</b>${u.total ? ` · Disponibles: <b>${Math.max(0, u.total - u.ocupadas)}</b>` : ''}${u.ocupadas > u.vendidas ? ` · En proceso de pago: ${u.ocupadas - u.vendidas}` : ''}`;
     });
     let imagen = p?.imagen || null;
+    // Filas de precios adicionales. Los ids se generan aquí para que reintentar el guardado no duplique nada.
+    const idProd = p?.id || crypto.randomUUID();
+    const filaPrecio = (x) => {
+      const d = document.createElement('div'); d.dataset.precio = x?.id || crypto.randomUUID();
+      d.style.cssText = 'display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center';
+      d.innerHTML = `<input class="in" data-k="nombre" aria-label="Nombre del precio" placeholder="Nombre" maxlength="80" value="${esc(x?.nombre)}">
+        <input class="in" data-k="precio" aria-label="Precio (COP)" placeholder="Precio" inputmode="numeric" value="${x?.precio ?? ''}">
+        <input class="in" data-k="antes" aria-label="Precio antes (opcional)" placeholder="Antes (opc.)" inputmode="numeric" value="${x?.precio_antes ?? ''}">
+        <button class="btn sm danger" type="button" aria-label="Quitar precio">×</button>`;
+      d.querySelector('button').onclick = () => d.remove();
+      $('pPrecios').appendChild(d); return d;
+    };
+    (p?.precios || []).forEach(filaPrecio);
+    $('pMasPrecio').onclick = () => filaPrecio(null).querySelector('input').focus();
     $('pFile').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       $('pPv').textContent = 'Subiendo…';
@@ -568,9 +599,26 @@ function editarProducto(p){
       if (presencial && !entradas) { $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Indica el número de entradas del producto presencial.'; return; }
       const fila = { nombre: $('pNom').value.trim(), precio: parseInt($('pPre').value.replace(/\D/g,''), 10), precio_antes: parseInt($('pAnt').value.replace(/\D/g,''), 10) || null, imagen, presencial, entradas };
       if (fila.nombre.length < 2 || !(fila.precio >= 1500)) { $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Nombre y precio (mínimo $1.500) son obligatorios.'; return; }
-      const q = p ? sb.from('productos').update(fila).eq('id', p.id) : sb.from('productos').insert(fila);
-      const { error } = await q;
-      if (error) { $('pMsg').className = 'msg err'; $('pMsg').textContent = error.message; return; }
+      const falla = (t) => { $('pMsg').className = 'msg err'; $('pMsg').textContent = t; $('pGuardar').disabled = false; };
+      const codigo = $('pCod').value.trim().toUpperCase();
+      if (codigo ? !/^[A-Z0-9][A-Z0-9-]{1,29}$/.test(codigo) : p) return falla('Código inválido: usa entre 2 y 30 letras, números o guiones.');
+      if (codigo) fila.codigo = codigo; // vacío en un producto nuevo: lo asigna la base
+      const num = (d, k) => parseInt(d.querySelector(`[data-k="${k}"]`).value.replace(/\D/g,''), 10);
+      const precios = [...$('pPrecios').children].map((d) => ({ id: d.dataset.precio, producto_id: idProd, nombre: d.querySelector('[data-k="nombre"]').value.trim(), precio: num(d, 'precio'), precio_antes: num(d, 'antes') || null }));
+      if (precios.some((x) => x.nombre.length < 2 || !(x.precio >= 1500))) return falla('Cada precio adicional necesita un nombre y un valor (mínimo $1.500).');
+      $('pGuardar').disabled = true;
+      // Primero se quitan los precios borrados: si alguno está en uso por una página, la base lo impide y no se guarda nada.
+      const quitar = (p?.precios || []).filter((x) => !precios.some((y) => y.id === x.id)).map((x) => x.id);
+      if (quitar.length) {
+        const { error } = await sb.from('producto_precios').delete().in('id', quitar);
+        if (error) return falla(error.code === '23503' ? 'No puedes quitar un precio que está usando una página de pago. Cambia primero el precio de esa página.' : error.message);
+      }
+      const { error } = await (p ? sb.from('productos').update(fila).eq('id', p.id) : sb.from('productos').upsert({ id: idProd, ...fila }));
+      if (error) return falla(error.code === '23505' ? 'Ese código ya lo tiene otro producto.' : error.message);
+      if (precios.length) {
+        const { error: e2 } = await sb.from('producto_precios').upsert(precios);
+        if (e2) return falla('El producto se guardó, pero sus precios adicionales no: ' + e2.message);
+      }
       cerrar(); toast('Producto guardado'); await cargarProductos(); listarProductos();
     };
   });
@@ -589,16 +637,16 @@ async function subir(file, carpeta){
 // ---------------- Páginas de pago ----------------
 async function listarPaginas(){
   $('gPaginas').innerHTML = '<div class="empty"><span class="spin"></span></div>';
-  const { data, error } = await sb.from('paginas').select('*, producto:producto_id(nombre, precio)').order('creado', { ascending: false });
+  const { data, error } = await sb.from('paginas').select('*, producto:producto_id(nombre)').order('creado', { ascending: false });
   if (error) { $('gPaginas').innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
   if (!data.length) { $('gPaginas').innerHTML = '<div class="card empty">Aún no hay páginas. Crea la primera.</div>'; return; }
   $('gPaginas').innerHTML = data.map((p) => `<div class="card pg">
     <div class="thumb" style="${p.imagenes?.banner ? `background-image:url('${esc(p.imagenes.banner)}')` : ''}"></div>
     <div class="body"><div class="t">${esc(p.producto?.nombre)}</div>
       <div class="u">${SITIO}/p/${esc(p.slug)}</div>
-      <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${cop(p.producto?.precio)}${(p.bump_ids || []).map((id) => PRODUCTOS.find((x) => x.id === id)?.nombre).filter(Boolean).map((n) => ' · + ' + esc(n)).join('')}</span></div>
+      <div><span class="badge ${p.publicada ? 'b-APPROVED' : 'b-PENDING'}">${p.publicada ? 'Publicada' : 'Borrador'}</span> <span class="sub">${txtPrecio(p)}${(p.bump_ids || []).map((id) => PRODUCTOS.find((x) => x.id === id)?.nombre).filter(Boolean).map((n) => ' · + ' + esc(n)).join('')}</span></div>
       ${p.tipo === 'evento' ? `<div class="u">🎟 Evento presencial${p.evento?.fecha ? ' · ' + esc(p.evento.fecha) : ''}${p.evento?.ciudad ? ' · ' + esc(p.evento.ciudad) : ''}</div>` : ''}
-      <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a>${p.tipo === 'evento' ? `<button class="btn sm" data-asis="${esc(p.slug)}">Asistentes</button>` : ''}${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
+      <div class="acts"><a class="btn sm" href="#editor/${p.id}">Editar</a><a class="btn sm" href="#editor/copia-${p.id}">Duplicar</a>${p.tipo === 'evento' ? `<button class="btn sm" data-asis="${esc(p.slug)}">Asistentes</button>` : ''}${p.publicada ? `<a class="btn sm" target="_blank" rel="noopener" href="${SITIO}/p/${esc(p.slug)}">Abrir</a><button class="btn sm" data-copy="${SITIO}/p/${esc(p.slug)}">Copiar enlace</button>` : ''}</div>
     </div></div>`).join('');
   document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Enlace copiado'); });
   document.querySelectorAll('[data-asis]').forEach((b) => b.onclick = () => verAsistentes(b.dataset.asis));
@@ -624,16 +672,18 @@ $('bNuevaPag').onclick = () => { location.hash = 'editor/nueva'; };
 
 let ED = null;
 async function abrirEditor(id){
-  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.nombre)} — ${cop(p.precio)}</option>`).join('');
+  const opts = PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
   $('eProd').innerHTML = opts; $('eMsg').textContent = '';
   if (id && id !== 'nueva') {
-    const { data, error } = await sb.from('paginas').select('*').eq('id', id).single();
+    const copia = id.startsWith('copia-'); // duplicar: mismos datos e imágenes, con otra dirección
+    const { data, error } = await sb.from('paginas').select('*').eq('id', id.replace('copia-', '')).single();
     if (error) { $('eMsg').className = 'msg err'; $('eMsg').textContent = error.message; return; }
-    ED = data; $('eTitulo').textContent = 'Editar página';
+    ED = copia ? { ...data, id: null, slug: data.slug.slice(0, 54) + '-copia', publicada: false } : data;
+    $('eTitulo').textContent = copia ? 'Duplicar página' : 'Editar página';
   } else {
     ED = { id: null, slug: '', tipo: 'curso', evento: null, producto_id: PRODUCTOS[0]?.id, bump_ids: [], imagenes: {}, publicada: false }; $('eTitulo').textContent = 'Nueva página';
   }
-  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; pintarBumps();
+  $('eSlug').value = ED.slug; $('eProd').value = ED.producto_id || ''; pintarPrecios(ED.precio_id); pintarBumps();
   $('eTipo').value = ED.tipo || 'curso'; const ev = ED.evento || {};
   $('evFecha').value = ev.fecha || ''; $('evHora').value = ev.hora || ''; $('evLugar').value = ev.lugar || ''; $('evDir').value = ev.direccion || '';
   $('evCiudad').value = ev.ciudad || ''; $('evCupos').value = ev.cupos || ''; $('evMax').value = ev.max_por_compra || 10; $('evInfo').value = ev.info || '';
@@ -641,6 +691,12 @@ async function abrirEditor(id){
   $('eBorrar').classList.toggle('hidden', !ED.id);
   pintarUrl(); pintarSlots();
 }
+function pintarPrecios(sel){
+  const pr = PRODUCTOS.find((x) => x.id === $('eProd').value);
+  $('ePrecio').innerHTML = pr ? `<option value="">Precio principal — ${cop(pr.precio)}</option>` + pr.precios.map((x) => `<option value="${x.id}">${esc(x.nombre)} — ${cop(x.precio)}</option>`).join('') : '';
+  $('ePrecio').value = pr?.precios.some((x) => x.id === sel) ? sel : '';
+}
+$('eProd').addEventListener('change', () => pintarPrecios(null));
 function pintarTipo(){
   const e = $('eTipo').value === 'evento'; $('eEvento').classList.toggle('hidden', !e); $('eBumpsWrap').classList.toggle('hidden', e);
   const pr = PRODUCTOS.find((x) => x.id === $('eProd').value);
@@ -695,7 +751,7 @@ function pintarSlots(){
   document.querySelectorAll('[data-quitar]').forEach((b) => b.onclick = () => { delete ED.imagenes[b.dataset.quitar]; pintarSlots(); });
 }
 $('eGuardar').onclick = async () => {
-  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, tipo: $('eTipo').value, bump_ids: [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value), imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
+  const fila = { slug: $('eSlug').value.trim(), producto_id: $('eProd').value, precio_id: $('ePrecio').value || null, tipo: $('eTipo').value, bump_ids: [...$('eBumps').querySelectorAll('input:checked')].map((i) => i.value), imagenes: ED.imagenes, publicada: $('ePub').checked, actualizado: new Date().toISOString() };
   $('eMsg').className = 'msg';
   if (!/^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$/.test(fila.slug)) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Dirección inválida: usa minúsculas, números y guiones.'; return; }
   if (!fila.producto_id) { $('eMsg').className = 'msg err'; $('eMsg').textContent = 'Primero crea un producto.'; return; }
@@ -1122,7 +1178,7 @@ function detalleVenta(v){
   modal(`<h2>${esc(v.nombre)}</h2><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span>
     <dl class="dl">
       <dt>Valor</dt><dd>${cop(v.total)} COP</dd>
-      <dt>Productos</dt><dd>${(v.items || []).map((i) => `${esc(i.nombre)} (${cop(i.precio)})`).join('<br>')}</dd>
+      <dt>Productos</dt><dd>${(v.items || []).map((i) => { const x = PRODUCTOS.find((p) => p.id === i.id)?.precios.find((y) => y.id === i.precio_id); return `${i.codigo ? esc(i.codigo) + ' · ' : ''}${esc(i.nombre)} (${cop(i.precio)}${x ? ' · ' + esc(x.nombre) : ''})`; }).join('<br>')}</dd>
       ${v.cupon ? `<dt>Cupón</dt><dd>${esc(v.cupon)}</dd>` : ''}
       <dt>Método</dt><dd>${METODO[v.metodo] || esc(v.metodo || '—')}${v.cuotas > 1 ? ` · ${v.cuotas} cuotas` : ''}</dd>
       <dt>Fecha</dt><dd>${fecha(v.creado)}</dd>
@@ -1181,8 +1237,9 @@ $('bCsv').onclick = async () => {
     if (error || !data.length) break; filas.push(...data); if (data.length < 1000) break; desde += 1000;
   }
   $('bCsv').disabled = false;
-  const cols = ['creado','referencia','estado','nombre','email','tipo_doc','documento','telefono','productos','metodo','cuotas','cupon','total','wompi_id'];
-  const val = (v, c) => c === 'productos' ? (v.items || []).map((i) => i.nombre).join(' + ') : v[c];
+  const cols = ['creado','referencia','estado','nombre','email','tipo_doc','documento','telefono','productos','codigos','metodo','cuotas','cupon','total','wompi_id'];
+  const val = (v, c) => c === 'productos' ? (v.items || []).map((i) => i.nombre).join(' + ')
+    : c === 'codigos' ? (v.items || []).map((i) => i.codigo || PRODUCTOS.find((p) => p.id === i.id)?.codigo || '').join(' + ') : v[c];
   const csv = [cols.join(';')].concat(filas.map((v) => cols.map((c) => `"${String(val(v, c) ?? '').replace(/"/g,'""')}"`).join(';'))).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `ventas-${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -1240,7 +1297,7 @@ function pintarMapeo(){
   if (!AL_ITEMS) return;
   const mapa = AL.config?.items || {};
   const opts = AL_ITEMS.map((i) => `<option value="${esc(i.id)}">${esc(i.nombre)}${i.referencia ? ' [' + esc(i.referencia) + ']' : ''} · ${esc(i.impuesto)}</option>`).join('');
-  $('alProds').innerHTML = PRODUCTOS.map((p) => `<tr><td><b>${esc(p.nombre)}</b><div class="s">${cop(p.precio)}${p.presencial ? ' · 🎟 Presencial' : ''}</div></td>
+  $('alProds').innerHTML = PRODUCTOS.map((p) => `<tr><td><b>${esc(p.nombre)}</b><div class="s">${esc(p.codigo)} · ${cop(p.precio)}${p.presencial ? ' · 🎟 Presencial' : ''}</div></td>
     <td><select class="in" data-alp="${p.id}"><option value="">Automático (mismo nombre o se crea)</option>${opts}</select></td></tr>`).join('') || '<tr><td colspan="2" class="empty">No hay productos.</td></tr>';
   document.querySelectorAll('[data-alp]').forEach((s) => { s.value = mapa[s.dataset.alp] || ''; });
 }
