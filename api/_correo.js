@@ -1,5 +1,6 @@
 // Correos transaccionales con Resend (dominio retotributario.co).
 import { darAcceso, ventaMeta } from "./_supabase.js";
+import { ENTREGA, compraComunidad, sinComunidad } from "./_comunidad.js";
 
 export const AREA = "https://plataforma.retotributario.co/miembros/";
 const FROM = "Reto Tributario <cursos@retotributario.co>";
@@ -104,6 +105,26 @@ export function correoRecuperar({ nombre, enlace }) {
   };
 }
 
+// Compra de la Comunidad: el acceso llega por Hotmart, así que no lleva datos del área de miembros.
+export function correoComunidad({ nombre }) {
+  const n = esc((nombre || "").split(" ")[0]);
+  return {
+    subject: "¡Ya haces parte de la Comunidad del Reto Tributario!",
+    html: plantilla({
+      titulo: "¡Tu pago fue aprobado!",
+      cuerpo: `<p>${n ? `Hola, ${n}. ` : ""}Ya haces parte de la <b>Comunidad del Reto Tributario</b>.</p>
+<p style="background:#FFF8D6;border-radius:10px;padding:14px 16px"><b>${ENTREGA}</b></p>`,
+    }),
+    text: `¡Tu pago fue aprobado! Ya haces parte de la Comunidad del Reto Tributario. ${ENTREGA}`,
+  };
+}
+
+// Si compró la Comunidad junto con otros productos, el correo normal lleva además este aviso.
+function conAvisoComunidad(c) {
+  const aviso = `Tu acceso a la Comunidad del Reto Tributario es aparte. ${ENTREGA}`;
+  return { ...c, html: c.html.replace("</h1>", `</h1><p style="background:#FFF8D6;border-radius:10px;padding:14px 16px"><b>${aviso}</b></p>`), text: `${c.text}\n\n${aviso}` };
+}
+
 // Confirmación de evento presencial con las entradas (código por asistente).
 export function correoEvento({ nombre, evento = {}, producto, asistentes = [], referencia }) {
   const n = esc((nombre || "").split(" ")[0]);
@@ -136,12 +157,15 @@ ${evento.info ? `<p style="font-size:14px;white-space:pre-line">${esc(evento.inf
 export async function enviarCompra(referencia) {
   const a = await darAcceso(referencia);
   if (!a?.ok) return; // ya no está aprobada (por ejemplo, se reembolsó)
-  const productos = (a.items || []).map((i) => i.nombre).join(" + ");
+  const comunidad = a.evento ? null : compraComunidad(a.items);
+  const productos = (comunidad === "mixta" ? sinComunidad(a.items) : a.items || []).map((i) => i.nombre).join(" + ");
   const enviar = (to, c) => enviarCorreo({ to, ...c, clave: `compra/${referencia}/${to}`.slice(0, 256) });
   if (!a.evento) {
-    return enviar(a.email, a.password
+    if (comunidad === "sola") return enviar(a.email, correoComunidad({ nombre: a.nombre }));
+    const c = a.password
       ? correoBienvenida({ nombre: a.nombre, email: a.email, password: a.password, productos })
-      : correoCompraAgregada({ nombre: a.nombre, email: a.email, productos }));
+      : correoCompraAgregada({ nombre: a.nombre, email: a.email, productos });
+    return enviar(a.email, comunidad ? conAvisoComunidad(c) : c);
   }
   // Evento presencial: entradas al comprador y a cada asistente con otro email (solo sus entradas).
   const v = await ventaMeta(referencia);

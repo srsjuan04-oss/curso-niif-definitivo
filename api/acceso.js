@@ -2,7 +2,8 @@
 // Usada por la página de gracias: si el pago está APROBADO, entrega los datos de acceso al área de miembros.
 // La contraseña temporal se entrega UNA sola vez; después solo se indica que ya tiene cuenta.
 import crypto from "node:crypto";
-import { actualizarVenta, mostrarCredencial } from "./_supabase.js";
+import { actualizarVenta, mostrarCredencial, ventaMeta } from "./_supabase.js";
+import { compraComunidad } from "./_comunidad.js";
 import { procesarCompra } from "./_cola.js";
 
 const apiBase = (pub) => (pub.startsWith("pub_test_") ? "https://sandbox.wompi.co/v1" : "https://production.wompi.co/v1");
@@ -34,9 +35,12 @@ export default async function handler(req, res) {
   try {
     await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type, monto: tx.amount_in_cents });
     await procesarCompra(tx.reference, ["correo"]).catch((e) => console.error("[acceso] cola", e.message)); // respaldo del webhook
+    const v = await ventaMeta(tx.reference);
+    const comunidad = v?.estado === "APPROVED" ? compraComunidad(v.items) : null;
+    if (comunidad === "sola") return res.status(200).json({ ok: true, comunidad }); // acceso por Hotmart: sin datos de la plataforma
     if (!refValida) return res.status(200).json({ ok: false, porCorreo: true });
     const c = await mostrarCredencial(tx.reference);
-    return res.status(200).json(c);
+    return res.status(200).json(comunidad ? { ...c, comunidad } : c);
   } catch (e) {
     console.error("[acceso]", e.message);
     return res.status(502).json({ ok: false });
