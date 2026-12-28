@@ -18,6 +18,7 @@ export async function alegra(cred, ruta, { method = "GET", body, headers = {} } 
     method,
     headers: { Authorization: `Basic ${auth}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15_000),
   });
   const txt = await r.text();
   let j = null;
@@ -26,10 +27,14 @@ export async function alegra(cred, ruta, { method = "GET", body, headers = {} } 
     const m = j?.message || j?.error?.message || (Array.isArray(j) ? j.map((e) => e.message).join(" ") : "") || `HTTP ${r.status}`;
     const err = new Error(r.status === 401 ? "Alegra rechazó el correo o el token (401)." : `Alegra: ${m}`);
     err.status = r.status;
+    if (r.status === 429) err.esperar = Math.min(120, Math.max(1, Math.ceil(Number(r.headers.get("x-rate-limit-reset")) || 60)));
     throw err;
   }
   return j;
 }
+
+// En búsquedas opcionales se tolera un 4xx, pero no un límite o una caída: seguir crearía clientes o ítems repetidos.
+const siFalla = (valor) => (e) => { if (e.status >= 400 && e.status < 500 && e.status !== 429) return valor; throw e; };
 
 // Dígito de verificación DIAN para NIT.
 export function dvNit(nit) {
@@ -62,7 +67,7 @@ async function clienteAlegra(cred, v) {
     dv = String(dvNit(numero));
   }
 
-  const encontrados = await alegra(cred, `/contacts?identification=${encodeURIComponent(numero)}&limit=30`).catch(() => []);
+  const encontrados = await alegra(cred, `/contacts?identification=${encodeURIComponent(numero)}&limit=30`).catch(siFalla([]));
   const ya = (Array.isArray(encontrados) ? encontrados : []).find((c) => {
     const n = String(c.identificationObject?.number ?? c.identification ?? "").replace(/\D/g, "");
     return n === numero;
@@ -112,7 +117,7 @@ async function itemPara(cred, it, unitario) {
   if (mapa[it.id]) return String(mapa[it.id]);
   const nombre = String(it.nombre || "Producto").slice(0, 150);
 
-  const lista = await alegra(cred, `/items?name=${encodeURIComponent(nombre)}&limit=30`).catch(() => []);
+  const lista = await alegra(cred, `/items?name=${encodeURIComponent(nombre)}&limit=30`).catch(siFalla([]));
   const ya = (Array.isArray(lista) ? lista : []).find((x) => normNombre(x.name) === normNombre(nombre) && x.status !== "inactive");
   let id = ya?.id;
 
@@ -120,7 +125,7 @@ async function itemPara(cred, it, unitario) {
     const impId = cred.config?.impuesto || null;
     let pct = 0;
     if (impId) {
-      const imp = await alegra(cred, `/taxes/${encodeURIComponent(impId)}`).catch(() => null);
+      const imp = await alegra(cred, `/taxes/${encodeURIComponent(impId)}`).catch(siFalla(null));
       pct = parseFloat(imp?.percentage) || 0;
     }
     const cuerpo = {
@@ -177,6 +182,9 @@ function claveIdempotencia(ref) {
 
 const METODO = { CARD: "Tarjeta", NEQUI: "Nequi", PSE: "PSE", BANCOLOMBIA_TRANSFER: "Transferencia Bancolombia" };
 
+// Notas de la factura (campo "anotation" de Alegra): salen en el PDF que recibe el cliente. Máximo 500 caracteres.
+const NOTA_FACTURA = "En virtud de la Licencia de Funcionamiento otorgada mediante la Resolución No. 006056 de 2026, expedida por la Secretaría de Educación Municipal de Pereira, se reconoce a Reto Tributario S.A.S., identificada con NIT 901.672.090-4, como Institución de Educación para el Trabajo y el Desarrollo Humano.";
+
 // Crea el borrador para una venta aprobada. manual=true: lo pide un admin (ignora el filtro de páginas).
 export async function facturarAlegra(referencia, { manual = false } = {}) {
   const cred = await configAlegra();
@@ -204,6 +212,7 @@ export async function facturarAlegra(referencia, { manual = false } = {}) {
       paymentForm: "CASH",
       ...(cfg.metodo_pago ? { paymentMethod: cfg.metodo_pago } : {}),
       ...(cfg.numeracion ? { numberTemplate: { id: String(cfg.numeracion) } } : {}),
+      anotation: NOTA_FACTURA,
       observations: `Pago por ${METODO[v.metodo] || v.metodo || "Wompi"} · Wompi ${v.wompi_id || ""} · Ref. ${v.referencia}`.slice(0, 500),
     };
     const f = await alegra(cred, "/invoices", { method: "POST", body: cuerpo, headers: { "Idempotency-Key": claveIdempotencia(referencia) } });
@@ -218,6 +227,6 @@ export async function facturarAlegra(referencia, { manual = false } = {}) {
     const factura = { estado: "error", error: String(e.message).slice(0, 400), fecha: new Date().toISOString() };
     await guardarFactura(referencia, factura).catch(() => {});
     console.error("[alegra] error", referencia, e.message);
-    return { ok: false, error: factura.error };
+    return { ok: false, error: factura.error, esperar: e.esperar };
   }
 }

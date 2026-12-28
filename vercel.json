@@ -2,6 +2,32 @@
   "functions": {
     "api/pagar.js": {
       "includeFiles": "pagorst/index.html"
+    },
+    "api/cola.js": {
+      "maxDuration": 120,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
+    "api/webhooks-cola.js": {
+      "maxDuration": 120,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "cola-webhooks": {
+      "schedule": "* * * * *",
+      "function": "api/webhooks-cola"
+    },
+    "cola-compras": {
+      "schedule": "* * * * *",
+      "function": "api/cola"
     }
   },
   "rewrites": [

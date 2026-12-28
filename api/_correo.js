@@ -1,6 +1,5 @@
 // Correos transaccionales con Resend (dominio retotributario.co).
-import { darAcceso, marcarCorreo, ventaMeta } from "./_supabase.js";
-import { eventoMeta } from "./_meta.js";
+import { darAcceso, ventaMeta } from "./_supabase.js";
 
 export const AREA = "https://plataforma.retotributario.co/miembros/";
 const FROM = "Reto Tributario <cursos@retotributario.co>";
@@ -8,16 +7,24 @@ const WHATSAPP = "https://wa.me/573181779802";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export async function enviarCorreo({ to, subject, html, text }) {
+// clave: identifica el mensaje para que Resend no lo envíe dos veces (24 h).
+export async function enviarCorreo({ to, subject, html, text, clave }) {
   const KEY = process.env.RESEND_API_KEY;
   if (!KEY) throw new Error("RESEND_API_KEY no configurada");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", ...(clave ? { "Idempotency-Key": clave } : {}) },
     body: JSON.stringify({ from: FROM, to: [to], subject, html, text }),
+    signal: AbortSignal.timeout(15_000),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Resend: ${j.message || r.status}`);
+  if (clave && j.name === "invalid_idempotent_request") return null; // ese mensaje ya había salido
+  if (!r.ok) {
+    const e = new Error(`Resend: ${j.message || r.status}`);
+    // Límite alcanzado: por cuota del plan se espera una hora; por velocidad, lo que indique Resend.
+    if (r.status === 429) e.esperar = /quota/.test(j.name || "") ? 3600 : Math.min(60, Math.ceil(Number(r.headers.get("retry-after")) || 1));
+    throw e;
+  }
   return j.id;
 }
 
@@ -124,42 +131,24 @@ ${evento.info ? `<p style="font-size:14px;white-space:pre-line">${esc(evento.inf
   };
 }
 
-// Tras un pago aprobado: crea la cuenta (si no existe) y envía UN solo correo por venta.
-export async function notificarCompra(referencia) {
+// Correo de una compra aprobada. Lanza un error si algo no se envió: la cola lo reintenta.
+// Cada mensaje lleva una clave de idempotencia, así un reintento no lo duplica.
+export async function enviarCompra(referencia) {
   const a = await darAcceso(referencia);
-  if (!a?.ok) return a;
-  if (!(await marcarCorreo(referencia, true))) return a; // ya se notificó
-  // Evento Purchase por servidor (event_id = referencia; el Pixel de la página de gracias usa el mismo).
-  try {
-    const v = await ventaMeta(referencia);
-    if (v) await eventoMeta({ nombre: "Purchase", eventId: referencia, valor: v.total, ip: v.ip, nav: v.meta || {}, comprador: v, items: v.items || [], pagina: v.pagina_slug || "" });
-  } catch (e) { console.error("[meta] purchase", e.message); }
+  if (!a?.ok) return; // ya no está aprobada (por ejemplo, se reembolsó)
   const productos = (a.items || []).map((i) => i.nombre).join(" + ");
-  if (a.evento) {
-    // Evento presencial: entradas al comprador y a cada asistente con otro email (solo sus entradas).
-    try {
-      const v = await ventaMeta(referencia);
-      const lista = v?.asistentes || [];
-      await enviarCorreo({ to: a.email, ...correoEvento({ nombre: a.nombre, evento: v?.evento || {}, producto: productos, asistentes: lista, referencia }) });
-      const otros = [...new Set(lista.map((x) => x.email).filter((e) => e && e !== a.email))];
-      for (const e of otros) {
-        const suyas = lista.filter((x) => x.email === e);
-        await enviarCorreo({ to: e, ...correoEvento({ nombre: suyas[0].nombre, evento: v?.evento || {}, producto: productos, asistentes: suyas, referencia }) }).catch((err) => console.error("[correo] asistente", err.message));
-      }
-    } catch (e) {
-      await marcarCorreo(referencia, false).catch(() => {});
-      console.error("[correo] evento", referencia, e.message);
-    }
-    return a;
+  const enviar = (to, c) => enviarCorreo({ to, ...c, clave: `compra/${referencia}/${to}`.slice(0, 256) });
+  if (!a.evento) {
+    return enviar(a.email, a.password
+      ? correoBienvenida({ nombre: a.nombre, email: a.email, password: a.password, productos })
+      : correoCompraAgregada({ nombre: a.nombre, email: a.email, productos }));
   }
-  const c = a.password
-    ? correoBienvenida({ nombre: a.nombre, email: a.email, password: a.password, productos })
-    : correoCompraAgregada({ nombre: a.nombre, email: a.email, productos });
-  try {
-    await enviarCorreo({ to: a.email, ...c });
-  } catch (e) {
-    await marcarCorreo(referencia, false).catch(() => {});
-    console.error("[correo] compra", referencia, e.message);
+  // Evento presencial: entradas al comprador y a cada asistente con otro email (solo sus entradas).
+  const v = await ventaMeta(referencia);
+  const lista = v?.asistentes || [];
+  await enviar(a.email, correoEvento({ nombre: a.nombre, evento: v?.evento || {}, producto: productos, asistentes: lista, referencia }));
+  for (const e of new Set(lista.map((x) => x.email).filter((x) => x && x !== a.email))) {
+    const suyas = lista.filter((x) => x.email === e);
+    await enviar(e, correoEvento({ nombre: suyas[0].nombre, evento: v?.evento || {}, producto: productos, asistentes: suyas, referencia }));
   }
-  return a;
 }

@@ -3,7 +3,7 @@
 // La contraseña temporal se entrega UNA sola vez; después solo se indica que ya tiene cuenta.
 import crypto from "node:crypto";
 import { actualizarVenta, mostrarCredencial } from "./_supabase.js";
-import { notificarCompra } from "./_correo.js";
+import { procesarCompra } from "./_cola.js";
 
 const apiBase = (pub) => (pub.startsWith("pub_test_") ? "https://sandbox.wompi.co/v1" : "https://production.wompi.co/v1");
 
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
 
   try {
     await actualizarVenta(tx.reference, { wompi_id: tx.id, estado: tx.status, metodo: tx.payment_method_type, monto: tx.amount_in_cents });
-    await notificarCompra(tx.reference).catch((e) => console.error("[acceso] correo", e.message));
+    await procesarCompra(tx.reference, ["correo"]).catch((e) => console.error("[acceso] cola", e.message)); // respaldo del webhook
     if (!refValida) return res.status(200).json({ ok: false, porCorreo: true });
     const c = await mostrarCredencial(tx.reference);
     return res.status(200).json(c);

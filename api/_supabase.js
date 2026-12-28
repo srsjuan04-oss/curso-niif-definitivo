@@ -38,7 +38,11 @@ export const ventaMeta = (referencia) => rpc("srv_venta_meta", { p_secret: SECRE
 export const darAcceso = (referencia) => rpc("srv_dar_acceso", { p_secret: SECRET, p_referencia: referencia });
 // Devuelve la contraseña temporal una sola vez (o indica que ya tenía cuenta).
 export const mostrarCredencial = (referencia) => rpc("srv_mostrar_credencial", { p_secret: SECRET, p_referencia: referencia });
-export const marcarCorreo = (referencia, enviado = true) => rpc("srv_marcar_correo", { p_secret: SECRET, p_referencia: referencia, p_enviado: enviado });
+// Cola de tareas posteriores a la compra (correo y Alegra).
+export const encolarTareas = (referencia) => rpc("srv_tareas_encolar", { p_secret: SECRET, p_referencia: referencia });
+export const tomarTarea = (tipo, referencia = null) => rpc("srv_tareas_tomar", { p_secret: SECRET, p_tipo: tipo, p_referencia: referencia });
+export const cerrarTarea = (id, { ok, error = null, esperar = null }) =>
+  rpc("srv_tareas_cerrar", { p_secret: SECRET, p_id: id, p_ok: ok, p_error: error, p_esperar: esperar });
 export const crearRecuperacion = (email, tokenHash) => rpc("srv_crear_recuperacion", { p_secret: SECRET, p_email: email, p_token_hash: tokenHash });
 export const usarRecuperacion = (tokenHash, password) => rpc("srv_usar_recuperacion", { p_secret: SECRET, p_token_hash: tokenHash, p_password: password });
 

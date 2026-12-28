@@ -172,6 +172,7 @@ td .s{color:var(--muted);font-size:12px}
       <a href="#comerciales" data-v="comerciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg>Comerciales</a>
       <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Productos</a>
       <a href="#integraciones" data-v="integraciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0z"/><path d="M12 16v5"/></svg>Integraciones</a>
+      <a href="#webhooks" data-v="webhooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="M10.6 8.7L7.5 14.4M13.4 8.7l3.1 5.7M9 17h6"/></svg>Webhooks</a>
     </nav>
     <div class="me"><a href="/miembros/" style="display:block;margin-bottom:10px;color:#FFD100">Ver área de miembros →</a><span id="meEmail"></span><button id="bPass">Cambiar contraseña</button><button id="bOut">Cerrar sesión</button></div>
   </aside>
@@ -349,6 +350,21 @@ td .s{color:var(--muted);font-size:12px}
         <tbody id="tProductos"></tbody>
       </table></div></div>
     </section>
+    <!-- ---------- WEBHOOKS ---------- -->
+    <section id="sWebhooks" class="hidden">
+      <div class="head"><div><h1>Webhooks</h1><div class="sub">Avisa automáticamente a otros sistemas cuando pasa algo con una compra</div></div>
+        <button class="btn yel" id="bNuevoWh">+ Registrar webhook</button></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th>Nombre</th><th>Producto</th><th>Eventos</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tWh"></tbody>
+      </table></div></div>
+      <div class="head" style="margin:26px 0 12px"><div><h1 style="font-size:17px">Últimos envíos</h1><div class="sub">Si el receptor falla, se reintenta solo hasta 7 veces. El historial se guarda 60 días.</div></div>
+        <button class="btn sm" id="whRecargar">Actualizar</button></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th>Fecha</th><th>Webhook</th><th>Evento</th><th>Resultado</th><th></th></tr></thead>
+        <tbody id="tWhEnv"></tbody>
+      </table></div></div>
+    </section>
     <!-- ---------- INTEGRACIONES ---------- -->
     <section id="sIntegraciones" class="hidden">
       <div class="head"><div><h1>Integraciones</h1><div class="sub">Conecta la plataforma con otros sistemas</div></div></div>
@@ -460,7 +476,7 @@ $('bPass').onclick = () => modal(`<h2>Cambiar contraseña</h2><div class="field"
 function ruta(){
   const h = location.hash.replace('#','') || 'ventas';
   const [vista, arg] = h.split('/');
-  ['sVentas','sDevoluciones','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso','sIntegraciones'].forEach((s) => $(s).classList.add('hidden'));
+  ['sVentas','sDevoluciones','sProblemas','sComerciales','sPaginas','sEditor','sProductos','sCursos','sCurso','sIntegraciones','sWebhooks'].forEach((s) => $(s).classList.add('hidden'));
   document.querySelectorAll('.side nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ({ editor: 'paginas', curso: 'cursos' }[vista] || vista)));
   if (vista === 'comerciales') { $('sComerciales').classList.remove('hidden'); listarVendedores(); }
   else if (vista === 'devoluciones') { $('sDevoluciones').classList.remove('hidden'); cargarDevoluciones(); }
@@ -470,6 +486,7 @@ function ruta(){
   else if (vista === 'cursos') { $('sCursos').classList.remove('hidden'); listarCursos(); }
   else if (vista === 'curso') { $('sCurso').classList.remove('hidden'); abrirCurso(arg); }
   else if (vista === 'integraciones') { $('sIntegraciones').classList.remove('hidden'); abrirIntegraciones(); }
+  else if (vista === 'webhooks') { $('sWebhooks').classList.remove('hidden'); listarWebhooks(); }
   else if (vista === 'productos') { $('sProductos').classList.remove('hidden'); listarProductos(); }
   else { $('sVentas').classList.remove('hidden'); cargarVentas(true); }
 }
@@ -1344,6 +1361,118 @@ $('alGuardar').onclick = async () => {
   $('alCfgMsg').textContent = error ? error.message : (activo ? 'Guardado. Cada pago aprobado creará un borrador en Alegra.' : 'Guardado. La facturación automática está pausada.');
   if (!error) { AL.config = config; AL.activo = activo && AL.conectado; $('alEstado').textContent = AL.conectado ? (AL.activo ? 'Conectado · Activo' : 'Conectado · Pausado') : 'No conectado'; $('alEstado').className = 'badge ' + (AL.activo ? 'b-APPROVED' : AL.conectado ? 'b-PENDING' : 'b-VOIDED'); }
 };
+
+// ---------------- Webhooks ----------------
+const EV_WH = { PURCHASE_APPROVED: 'Compra aprobada', PURCHASE_PENDING: 'Pago pendiente', PURCHASE_CANCELED: 'Compra rechazada o anulada', PURCHASE_PROTEST: 'Solicitud de devolución', PURCHASE_REFUNDED: 'Compra reembolsada' };
+const EST_WH = { pendiente: ['En cola', 'b-PENDING'], tomado: ['Enviando', 'b-PENDING'], entregado: ['Entregado', 'b-APPROVED'], fallido: ['Fallido', 'b-DECLINED'] };
+let WHS = [];
+async function apiWebhooks(body){
+  const { data: { session } } = await sb.auth.getSession();
+  return fetch('/api/webhooks', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session?.access_token }, body: JSON.stringify(body) })
+    .then((x) => x.json()).catch(() => ({ ok: false, error: 'Sin respuesta del servidor.' }));
+}
+const prodWh = (w) => w.producto_id ? (PRODUCTOS.find((p) => p.id === w.producto_id)?.nombre || 'Producto') : 'Todos los productos';
+async function listarWebhooks(){
+  const { data, error } = await sb.from('webhooks').select('*').order('creado', { ascending: false });
+  if (error) { $('tWh').innerHTML = `<tr><td colspan="5" class="empty">${esc(error.message)}</td></tr>`; $('tWhEnv').innerHTML = ''; return; }
+  WHS = data || [];
+  $('tWh').innerHTML = WHS.length ? WHS.map((w, i) => `<tr>
+    <td><b>${esc(w.nombre)}</b><div class="s" style="word-break:break-all;max-width:320px">${esc(w.url)}</div></td><td>${esc(prodWh(w))}</td>
+    <td>${w.eventos.map((e) => esc(EV_WH[e] || e)).join('<br>')}</td>
+    <td><span class="badge ${w.activo ? 'b-APPROVED' : 'b-PENDING'}">${w.activo ? 'Activo' : 'Pausado'}</span></td>
+    <td style="text-align:right;white-space:nowrap">${w.activo ? `<button class="btn sm yel" data-whp="${i}">Enviar prueba</button> ` : ''}<button class="btn sm" data-whe="${i}">Editar</button></td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">Aún no hay webhooks. Registra el primero para empezar a enviar eventos.</td></tr>';
+  document.querySelectorAll('[data-whp]').forEach((b) => b.onclick = () => probarWebhook(WHS[+b.dataset.whp]));
+  document.querySelectorAll('[data-whe]').forEach((b) => b.onclick = () => editarWebhook(WHS[+b.dataset.whe]));
+  listarEnviosWh();
+}
+async function listarEnviosWh(){
+  const { data, error } = await sb.from('webhook_envios').select('*').order('creado', { ascending: false }).limit(50);
+  const L = data || [];
+  $('tWhEnv').innerHTML = L.length ? L.map((e, i) => { const s = EST_WH[e.estado] || [e.estado, '']; return `<tr>
+    <td style="white-space:nowrap">${fecha(e.creado)}<div class="s">${esc(e.referencia)}</div></td><td>${esc(WHS.find((w) => w.id === e.webhook_id)?.nombre || '—')}</td>
+    <td>${esc(EV_WH[e.evento] || e.evento)}${e.prueba ? ' <span class="badge b-REFUNDED">Prueba</span>' : ''}</td>
+    <td><span class="badge ${s[1]}">${esc(s[0])}</span><div class="s">${e.http ? 'HTTP ' + e.http + ' · ' : ''}${e.intentos} intento${e.intentos === 1 ? '' : 's'}</div></td>
+    <td style="text-align:right"><button class="btn sm" data-whv="${i}">Ver detalle</button></td></tr>`; }).join('')
+    : `<tr><td colspan="5" class="empty">${error ? esc(error.message) : 'Aún no hay envíos.'}</td></tr>`;
+  document.querySelectorAll('[data-whv]').forEach((b) => b.onclick = () => detalleEnvioWh(L[+b.dataset.whv]));
+}
+const preWh = (t) => `<pre style="background:#F4F4F0;border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word">${esc(t)}</pre>`;
+function detalleEnvioWh(e){
+  const w = WHS.find((x) => x.id === e.webhook_id);
+  modal(`<h2>${esc(EV_WH[e.evento] || e.evento)}</h2><div class="sub">${fecha(e.creado)} · ${esc(e.referencia)}${e.prueba ? ' · Prueba' : ''}</div>
+    <label class="f" style="margin-top:18px">Respuesta del receptor${e.http ? ` (HTTP ${e.http})` : ''}</label>${preWh(e.respuesta || 'Sin contenido')}
+    <label class="f" style="margin-top:14px">Datos enviados</label>${preWh(JSON.stringify(e.payload, null, 2))}
+    ${!e.prueba && w?.activo ? '<button class="btn pri" id="whRe">Reenviar ahora</button><div class="msg" id="whReM"></div>' : ''}`, () => {
+    if ($('whRe')) $('whRe').onclick = async () => {
+      $('whRe').disabled = true; $('whReM').className = 'msg'; $('whReM').innerHTML = '<span class="spin"></span> Enviando…';
+      const r = await apiWebhooks({ accion: 'reenviar', envio_id: e.id });
+      listarEnviosWh();
+      if (!$('whRe')) return;
+      $('whRe').disabled = false; $('whReM').className = 'msg ' + (r.ok ? 'ok' : 'err');
+      $('whReM').textContent = r.ok ? `Entregado (HTTP ${r.http}).` : r.error || `No se entregó${r.http ? ` (HTTP ${r.http})` : ''}. ${r.respuesta || ''}`;
+    };
+  });
+}
+function editarWebhook(w){
+  const sel = w?.eventos || ['PURCHASE_APPROVED'];
+  modal(`<h2>${w ? 'Editar webhook' : 'Registrar Webhook'}</h2><form id="whF" novalidate style="margin-top:18px">
+    <div class="field"><label class="f" for="whN">Introduce un nombre para tu configuración</label><input class="in" id="whN" maxlength="80" value="${esc(w?.nombre)}"><div class="msg err hidden" id="whNE">Campo obligatorio</div></div>
+    <div class="field"><label class="f" for="whP">Selecciona un producto</label><select class="in" id="whP"><option value="">Selecciona un producto</option><option value="*">Todos los productos</option>${PRODUCTOS.map((p) => `<option value="${p.id}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('')}</select><div class="msg err hidden" id="whPE">Campo obligatorio</div></div>
+    <div class="field"><label class="f" for="whU">Introduce o pega una URL para validación</label><input class="in" id="whU" type="url" maxlength="1000" placeholder="https://" value="${esc(w?.url)}"><div class="msg err hidden" id="whUE"></div></div>
+    <div class="field"><label class="f" for="whV">Versión</label><select class="in" id="whV"><option value="2.0.0">2.0.0 (Recomendado)</option></select></div>
+    <div class="field"><label class="f">Eventos para enviar</label><div class="checks" id="whE">${Object.entries(EV_WH).map(([k, t]) => `<label><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''}><span>${t} <span class="sub">${k}</span></span></label>`).join('')}</div><div class="msg err hidden" id="whEE">Selecciona al menos un evento</div></div>
+    ${w ? `<div class="field"><label class="f">Secreto para verificar la firma</label><div class="url"><span style="flex:1;font-family:monospace">${esc(w.secreto)}</span><button class="btn sm" type="button" data-cp="${esc(w.secreto)}">Copiar</button></div>
+      <div class="sub" style="margin-top:6px">Opcional. Cada envío trae <code>X-RT-Signature: t=…,v1=…</code>, donde v1 es el HMAC-SHA256 de "t.cuerpo" con este secreto.</div></div>` : ''}
+    <label class="switch" style="margin-bottom:16px"><input type="checkbox" id="whA" ${!w || w.activo ? 'checked' : ''}>Activo</label>
+    <div style="display:flex;gap:8px"><button class="btn pri" id="whG">${w ? 'Guardar cambios' : 'Registrar webhook'}</button>${w ? '<button class="btn danger" type="button" id="whB">Eliminar</button>' : ''}</div><div class="msg err" id="whM"></div></form>`, () => {
+    $('whP').value = w ? (w.producto_id || '*') : ''; activarCopias();
+    const falta = (id, mal) => { $(id).classList.toggle('hidden', !mal); return mal; };
+    $('whF').onsubmit = async (ev) => {
+      ev.preventDefault(); $('whM').textContent = '';
+      const nombre = $('whN').value.trim(), url = $('whU').value.trim(), eventos = [...$('whE').querySelectorAll('input:checked')].map((i) => i.value);
+      let u = null; try { u = new URL(url); } catch {}
+      const urlOk = u && u.protocol === 'https:' && u.hostname.includes('.') && !u.username && !u.password;
+      $('whNE').textContent = nombre ? 'Escribe al menos 2 letras' : 'Campo obligatorio';
+      $('whUE').textContent = url ? 'Escribe una URL válida que empiece por https://' : 'Campo obligatorio';
+      const mal = [falta('whNE', nombre.length < 2), falta('whPE', !$('whP').value), falta('whUE', !urlOk), falta('whEE', !eventos.length)];
+      if (mal.includes(true)) return;
+      const fila = { nombre, producto_id: $('whP').value === '*' ? null : $('whP').value, url: u.href, version: $('whV').value, eventos, activo: $('whA').checked };
+      $('whG').disabled = true;
+      const { data, error } = await (w ? sb.from('webhooks').update(fila).eq('id', w.id) : sb.from('webhooks').insert(fila)).select().single();
+      if (error) { if ($('whG')) { $('whG').disabled = false; $('whM').textContent = error.message; } return; }
+      toast(w ? 'Webhook actualizado' : 'Webhook registrado'); listarWebhooks();
+      if (data.activo && !w?.activo) probarWebhook(data, true); else cerrar();
+    };
+    if (w) $('whB').onclick = async () => {
+      if (!confirm(`¿Eliminar el webhook "${w.nombre}"? También se borra su historial de envíos.`)) return;
+      const { error } = await sb.from('webhooks').delete().eq('id', w.id);
+      if (error) { $('whM').textContent = error.message; return; }
+      cerrar(); toast('Webhook eliminado'); listarWebhooks();
+    };
+  });
+}
+function probarWebhook(w, recien){
+  modal(`<h2>${recien ? '✅ Webhook activo' : 'Enviar prueba'}</h2><div class="sub">${esc(w.nombre)} · <span style="word-break:break-all">${esc(w.url)}</span></div>
+    <p style="margin:16px 0">${recien ? 'Ya está listo para enviar eventos. Comprueba ahora que tu sistema los recibe.' : 'Enviaremos un evento con datos ficticios.'} No se crea ninguna venta.</p>
+    <div class="field"><label class="f" for="wpE">Evento de prueba</label><select class="in" id="wpE">${w.eventos.map((e) => `<option value="${esc(e)}">${esc(EV_WH[e] || e)}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:8px"><button class="btn yel" id="wpG">Enviar prueba</button><button class="btn" id="wpC">${recien ? 'Ahora no' : 'Cerrar'}</button></div><div class="msg" id="wpM"></div><div id="wpR"></div>`, () => {
+    $('wpC').onclick = cerrar;
+    const boton = $('wpG');
+    boton.onclick = async () => {
+      boton.disabled = true; $('wpM').className = 'msg'; $('wpM').innerHTML = '<span class="spin"></span> Enviando…'; $('wpR').innerHTML = '';
+      const r = await apiWebhooks({ accion: 'probar', webhook_id: w.id, evento: $('wpE').value });
+      listarEnviosWh();
+      if (!boton.isConnected) return;
+      boton.disabled = false; boton.textContent = 'Enviar otra prueba'; $('wpC').textContent = 'Cerrar';
+      $('wpM').className = 'msg ' + (r.ok ? 'ok' : 'err');
+      $('wpM').textContent = r.ok ? `Prueba recibida correctamente (HTTP ${r.http}).` : r.error || (r.http ? `Tu sistema respondió HTTP ${r.http}. Debe responder con un código 2xx.` : 'No se pudo entregar la prueba.');
+      if (r.payload) $('wpR').innerHTML = `<label class="f" style="margin-top:14px">Respuesta del receptor</label>${preWh(r.respuesta || 'Sin contenido')}<label class="f" style="margin-top:14px">Datos enviados</label>${preWh(JSON.stringify(r.payload, null, 2))}`;
+    };
+  });
+}
+$('bNuevoWh').onclick = () => editarWebhook();
+$('whRecargar').onclick = () => listarEnviosWh();
 
 arrancar();
 </script>
