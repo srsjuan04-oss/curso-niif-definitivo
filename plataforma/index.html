@@ -668,17 +668,20 @@ async function listarPaginas(){
   document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Enlace copiado'); });
   document.querySelectorAll('[data-asis]').forEach((b) => b.onclick = () => verAsistentes(b.dataset.asis));
 }
+// Entradas compradas en una venta de evento (0 si no es de evento).
+const entradas = (v) => (v.asistentes || []).length ? (v.cantidad || v.asistentes.length) : 0;
+const txtEntradas = (n) => `${n} entrada${n === 1 ? '' : 's'}`;
 async function verAsistentes(slug){
-  const { data, error } = await sb.from('ventas').select('referencia, creado, nombre, email, telefono, vendedor, asistentes').eq('pagina_slug', slug).eq('estado', 'APPROVED').order('creado');
+  const { data, error } = await sb.from('ventas').select('referencia, creado, nombre, email, telefono, vendedor, cantidad, asistentes').eq('pagina_slug', slug).eq('estado', 'APPROVED').order('creado');
   if (error) return toast(error.message);
-  const filas = (data || []).flatMap((v) => (v.asistentes || []).map((a) => ({ ...a, comprador: v.nombre, compEmail: v.email, telefono: v.telefono, referencia: v.referencia, vendedor: v.vendedor, creado: v.creado })));
-  modal(`<h2>Asistentes</h2><div class="sub">${esc(slug)} · ${filas.length} entradas vendidas (pagos aprobados)</div>
+  const filas = (data || []).flatMap((v) => (v.asistentes || []).map((a) => ({ ...a, comprador: v.nombre, compEmail: v.email, telefono: v.telefono, referencia: v.referencia, vendedor: v.vendedor, creado: v.creado, cantidad: entradas(v) })));
+  modal(`<h2>Asistentes</h2><div class="sub">${esc(slug)} · ${filas.length === 1 ? '1 entrada vendida' : filas.length + ' entradas vendidas'} en ${data.length === 1 ? '1 compra' : data.length + ' compras'} (pagos aprobados)</div>
     <div style="margin:14px 0"><button class="btn sm" id="asCsv">Exportar CSV</button></div>
     <div class="tablewrap"><table><thead><tr><th>Asistente</th><th>Código</th><th>Comprador</th></tr></thead><tbody>
-    ${filas.map((a) => `<tr><td><b>${esc(a.nombre)}</b><div class="s">${esc(a.documento)} · ${esc(a.email)}</div></td><td style="font-family:monospace">${esc(a.codigo)}</td><td>${esc(a.comprador)}<div class="s">${esc(a.telefono || '')}${a.vendedor ? ' · comercial: ' + esc(a.vendedor) : ''}</div></td></tr>`).join('') || '<tr><td colspan="3" class="empty">Aún no hay entradas vendidas.</td></tr>'}
+    ${filas.map((a) => `<tr><td><b>${esc(a.nombre)}</b><div class="s">${esc(a.documento)} · ${esc(a.email)}</div></td><td style="font-family:monospace">${esc(a.codigo)}</td><td>${esc(a.comprador)}<div class="s">🎟 Compró ${txtEntradas(a.cantidad)}</div><div class="s">${esc(a.telefono || '')}${a.vendedor ? ' · comercial: ' + esc(a.vendedor) : ''}</div></td></tr>`).join('') || '<tr><td colspan="3" class="empty">Aún no hay entradas vendidas.</td></tr>'}
     </tbody></table></div>`, () => {
     $('asCsv').onclick = () => {
-      const cols = ['nombre','documento','email','codigo','comprador','compEmail','telefono','referencia','vendedor','creado'];
+      const cols = ['nombre','documento','email','codigo','comprador','compEmail','telefono','referencia','vendedor','creado','cantidad'];
       const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = [cols.join(';'), ...filas.map((f) => cols.map((c) => q(f[c])).join(';'))].join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `asistentes-${slug}.csv`; a.click();
@@ -1145,7 +1148,7 @@ async function cargarVentas(reset){
   $('tVentas').innerHTML = filas.length ? filas.map((v) => `<tr class="row" data-id="${v.id}">
     <td>${fecha(v.creado)}<div class="s">${esc(v.referencia)}</div></td>
     <td><b>${esc(v.nombre)}</b><div class="s">${esc(v.email)}</div>${v.vendedor ? `<div class="s">👤 ${esc(VENDS.find((x) => x.codigo === v.vendedor)?.nombre || v.vendedor)}</div>` : ''}</td>
-    <td>${(v.items || []).map((i) => esc(i.nombre)).join('<br>')}${v.cupon ? `<div class="s">Cupón ${esc(v.cupon)}</div>` : ''}</td>
+    <td>${(v.items || []).map((i) => esc(i.nombre)).join('<br>')}${entradas(v) ? `<div><span class="badge b-REFUNDED" style="margin-top:4px">🎟 ${txtEntradas(entradas(v))}</span></div>` : ''}${v.cupon ? `<div class="s">Cupón ${esc(v.cupon)}</div>` : ''}</td>
     <td>${METODO[v.metodo] || esc(v.metodo || '—')}${v.cuotas > 1 ? `<div class="s">${v.cuotas} cuotas</div>` : ''}</td>
     <td><span class="badge b-${v.estado}">${ESTADO[v.estado] || v.estado}</span></td>
     <td class="num">${cop(v.total)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">No hay ventas con estos filtros.</td></tr>';
@@ -1205,7 +1208,7 @@ function detalleVenta(v){
       <dt>Teléfono</dt><dd>${esc(v.telefono)} ${v.telefono ? `<a href="https://wa.me/57${esc(v.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</dd>
       <dt>Página</dt><dd>${esc(v.pagina_slug)}</dd>
       <dt>Comercial</dt><dd>${v.vendedor ? esc(VENDS.find((x) => x.codigo === v.vendedor)?.nombre || v.vendedor) : 'Venta directa'}</dd>
-      ${(v.asistentes || []).length ? `<dt>Entradas</dt><dd>${v.asistentes.map((a) => `${esc(a.nombre)} · <span style="font-family:monospace">${esc(a.codigo)}</span>`).join('<br>')}</dd>` : ''}
+      ${(v.asistentes || []).length ? `<dt>Entradas (${entradas(v)})</dt><dd>${v.asistentes.map((a) => `${esc(a.nombre)} · <span style="font-family:monospace">${esc(a.codigo)}</span>`).join('<br>')}</dd>` : ''}
       <dt>Referencia</dt><dd>${esc(v.referencia)}</dd>
       <dt>ID Wompi</dt><dd>${esc(v.wompi_id || '—')}</dd>
     </dl>
@@ -1254,7 +1257,7 @@ $('bCsv').onclick = async () => {
     if (error || !data.length) break; filas.push(...data); if (data.length < 1000) break; desde += 1000;
   }
   $('bCsv').disabled = false;
-  const cols = ['creado','referencia','estado','nombre','email','tipo_doc','documento','telefono','productos','codigos','metodo','cuotas','cupon','total','wompi_id'];
+  const cols = ['creado','referencia','estado','nombre','email','tipo_doc','documento','telefono','productos','codigos','cantidad','metodo','cuotas','cupon','total','wompi_id'];
   const val = (v, c) => c === 'productos' ? (v.items || []).map((i) => i.nombre).join(' + ')
     : c === 'codigos' ? (v.items || []).map((i) => i.codigo || PRODUCTOS.find((p) => p.id === i.id)?.codigo || '').join(' + ') : v[c];
   const csv = [cols.join(';')].concat(filas.map((v) => cols.map((c) => `"${String(val(v, c) ?? '').replace(/"/g,'""')}"`).join(';'))).join('\n');
